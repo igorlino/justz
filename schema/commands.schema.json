@@ -36,7 +36,7 @@
     },
     "groups": {
       "type": "object",
-      "description": "The command groups by key. The key core holds the top-level recipes; any other key is a module, run as just <group> <command>.",
+      "description": "The command groups by key. The key core holds the top-level recipes; any other key is a module, run as just <group> <command>. A module named core has the key mod:core, and still runs as just core <command>.",
       "additionalProperties": { "$ref": "#/definitions/group" }
     },
     "tiers": {

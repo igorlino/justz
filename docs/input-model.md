@@ -85,6 +85,8 @@ This is a check of shape, not of meaning.
 
 The rule is tested on dumps from `just` 1.37.0 and 1.59.0.
 
+A module named `core` gets the key `mod:core` in what `justz generate` writes, since `core` is the group of the root recipes: see [a module named `core`](registry.md#a-module-named-core).
+
 ## What the old generator did, and what we do differently
 
 The shell generator that produced the overlay behaves in ways we should not copy without deciding.

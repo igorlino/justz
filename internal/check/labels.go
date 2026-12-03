@@ -6,6 +6,8 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/textsafe"
+
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // labelRules reports a group whose label says no more than its key: one that
@@ -46,6 +48,8 @@ func labelRules(reg *orderedjson.Value) []Finding {
 			msg = fmt.Sprintf("group %q has no label, so the summary shows only its key", key)
 		case strings.EqualFold(label, g.Key):
 			msg = fmt.Sprintf("the label of group %q only repeats its key", key)
+		case g.Key == registry.CoreModuleKey && strings.EqualFold(label, registry.CoreModule):
+			msg = fmt.Sprintf("the label of group %q only repeats the name of the module", key)
 		default:
 			continue
 		}

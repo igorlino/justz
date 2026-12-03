@@ -72,6 +72,8 @@ commands are root recipes with that [group]) that disagrees with the justfile:
 an entry whose recipe has another [group] or none, a recipe of a root group
 left in core, a recipe listed twice, or a root group named like a module, a
 recipe or an alias.
+registry-shape also finds a group key that starts with "mod:" and is not
+mod:core, the key of a module named core ("core" is the top-level commands).
 registry-os checks the "os" field of a command against the recipe's OS
 attributes ([linux], [macos], [windows], [unix]...). just --dump lists only
 the recipes of the system it runs on, so an entry whose os excludes this

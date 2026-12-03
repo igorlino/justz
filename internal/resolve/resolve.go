@@ -76,7 +76,9 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 		}
 		// The group key is printed for a shell to consume, so only a key that
 		// is a plain name can be reported.
-		if g.Key != "core" && !textsafe.IsName(g.Key) {
+		// A module named core has the key mod:core; just runs it as core.
+		module := registry.GroupName(g.Key)
+		if g.Key != "core" && !textsafe.IsName(module) {
 			continue
 		}
 		// The commands of core and of a root group are root recipes: they run
@@ -88,7 +90,7 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 			continue
 		}
 		if c := g.Val.Get("commands").Get(name); c != nil && registry.RunsHere(registry.CommandOS(c)) {
-			matches = append(matches, Match{Group: g.Key, Command: name})
+			matches = append(matches, Match{Group: module, Command: name})
 		} else if has(g.Val.Get("extra"), name) {
 			// Documented, but not something a bare name should run.
 			continue

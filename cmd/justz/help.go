@@ -42,7 +42,10 @@ registry (commands.json), else from the personal overlay
 --browse never prompts without a terminal: it prints the list of groups instead.
 A group or command can be given by an exact name, or by a unique start of it
 ("to gi" finds "tool git"). A name that exists in several groups is ambiguous
-and is listed.
+and is listed, unless one of them is a top-level command: one exact word
+selects that one, as just runs it. With a module named core, "core build" is
+the module's build, as for just, and a top-level command when the module has
+none of that name.
 
 Colors are used only on a terminal, and never when NO_COLOR is set. The width
 comes from COLUMNS, then the terminal, then 80.

@@ -135,7 +135,17 @@ func (g *Group) CommandPath(name string) string {
 	if g.Bare() {
 		return name
 	}
-	return g.Key + " " + name
+	return g.Name() + " " + name
+}
+
+// Name is the word that selects the group on a command line, and what just
+// runs: the key, except for the group of a module named core, whose key is
+// mod:core.
+func (g *Group) Name() string { return registry.GroupName(g.Key) }
+
+// GroupNamed returns the non-core group that a word on a command line names.
+func (p *Project) GroupNamed(name string) *Group {
+	return p.Group(registry.GroupKey(name))
 }
 
 // Group returns the non-core group with this key, or nil.
@@ -315,7 +325,8 @@ func readTiers(doc *orderedjson.Value, p *Project) []Tier {
 		}
 	}
 	sort.Strings(roots)
-	sort.Strings(modules)
+	// By the name that is shown: a module named core has the key mod:core.
+	sort.Slice(modules, func(i, j int) bool { return registry.GroupName(modules[i]) < registry.GroupName(modules[j]) })
 	if len(roots) > 0 {
 		tiers = append(tiers, Tier{Label: "Groups", Hint: "commands run without the group name", Groups: roots})
 	}

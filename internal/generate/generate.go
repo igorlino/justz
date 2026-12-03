@@ -182,7 +182,7 @@ func Build(dumpJSON []byte, existing *orderedjson.Value) (Result, error) {
 		if m.HasNested {
 			res.Warnings = append(res.Warnings, fmt.Sprintf("module %q has nested modules, which are skipped: a group name is a single word", m.Name))
 		}
-		groups.Obj = append(groups.Obj, member(m.Name, group(m.Label(), commands(m.Commands))))
+		groups.Obj = append(groups.Obj, member(registry.GroupKey(m.Name), group(m.Label(), commands(m.Commands))))
 	}
 
 	doc := obj()

@@ -240,3 +240,25 @@ func TestLabelLengthBoundary(t *testing.T) {
 		}
 	}
 }
+
+// A module named core gets the key mod:core, since "core" is the group of the
+// root recipes: the two must not share a key.
+func TestModuleNamedCoreGetsItsOwnKey(t *testing.T) {
+	dumpJSON := []byte(`{"recipes":{"build":{"private":false,"doc":"Build everything","parameters":[]}},
+		"modules":{"core":{"doc":"Engine build and tests","recipes":{"build":{"private":false,"doc":"Build the engine","parameters":[]}},"modules":{}}}}`)
+	res, err := Build(dumpJSON, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	groups := res.Doc.Get("groups")
+	if len(groups.Obj) != 2 {
+		t.Fatalf("groups:\n%s", marshal(t, res))
+	}
+	if got := groups.Get("core").Get("commands").Get("build").Get("desc").Str; got != "Build everything" {
+		t.Errorf("core.build = %q", got)
+	}
+	mod := groups.Get("mod:core")
+	if mod == nil || mod.Get("label").Str != "Engine build and tests" || mod.Get("commands").Get("build").Get("desc").Str != "Build the engine" {
+		t.Errorf("mod:core:\n%s", marshal(t, res))
+	}
+}

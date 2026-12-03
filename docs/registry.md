@@ -107,6 +107,28 @@ Labels, examples, footers, `seeAlso` and tiers work as for any group; a `seeAlso
 `justz check` keeps a root group and the `[group]` of its recipes in agreement (`registry-root-group`).
 A `[group]` that no root group declares stays a heading over the core commands in the summary.
 
+## A module named `core`
+
+The key `core` is the group of the top-level commands, so a module named `core` is documented under the key `mod:core`.
+Only the registry file has that key: everything you type, and everything `justz` shows, uses `core`, as `just` does.
+
+```json
+"core":     { "label": "Core", "commands": { "build": { "desc": "Build everything" } } },
+"mod:core": { "label": "Engine build and tests", "commands": { "test": { "desc": "Run the engine tests" } } }
+```
+
+| Where | What is used |
+| --- | --- |
+| The group's key, a `seeAlso` key (`mod:core.test`), a name in `tiers`, and the `seeAlso` lists of the JSON | `mod:core` |
+| The summary, the views, `path`, `invoke` and `name` in the JSON, completion, `justz resolve` and the shims | `core` |
+| `justz help core` | The module |
+| `justz help core test` | The module's `test`; a top-level command when the module has none of that name |
+| `justz help build` | The top-level `build`, also when the module has a `build` |
+
+`justz generate` writes the key by itself.
+No other key may start with `mod:`: a module is documented under its name, and `justz check` reports any other as `registry-shape`.
+A colon cannot be in the name of a module, so the key never collides with one.
+
 ## Commands for one system
 
 A recipe with an OS attribute (`[linux]`, `[macos]`, `[windows]`, `[unix]` and the others of `just`) exists only on those systems, and `just --dump` lists only the recipes of the system it runs on.

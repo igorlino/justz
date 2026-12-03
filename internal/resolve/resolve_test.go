@@ -122,3 +122,20 @@ func TestResolveSkipsAnotherSystem(t *testing.T) {
 		t.Errorf("rebuild = %+v", r)
 	}
 }
+
+// A command of a module named core resolves to the words just runs: core and
+// the command, not the registry key of the group.
+func TestModuleNamedCoreResolvesToItsName(t *testing.T) {
+	d, err := orderedjson.Parse([]byte(`{"groups":{
+	  "core":{"commands":{"build":{}}},
+	  "mod:core":{"commands":{"build":{},"test":{}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "test"); r.Kind != Found || r.Matches[0].Group != "core" || r.Matches[0].Command != "test" {
+		t.Errorf("test = %+v", r)
+	}
+	if r := Exact(d, nil, "build"); r.Kind != None || r.Reason != ReasonCore {
+		t.Errorf("build = %+v, want the top-level command", r)
+	}
+}

@@ -170,6 +170,7 @@ func Run(in Input) (Result, error) {
 	if in.Registry != nil {
 		res.Findings = append(res.Findings, registryRules(in, items)...)
 		res.Findings = append(res.Findings, shapeRules(in.Registry)...)
+		res.Findings = append(res.Findings, moduleKeyRules(in.Registry)...)
 		res.Findings = append(res.Findings, exampleRules(in.Registry)...)
 		res.Findings = append(res.Findings, tiersRules(in.Registry)...)
 		res.Findings = append(res.Findings, rootGroupRules(in.Registry, d, items)...)
@@ -210,7 +211,7 @@ func collect(d dump, prefix, group string) []item {
 		}
 		g := group
 		if prefix == "" {
-			g = mod
+			g = registry.GroupKey(mod)
 		}
 		out = append(out, collect(sub, p, g)...)
 	}
@@ -460,7 +461,7 @@ func registryRules(in Input, items []item) []Finding {
 		e, ok := byPath[pathOf(it.Group, it.Name)]
 		subject := "just " + it.Path
 		if !ok {
-			out = append(out, Finding{Rule: RuleRegistryMissing, Severity: Error, Subject: subject, Message: "missing from the registry", Fix: "add it to commands.json (or regenerate the overlay with: justz generate)"})
+			out = append(out, Finding{Rule: RuleRegistryMissing, Severity: Error, Subject: subject, Message: "missing from the registry", Fix: missingFix(it.Group)})
 			continue
 		}
 		if it.R.Doc != nil && e.HasDesc && strings.TrimSpace(*it.R.Doc) != "" && strings.TrimSpace(textsafe.Line(docFor(in.Variant, *it.R.Doc))) != strings.TrimSpace(e.Desc) {
@@ -514,6 +515,15 @@ func registryRules(in Input, items []item) []Finding {
 	return out
 }
 
+// missingFix says where a recipe goes in the registry. The group of a module
+// named core has a key of its own, since "core" is the top-level commands.
+func missingFix(group string) string {
+	if group == registry.CoreModuleKey {
+		return fmt.Sprintf("add it to commands.json in the group %q, the key for a module named core (or regenerate the overlay with: justz generate)", registry.CoreModuleKey)
+	}
+	return "add it to commands.json (or regenerate the overlay with: justz generate)"
+}
+
 // path is how the entry's recipe is run, after just: the key alone for core
 // and a root group.
 func (e registryEntry) path() string {
@@ -527,7 +537,7 @@ func pathOf(group, key string) string {
 	if group == "core" {
 		return key
 	}
-	return group + " " + key
+	return registry.GroupName(group) + " " + key
 }
 
 // orderFinding reports a registry whose keys are not in canonical order. It

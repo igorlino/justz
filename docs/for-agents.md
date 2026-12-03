@@ -42,7 +42,7 @@ They check for it and tell you how to install it.
 | Exit codes | `0` success, `1` a check failed or an error, `2` usage error, `3` (`resolve` only) no match. |
 | JSON | `check`, `lint`, `assess`, `doctor`, `resolve`, `setup` and every `shim` command accept `--json`. `help` uses `-j`. `fmt`, `generate`, `completions`, `init` and `schema` do not. |
 | JSON failures | A failed check or no match still prints its JSON document. An operational or usage error prints a plain message on stderr. |
-| `help` lookups | Words that match no group or command exit `2`, with a message on stderr. Words that match several exit `2` and list them; with `-j` the list is a JSON array. |
+| `help` lookups | Words that match no group or command exit `2`, with a message on stderr. Words that match several exit `2` and list them; with `-j` the list is a JSON array. One exact word that is a top-level command selects it, also when a module has a command of that name, so every `path` can be zoomed. |
 | Evolution | Fields may be added. They are not renamed or removed. Ignore unknown fields. |
 | Terminal safety | Text from a registry or justfile has control characters replaced by U+FFFD, in text and in JSON. The output of `just` and of recipes passes through unchanged. |
 | Secrets | `justz` never reads, stores or injects credentials. |

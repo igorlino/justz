@@ -40,7 +40,7 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | `registry-stale` | the registry names a recipe that no longer exists |
 | `registry-desc-diverges` | the registry `desc` differs from the `[doc]`; the finding prints the exact line to paste |
 | `registry-key-signature` | a registry key carries an argument signature instead of a bare recipe name |
-| `registry-shape` | a field has the wrong type or nesting |
+| `registry-shape` | a field has the wrong type or nesting, or a group key other than `mod:core` starts with `mod:` (see [a module named `core`](registry.md#a-module-named-core)) |
 | `registry-unsorted` | the registry is not in canonical order (run `justz fmt`) |
 | `registry-see-also` | `seeAlso` names a command that does not exist, or lists one twice |
 | `registry-exits`, `registry-env` | an `exits` or `env` entry is malformed (an error) or questionable (a warning) |

@@ -51,6 +51,9 @@ A root group must not share its name with a recipe: `justz help android` would s
 When a `[group]` has a recipe's name, propose a new group name in the plan of edits, such as `android-app` for `[group('android')]`: a `[group]` is only a heading, so renaming it breaks no caller.
 On 0.11.0 or older, keep them under `core` with `[group]` headings.
 
+A module named `core` keeps its name: document it under the registry key `mod:core` (0.12.0 or newer), since `core` is the top-level commands.
+Do not rename the module, and write `just core <command>` in its examples.
+
 Nothing here is vendored.
 There is no `help.sh` to copy, keep identical across repos, or update: upgrading `justz` upgrades every repo.
 

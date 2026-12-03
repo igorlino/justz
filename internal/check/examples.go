@@ -45,7 +45,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 			if c.Example != "" {
 				path := c.Key
 				if !bareGroup {
-					path = g.Key + " " + c.Key
+					path = registry.GroupName(g.Key) + " " + c.Key
 				}
 				found = append(found, example{Text: expandExample(c.Example, path), Raw: c.Example, Subject: g.Key + "." + c.Key})
 			}
@@ -76,7 +76,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 
 		prefix := `^just +`
 		if !bareGroup {
-			prefix += regexp.QuoteMeta(g.Key) + ` +`
+			prefix += regexp.QuoteMeta(registry.GroupName(g.Key)) + ` +`
 		}
 		bare := regexp.MustCompile(prefix + `([A-Za-z0-9_-]+) *$`)
 		single := regexp.MustCompile(prefix + `([A-Za-z0-9_-]+) +(-[A-Za-z0-9-]+) *$`)
@@ -100,7 +100,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		for _, c := range cmds {
 			path := c.Key
 			if !bareGroup {
-				path = g.Key + " " + c.Key
+				path = registry.GroupName(g.Key) + " " + c.Key
 			}
 			onCmd := regexp.MustCompile(`^just +` + regexp.QuoteMeta(path) + `\b`)
 			out = append(out, unknownFlags(c, path, found)...)

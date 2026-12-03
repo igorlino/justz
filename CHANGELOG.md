@@ -12,6 +12,10 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
   `just --dump` lists only the recipes of the system it runs on, so `justz check` on Linux reported every macOS-only entry stale, and on macOS the reverse; it now skips an entry for another system, and checks `os` against the recipe where it can (`registry-os`).
   The listings of `justz help` and completion show only what runs on this system, and the JSON carries `os` on every command.
 - The recommended tags gain `writes-files`: the command changes tracked files that `git` can restore, such as a formatter or a version bump.
+- A module named `core` works: the registry documents it under the key `mod:core`, since `core` is the group of the top-level commands.
+  Everything typed and shown stays `core`, as for `just`: `justz help core`, `just core test`, completion, `justz resolve` and the JSON.
+  `justz generate` writes the key, and `justz check` reports any other key that starts with `mod:` (`registry-shape`).
+  Before, the help of such a project listed the module's recipes as top-level commands, and `justz generate` wrote the key `core` twice.
 - Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
   It has a label, shows as one line in the summary and has its own view, like a module, but its commands run by their own name, `just coverage`.
   A flat justfile can be grouped in the help without renaming its recipes.
@@ -31,6 +35,9 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Changed
 
+- `justz help <name>` selects the top-level command of that name, also when a module has a command of the same name, as `just <name>` runs it.
+  Before, it was ambiguous and exited 2, so the `path` of such a command in the JSON could not be zoomed.
+  A name in several modules and not at the top level is still ambiguous.
 - `justz fmt`, and the help that reads a registry, keep positional arguments in the order they are written, which is the order a caller types them.
   Before, they were sorted A to Z, so `deploy <target> <env>` was documented as `<env> <target>`.
   A registry that `justz fmt` already sorted keeps the wrong order: put its positional arguments back in calling order once.

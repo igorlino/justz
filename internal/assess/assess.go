@@ -240,7 +240,7 @@ func coverage(reg *orderedjson.Value, public map[string]bool) *Coverage {
 					if g.Key == "core" || registry.IsRootGroup(g.Key, g.Val) {
 						listed[c.Key] = true
 					} else {
-						listed[g.Key+" "+c.Key] = true
+						listed[registry.GroupName(g.Key)+" "+c.Key] = true
 					}
 				}
 			}

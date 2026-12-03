@@ -38,6 +38,34 @@ func IsRootGroup(key string, group *orderedjson.Value) bool {
 	return r != nil && r.Kind == orderedjson.Bool && r.Bool
 }
 
+// CoreModule is the one module name the registry cannot use as a group key:
+// "core" is the group of the top-level commands. CoreModuleKey is the key that
+// documents a module of that name. It has a colon, which no module name of
+// just can have, so it never collides with a real module.
+const (
+	CoreModule    = "core"
+	CoreModuleKey = "mod:core"
+)
+
+// GroupKey is the registry key of the group that documents a top-level
+// module: the name of the module, except for a module named core.
+func GroupKey(module string) string {
+	if module == CoreModule {
+		return CoreModuleKey
+	}
+	return module
+}
+
+// GroupName is the word that selects a group of the registry on a command
+// line, and what just runs: the key, except for the key of a module named
+// core.
+func GroupName(key string) string {
+	if key == CoreModuleKey {
+		return CoreModule
+	}
+	return key
+}
+
 // OSNames are the values a command's "os" field may hold: the names of the
 // operating-system attributes of just ([linux], [macos], [windows], [unix],
 // and the BSDs and Android, which just 1.37 does not know yet).

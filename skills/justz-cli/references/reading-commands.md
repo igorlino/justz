@@ -13,6 +13,7 @@
 
 A group or command can be an exact name or a unique prefix.
 An ambiguous name exits `2` and lists the groups.
+One exact word that is a top-level command selects it, also when a module has a command of that name (0.12.0 or newer).
 
 ## The zoom JSON
 

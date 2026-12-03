@@ -241,7 +241,7 @@ func Summary(proj *Project, o Options) string {
 		}
 		for _, key := range t.Groups {
 			if g := proj.Group(key); g != nil && g.listed() {
-				p.compactRow(g.Key, g.Label)
+				p.compactRow(g.Name(), g.Label)
 			}
 		}
 		p.b.WriteByte('\n')
@@ -277,9 +277,9 @@ func Expanded(proj *Project, o Options) string {
 				continue
 			}
 			if first == "" {
-				first = key
+				first = g.Name()
 			}
-			p.line("  %s  %s", p.s.bold(g.Key), p.s.dim("— "+g.Label))
+			p.line("  %s  %s", p.s.bold(g.Name()), p.s.dim("— "+g.Label))
 			for _, c := range here(g.Extra) {
 				p.fullRow(c.Name, c.Desc, c.Example)
 			}

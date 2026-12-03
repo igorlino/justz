@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // viewWidth is the width of a zoom view: the terminal width, at most 100 and at
@@ -190,7 +192,7 @@ func (p *printer) seeAlso(proj *Project, g *Group) {
 	refs := append([]string{}, g.SeeAlso...)
 	sort.Strings(refs)
 	for i := range refs {
-		refs[i] = proj.CLI + " " + refs[i]
+		refs[i] = proj.CLI + " " + registry.GroupName(refs[i])
 	}
 	p.line("  %s", p.s.dim("See also: "+strings.Join(refs, ", ")))
 }
@@ -257,10 +259,10 @@ func (proj *Project) commandPath(key string) (string, bool) {
 func GroupView(proj *Project, g *Group, o Options) string {
 	p := newPrinter(o)
 	p.b.WriteByte('\n')
-	p.line("  %s", p.s.bold(g.Key+" · "+g.Label))
+	p.line("  %s", p.s.bold(g.Name()+" · "+g.Label))
 	p.b.WriteByte('\n')
 
-	usage := fmt.Sprintf("%s %s <command>", proj.CLI, g.Key)
+	usage := fmt.Sprintf("%s %s <command>", proj.CLI, g.Name())
 	if g.Root {
 		usage = fmt.Sprintf("%s <command>", proj.CLI)
 	}
@@ -519,7 +521,7 @@ func Overview(proj *Project, o Options) string {
 	p.b.WriteByte('\n')
 	for _, g := range proj.Groups {
 		n := len(g.Commands) + len(g.Extra)
-		p.line("  %s %s %s", p.s.green(pad(g.Key, 10)), pad(g.Label, 36), p.s.dim(fmt.Sprintf("%d commands", n)))
+		p.line("  %s %s %s", p.s.green(pad(g.Name(), 10)), pad(g.Label, 36), p.s.dim(fmt.Sprintf("%d commands", n)))
 	}
 	if proj.Core != nil && len(proj.Core.Commands) > 0 {
 		names := make([]string, len(proj.Core.Commands))

@@ -139,8 +139,8 @@ func groupAndCommandCandidates(proj *help.Project, cur string) []Candidate {
 		}
 	}
 	for _, g := range proj.Groups {
-		if textsafe.IsName(g.Key) {
-			cands = append(cands, Candidate{g.Key, g.Label})
+		if textsafe.IsName(g.Name()) {
+			cands = append(cands, Candidate{g.Name(), g.Label})
 		}
 	}
 	if cur != "" {
@@ -161,7 +161,7 @@ func bareNames(proj *help.Project) []Candidate {
 		}
 		for _, c := range g.Commands {
 			if textsafe.IsName(c.Name) && c.RunsHere() {
-				out = append(out, Candidate{c.Name, g.Key + ": " + c.Desc})
+				out = append(out, Candidate{c.Name, g.Name() + ": " + c.Desc})
 			}
 		}
 	}
@@ -183,14 +183,14 @@ func runFirstCandidates(proj *help.Project, cur string) []Candidate {
 	}
 	for _, g := range proj.Groups {
 		if !g.Root {
-			if textsafe.IsName(g.Key) {
-				cands = append(cands, Candidate{g.Key, g.Label})
+			if textsafe.IsName(g.Name()) {
+				cands = append(cands, Candidate{g.Name(), g.Label})
 			}
 			continue
 		}
 		for _, c := range g.Commands {
 			if textsafe.IsName(c.Name) && c.RunsHere() {
-				cands = append(cands, Candidate{c.Name, g.Key + ": " + c.Desc})
+				cands = append(cands, Candidate{c.Name, g.Name() + ": " + c.Desc})
 			}
 		}
 	}
@@ -202,8 +202,14 @@ func runFirstCandidates(proj *help.Project, cur string) []Candidate {
 	return cands
 }
 
-func commandsOfGroup(proj *help.Project, key string) []Candidate {
-	g := proj.GroupByKey(key)
+// commandsOfGroup lists the commands of the group that a word names. The word
+// "core" is the module of that name when there is one, as for just, and the
+// core group otherwise.
+func commandsOfGroup(proj *help.Project, name string) []Candidate {
+	g := proj.GroupNamed(name)
+	if g == nil {
+		g = proj.GroupByKey(name)
+	}
 	if g == nil {
 		return nil
 	}
@@ -235,7 +241,7 @@ func runCandidates(proj *help.Project, e Env, prior []string, cur string) Result
 	}
 
 	// A module: its commands, then a command's options.
-	if g := proj.Group(first); g != nil && !g.Root {
+	if g := proj.GroupNamed(first); g != nil && !g.Root {
 		if len(prior) == 1 {
 			return Result{Candidates: filter(commandsOfGroup(proj, first), cur)}
 		}
@@ -260,7 +266,7 @@ func runCandidates(proj *help.Project, e Env, prior []string, cur string) Result
 	if doc := proj.Doc; doc != nil {
 		if res := resolve.Exact(doc, roots, first); res.Kind == resolve.Found {
 			m := res.Matches[0]
-			if g := proj.Group(m.Group); g != nil {
+			if g := proj.GroupNamed(m.Group); g != nil {
 				if c := g.FindCommand(m.Command); c != nil {
 					return optionCandidates(c, prior[1:], cur)
 				}

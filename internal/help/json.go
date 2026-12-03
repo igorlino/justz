@@ -102,7 +102,7 @@ type CommandNode struct {
 func OverviewJSON(proj *Project) OverviewNode {
 	n := OverviewNode{CLI: proj.CLI, Groups: []OverviewItem{}, Core: []string{}}
 	for _, g := range proj.Groups {
-		n.Groups = append(n.Groups, OverviewItem{Name: g.Key, Label: g.Label, Commands: len(g.Commands) + len(g.Extra), Root: g.Root})
+		n.Groups = append(n.Groups, OverviewItem{Name: g.Name(), Label: g.Label, Commands: len(g.Commands) + len(g.Extra), Root: g.Root})
 	}
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
@@ -137,7 +137,7 @@ func InventoryJSON(proj *Project) OverviewNode {
 		add("", proj.Core)
 	}
 	for _, g := range proj.Groups {
-		prefix := g.Key + " "
+		prefix := g.Name() + " "
 		if g.Root {
 			prefix = ""
 		}
@@ -150,12 +150,12 @@ func InventoryJSON(proj *Project) OverviewNode {
 // GroupJSON is the node of one group. Its commands are the runnable ones and
 // the documented extras, sorted by name.
 func GroupJSON(proj *Project, g *Group) GroupNode {
-	invoke := proj.CLI + " " + g.Key
+	invoke := proj.CLI + " " + g.Name()
 	if g.Root {
 		invoke = proj.CLI // its commands run as just <command>
 	}
 	n := GroupNode{
-		Path: g.Key, Invoke: invoke, Root: g.Root, Label: g.Label, Desc: g.Desc,
+		Path: g.Name(), Invoke: invoke, Root: g.Root, Label: g.Label, Desc: g.Desc,
 		Commands: []CommandSummary{}, Examples: []ExampleNode{}, SeeAlso: []string{},
 	}
 	for _, c := range append(append([]Command{}, g.Commands...), g.Extra...) {
