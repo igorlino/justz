@@ -242,6 +242,9 @@ Then add a concise `## Running Tasks (just)` contract to `AGENTS.md`:
 - **Pass flags directly, without `--`**: `just <ns> <cmd> -f val`.
 - **Single-quote free-text arguments** containing `!`, `$`, `*` or spaces, so interactive Zsh history expansion and globbing never fail.
 
+Read the repository's rules for AI-generated contributions too: an `AI_POLICY.md`, the pull request template, `CONTRIBUTING`.
+When they forbid such a change or set conditions on it (an approved issue first, a disclosure in the pull request), name them in the report: the user decides whether and how to submit the change.
+
 ## Avoid these mistakes
 
 ### Arguments and examples
