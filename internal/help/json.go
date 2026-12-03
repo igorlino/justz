@@ -24,10 +24,12 @@ type OverviewNode struct {
 // InventoryItem is one command of the expanded overview. Path is what a zoom
 // takes: a core command is its name alone.
 type InventoryItem struct {
-	Path      string   `json:"path"`
-	Desc      string   `json:"desc"`
-	HasDetail bool     `json:"hasDetail"`
-	Tags      []string `json:"tags,omitempty"`
+	Path      string `json:"path"`
+	Desc      string `json:"desc"`
+	HasDetail bool   `json:"hasDetail"`
+	// OS lists the systems the command runs on; left out for every system.
+	OS   []string `json:"os,omitempty"`
+	Tags []string `json:"tags,omitempty"`
 	// Extra is true for an entry that is documented but does not run as
 	// just <path>.
 	Extra bool `json:"extra,omitempty"`
@@ -49,6 +51,8 @@ type CommandSummary struct {
 	// HasDetail is true when the command has a detail text, so a reader knows
 	// its zoom is worth a call. It is always present.
 	HasDetail bool `json:"hasDetail"`
+	// OS lists the systems the command runs on; left out for every system.
+	OS []string `json:"os,omitempty"`
 }
 
 // ExampleNode is an example with its command ready to type.
@@ -87,6 +91,7 @@ type CommandNode struct {
 	Detail   string        `json:"detail,omitempty"`
 	SeeAlso  []string      `json:"seeAlso,omitempty"`
 	Tags     []string      `json:"tags,omitempty"`
+	OS       []string      `json:"os,omitempty"`
 	Exits    ExitCodes     `json:"exits,omitempty"`
 	Env      []EnvVar      `json:"env,omitempty"`
 	Args     []ArgNode     `json:"args"`
@@ -117,7 +122,7 @@ func InventoryJSON(proj *Project) OverviewNode {
 	add := func(prefix string, g *Group) {
 		var items []InventoryItem
 		item := func(c Command, extra bool) {
-			items = append(items, InventoryItem{Path: prefix + c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
+			items = append(items, InventoryItem{Path: prefix + c.Name, OS: c.OS, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
 		}
 		for _, c := range g.Commands {
 			item(c, false)
@@ -154,7 +159,7 @@ func GroupJSON(proj *Project, g *Group) GroupNode {
 		Commands: []CommandSummary{}, Examples: []ExampleNode{}, SeeAlso: []string{},
 	}
 	for _, c := range append(append([]Command{}, g.Commands...), g.Extra...) {
-		n.Commands = append(n.Commands, CommandSummary{Name: c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != ""})
+		n.Commands = append(n.Commands, CommandSummary{Name: c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", OS: c.OS})
 	}
 	sortSummaries(n.Commands)
 	for _, e := range g.Examples {
@@ -173,6 +178,7 @@ func CommandJSON(proj *Project, g *Group, c *Command) CommandNode {
 	}
 	n.SeeAlso = seeAlsoKeys(g, c)
 	n.Tags = c.Tags
+	n.OS = c.OS
 	n.Exits = c.Exits
 	n.Env = c.Env
 	for _, a := range c.Args {

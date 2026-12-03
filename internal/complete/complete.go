@@ -133,7 +133,7 @@ func groupAndCommandCandidates(proj *help.Project, cur string) []Candidate {
 	var cands []Candidate
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
-			if textsafe.IsName(c.Name) {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, c.Desc})
 			}
 		}
@@ -160,7 +160,7 @@ func bareNames(proj *help.Project) []Candidate {
 			continue
 		}
 		for _, c := range g.Commands {
-			if textsafe.IsName(c.Name) {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
 				out = append(out, Candidate{c.Name, g.Key + ": " + c.Desc})
 			}
 		}
@@ -176,7 +176,7 @@ func runFirstCandidates(proj *help.Project, cur string) []Candidate {
 	var cands []Candidate
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
-			if textsafe.IsName(c.Name) {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, c.Desc})
 			}
 		}
@@ -189,7 +189,7 @@ func runFirstCandidates(proj *help.Project, cur string) []Candidate {
 			continue
 		}
 		for _, c := range g.Commands {
-			if textsafe.IsName(c.Name) {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, g.Key + ": " + c.Desc})
 			}
 		}
@@ -209,7 +209,7 @@ func commandsOfGroup(proj *help.Project, key string) []Candidate {
 	}
 	var out []Candidate
 	for _, c := range g.Commands {
-		if textsafe.IsName(c.Name) {
+		if textsafe.IsName(c.Name) && c.RunsHere() {
 			out = append(out, Candidate{c.Name, c.Desc})
 		}
 	}

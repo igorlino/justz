@@ -134,6 +134,11 @@
         "args": {
           "type": "array",
           "items": { "$ref": "#/definitions/argument" }
+        },
+        "os": {
+          "type": "array",
+          "description": "The systems the command runs on, as just's OS attributes ([linux], [macos], [windows], [unix]...). Left out for every system. just --dump lists a recipe only on its systems, so justz check skips the entry elsewhere instead of calling it stale, and the listings of justz help show it only there.",
+          "items": { "type": "string", "description": "One of android, dragonfly, freebsd, linux, macos, netbsd, openbsd, unix, windows. justz check reports any other (registry-os)." }
         }
       }
     },

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 )
 
 const testRegistry = `{
@@ -102,5 +103,22 @@ func TestRootGroupCommandsRunBare(t *testing.T) {
 	}
 	if r := Exact(d, nil, "git"); r.Kind != Found || r.Matches[0].Group != "tool" {
 		t.Errorf("git = %+v", r)
+	}
+}
+
+// A bare name never resolves to a command for another system.
+func TestResolveSkipsAnotherSystem(t *testing.T) {
+	old := registry.CurrentOS
+	registry.CurrentOS = "linux"
+	t.Cleanup(func() { registry.CurrentOS = old })
+	d, err := orderedjson.Parse([]byte(`{"groups":{"core":{"commands":{}},"mac":{"commands":{"brew":{"os":["macos"]}}},"nix":{"commands":{"rebuild":{"os":["linux"]}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "brew"); r.Kind != None {
+		t.Errorf("brew = %+v", r)
+	}
+	if r := Exact(d, nil, "rebuild"); r.Kind != Found || r.Matches[0].Group != "nix" {
+		t.Errorf("rebuild = %+v", r)
 	}
 }

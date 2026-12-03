@@ -159,6 +159,11 @@ For each recipe write a description that says what it does, not just which tool 
   So in `detail`, put commands in backticks.
   This does not apply to `desc` or `[doc]`.
 
+- Give a command whose recipe has an OS attribute (`[linux]`, `[macos]`, `[windows]`, `[unix]`...) an `os` field with every system that has a version of it, such as `"os": ["macos"]` (0.12.0 or newer).
+  `just --dump` lists only this system's recipes, so without it `justz check` on another system reports the entry stale.
+  A recipe with one version per system has one entry: list every system, and give each version the same `[doc]`.
+  `justz check` verifies `os` against the recipe where it can (`registry-os`).
+
 - Name a related command in `seeAlso` (not in 0.7.0 or earlier), not in prose.
   A command's `seeAlso` is a list of keys, `group.command` (`core.build` for a top-level command, and `extra` entries count): use it where a `desc` or `detail` would say "mirrors", "sibling of" or "alias for".
   The zoom ends with a **See also** line that shows each key as the command to run, `help -j` carries the list, `justz fmt` sorts it, and `justz check` reports a key that names no command or the command itself (`registry-see-also`).
@@ -332,6 +337,7 @@ Keep it in a public project, where most contributors will not install `justz`.
 | `example-*` | The example rules above, on group `examples` and on each command `example`; `example-flag-unknown` is always a warning |
 | `example-boolean-value` (0.11.0 or newer) | An example gives a value with `=` to a flag whose row declares none, such as `-tail=200` for `[-tail]` (a warning). Drop the value, or declare it in the row |
 | `registry-tiers` (0.11.0 or newer) | A group is in no tier and so hidden from the summary, a tier names a group that does not exist, or a group is in two tiers (warnings) |
+| `registry-os` (0.12.0 or newer) | A command's `os` names an unknown system, misses the OS attribute of the recipe found here, or is set on a recipe that runs everywhere (errors); or a recipe with an OS attribute has no `os` (a warning) |
 | `registry-root-group` (0.12.0 or newer) | A root group disagrees with the justfile: an entry whose recipe has another `[group]` (an error) or none (a warning), a recipe of a root group left in `core`, a recipe listed twice, or a root group named like a module (errors), a recipe or an alias (a warning) |
 | `registry-label` (0.12.0 or newer) | The `label` of a group other than `core` is missing, empty or equal to its key whatever the case (a warning). Write what the group holds; there is no opt-out |
 

@@ -264,7 +264,7 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	if g.Root {
 		usage = fmt.Sprintf("%s <command>", proj.CLI)
 	}
-	for _, c := range g.Commands {
+	for _, c := range here(g.Commands) {
 		if len(c.Args) > 0 {
 			usage += " [options]"
 			break
@@ -273,13 +273,16 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	p.line("  %s %s", p.s.bold("Usage:"), usage)
 	p.b.WriteByte('\n')
 	p.line("  %s", p.s.bold("Commands:"))
-	for _, c := range g.Extra {
+	for _, c := range here(g.Extra) {
 		p.fullRow(c.Name, c.Desc, c.Example)
 		p.argRows(c.Args)
 	}
-	for _, c := range g.Commands {
+	for _, c := range here(g.Commands) {
 		p.fullRow(c.Name, c.Desc, c.Example)
 		p.argRows(c.Args)
+	}
+	if hidden := len(g.Commands) + len(g.Extra) - len(here(g.Commands)) - len(here(g.Extra)); hidden > 0 {
+		p.line("    %s", p.s.dim(fmt.Sprintf("(%d more for another system: %s --expanded -j lists them)", hidden, o.helpCmd())))
 	}
 
 	if len(g.Examples) > 0 {
@@ -370,6 +373,13 @@ func CommandView(proj *Project, g *Group, c *Command, o Options) string {
 		for _, l := range wrap(w-4, c.Desc) {
 			p.line("  %s", l)
 		}
+	}
+	if len(c.OS) > 0 {
+		runs := "Runs on: " + strings.Join(c.OS, ", ")
+		if !c.RunsHere() {
+			runs += " (not on this system)"
+		}
+		p.line("  %s%s", p.s.dim("Runs on:"), strings.TrimPrefix(runs, "Runs on:"))
 	}
 	if len(c.Tags) > 0 {
 		for i, l := range wrap(w-4, "Tags: "+strings.Join(c.Tags, ", ")) {

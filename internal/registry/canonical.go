@@ -127,6 +127,9 @@ func canonicalizeCommand(c *orderedjson.Value) {
 	if tags := c.Get("tags"); tags != nil && tags.Kind == orderedjson.Array {
 		sortValues(tags)
 	}
+	if os := c.Get("os"); os != nil && os.Kind == orderedjson.Array {
+		sortValues(os)
+	}
 	if args := c.Get("args"); args != nil && args.Kind == orderedjson.Array {
 		sort.SliceStable(args.Arr, func(i, j int) bool {
 			return lessKey(argKey(args.Arr[i]), argKey(args.Arr[j]))

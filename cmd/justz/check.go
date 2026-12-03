@@ -20,7 +20,7 @@ It reads the justfile through just --dump and, when there is one, the registry
   example-bare-command, example-single-flag, example-long-flag,
   example-enum-missing, example-flag-unknown (a warning),
   example-boolean-value, registry-tiers, registry-label (warnings),
-  registry-root-group, registry-exits,
+  registry-root-group, registry-os, registry-exits,
   registry-env, registry-tags (a warning), volatile-text and
   detail-flag-no-row, detail-env-no-row, detail-long, detail-no-paragraphs, detail-restates-desc,
   tags-confirm (advice, warnings), default-public (a public default recipe: a warning,
@@ -72,6 +72,10 @@ commands are root recipes with that [group]) that disagrees with the justfile:
 an entry whose recipe has another [group] or none, a recipe of a root group
 left in core, a recipe listed twice, or a root group named like a module, a
 recipe or an alias.
+registry-os checks the "os" field of a command against the recipe's OS
+attributes ([linux], [macos], [windows], [unix]...). just --dump lists only
+the recipes of the system it runs on, so an entry whose os excludes this
+system is skipped, not reported stale.
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage error.
 `

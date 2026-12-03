@@ -6,10 +6,11 @@ import (
 
 	"github.com/igorlino/justz/internal/help"
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // registry mirrors the shape the old completion tests used.
-const registry = `{
+const testRegistry = `{
   "cli": "dm",
   "groups": {
     "core": { "commands": { "build": {"desc": "Build it"}, "ci": {"desc": "Pipeline"} } },
@@ -31,7 +32,7 @@ const registry = `{
 
 func testEnv(t *testing.T) Env {
 	t.Helper()
-	doc, err := orderedjson.Parse([]byte(registry))
+	doc, err := orderedjson.Parse([]byte(testRegistry))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -331,5 +332,27 @@ func TestRootGroupCompletion(t *testing.T) {
 	}
 	if got := values(Shim(true, []string{"quality", ""}, e)); got != "coverage deps" {
 		t.Errorf("help of the root group = %q", got)
+	}
+}
+
+// Completion offers what runs on this system, as just --list lists it.
+func TestCompletionSkipsAnotherSystem(t *testing.T) {
+	old := registry.CurrentOS
+	registry.CurrentOS = "linux"
+	t.Cleanup(func() { registry.CurrentOS = old })
+	doc, err := orderedjson.Parse([]byte(`{"groups":{"core":{"commands":{"build":{"desc":"B"},"brew":{"desc":"Homebrew","os":["macos"]},"rebuild":{"desc":"NixOS","os":["linux"]}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proj, err := help.FromRegistry(doc, "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := Env{Project: func() *help.Project { return proj }}
+	if got := values(Shim(false, []string{""}, e)); got != "build rebuild" {
+		t.Errorf("run = %q", got)
+	}
+	if got := values(Shim(true, []string{""}, e)); got != "build rebuild" {
+		t.Errorf("help = %q", got)
 	}
 }

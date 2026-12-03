@@ -8,6 +8,9 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Added
 
+- A command can say the systems it runs on with `os`, such as `["macos"]`, for a recipe with an OS attribute.
+  `just --dump` lists only the recipes of the system it runs on, so `justz check` on Linux reported every macOS-only entry stale, and on macOS the reverse; it now skips an entry for another system, and checks `os` against the recipe where it can (`registry-os`).
+  The listings of `justz help` and completion show only what runs on this system, and the JSON carries `os` on every command.
 - The recommended tags gain `writes-files`: the command changes tracked files that `git` can restore, such as a formatter or a version bump.
 - Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
   It has a label, shows as one line in the summary and has its own view, like a module, but its commands run by their own name, `just coverage`.

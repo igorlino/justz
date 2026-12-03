@@ -233,6 +233,10 @@ func coverage(reg *orderedjson.Value, public map[string]bool) *Coverage {
 			}
 			if cmds := g.Val.Get("commands"); cmds != nil && cmds.Kind == orderedjson.Object {
 				for _, c := range cmds.Obj {
+					// A command for another system is not in this system's dump.
+					if !registry.RunsHere(registry.CommandOS(c.Val)) {
+						continue
+					}
 					if g.Key == "core" || registry.IsRootGroup(g.Key, g.Val) {
 						listed[c.Key] = true
 					} else {

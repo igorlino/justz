@@ -47,6 +47,7 @@ A larger demo is in `testdata/help-reference/demo/config/commands.json`.
 | `env` | Environment variables the command reads: `name`, `desc`, `required`, `default`. A flag goes in `args`, a variable in `env`. | **Environment**; `env` in JSON |
 | `tags` | Free words for what it touches: `read-only`, `idempotent`, `destructive`, `production`, `spends`, `asks-first`, `long-running`, `needs-terminal`, `writes-files`. | **Tags** line; `tags` in JSON |
 | `seeAlso` | Related commands by key (`group.command`). | **See also**; verified by `justz check` |
+| `os` | The systems the command runs on, for a recipe with an OS attribute: `["macos"]`. See [commands for one system](#commands-for-one-system). | **Runs on**; `os` in JSON; the listings show only this system's commands |
 
 A command with no `tags` is not declared safe.
 `justz check` keeps `asks-first` in step with the recipe's `[confirm]` and warns on a contradiction or a duplicate.
@@ -105,6 +106,25 @@ It lets a flat justfile be grouped in the help without moving its recipes into m
 Labels, examples, footers, `seeAlso` and tiers work as for any group; a `seeAlso` key is still `quality.coverage`.
 `justz check` keeps a root group and the `[group]` of its recipes in agreement (`registry-root-group`).
 A `[group]` that no root group declares stays a heading over the core commands in the summary.
+
+## Commands for one system
+
+A recipe with an OS attribute (`[linux]`, `[macos]`, `[windows]`, `[unix]` and the others of `just`) exists only on those systems, and `just --dump` lists only the recipes of the system it runs on.
+Its entry says the same in `os`:
+
+```json
+"rebuild": { "desc": "Rebuild and switch this NixOS host", "os": ["linux"] },
+"brew-upgrade": { "desc": "Upgrade the Homebrew packages", "os": ["macos"] }
+```
+
+| Where | What `os` changes |
+| --- | --- |
+| `justz check` | An entry whose `os` leaves out this system is skipped, not reported stale; where the recipe is present, `os` must include its attribute (`registry-os`) |
+| `justz help` | The summary, the full reference, the view of a group and completion show only what runs here, as `just --list` does; the zoom of another system's command says so (`Runs on: macos (not on this system)`) |
+| The JSON | Every command, with its `os` |
+
+`unix` stands for Linux, macOS and the BSDs.
+A recipe with one version per system, such as `[linux] open` and `[macos] open`, has one entry: list every system in `os`, and give each version the same `[doc]`, since each system's `check` compares its own version with the entry.
 
 ## Where an example is shown
 

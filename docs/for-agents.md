@@ -98,6 +98,7 @@ Do not scrape the text tables, and do not read `commands.json` or `just --list` 
 
 Use it to find the commands tagged `destructive` or `production` before you choose one.
 
+A command for one system has `os`, such as `["macos"]`; the text listings show only what runs on this system, the JSON shows everything.
 In the overview and in a group's node, `root: true` marks a [root group](registry.md#root-groups): its commands run as `just <command>`, and its node's `invoke` is the prefix alone.
 The zoom has the rest: `detail`, `args`, `exits` and `env`.
 

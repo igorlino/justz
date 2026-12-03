@@ -87,7 +87,7 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 			}
 			continue
 		}
-		if has(g.Val.Get("commands"), name) {
+		if c := g.Val.Get("commands").Get(name); c != nil && registry.RunsHere(registry.CommandOS(c)) {
 			matches = append(matches, Match{Group: g.Key, Command: name})
 		} else if has(g.Val.Get("extra"), name) {
 			// Documented, but not something a bare name should run.

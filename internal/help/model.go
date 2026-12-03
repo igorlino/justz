@@ -37,6 +37,9 @@ type Command struct {
 	Tags []string
 	// SeeAlso lists keys (group.command) of related commands.
 	SeeAlso []string
+	// OS lists the systems the command runs on, as the names of just's OS
+	// attributes (linux, macos, windows, unix...). Empty means every system.
+	OS      []string
 	Heading string // a display heading from a [group] attribute (native projects)
 	Args    []Arg
 }
@@ -100,6 +103,30 @@ type Project struct {
 // Bare reports whether the commands of the group run with no group word: the
 // core group and the root groups.
 func (g *Group) Bare() bool { return g.Key == "core" || g.Root }
+
+// RunsHere reports whether the command runs on the system justz runs on.
+func (c Command) RunsHere() bool { return registry.RunsHere(c.OS) }
+
+// here keeps the commands that run on this system: the listings show only
+// those, as just --list does. A zoom still finds the others.
+func here(cmds []Command) []Command {
+	var out []Command
+	for _, c := range cmds {
+		if c.RunsHere() {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// listed reports whether the group belongs in a listing on this system: it
+// has a command or entry that runs here, or none at all.
+func (g *Group) listed() bool {
+	if len(g.Commands)+len(g.Extra) == 0 {
+		return true
+	}
+	return len(here(g.Commands))+len(here(g.Extra)) > 0
+}
 
 // CommandPath is how a command of the group is typed after the command prefix:
 // its name alone in the core group and a root group, else the group key and
@@ -241,6 +268,7 @@ func readCommands(v *orderedjson.Value) []Command {
 				}
 			}
 		}
+		c.OS = registry.CommandOS(m.Val)
 		if ex := m.Val.Get("examples"); ex != nil && ex.Kind == orderedjson.Array {
 			for _, e := range ex.Arr {
 				if e == nil || e.Kind != orderedjson.Object {

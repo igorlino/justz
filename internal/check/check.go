@@ -46,6 +46,7 @@ const (
 	RuleTiers              = "registry-tiers"
 	RuleRegistryLabel      = "registry-label"
 	RuleRootGroup          = "registry-root-group"
+	RuleOS                 = "registry-os"
 	RuleVolatileText       = "volatile-text"
 	RuleSeeAlso            = "registry-see-also"
 	RuleExits              = "registry-exits"
@@ -67,7 +68,7 @@ var Rules = []string{
 	RuleUnsorted, RuleExampleBare, RuleExampleSingle, RuleExampleLongFlag, RuleExampleEnumUnset,
 	RuleExampleFlagUnknown, RuleVolatileText, RuleDetailFlagNoRow, RuleDocMultiline, RuleSeeAlso, RuleExits, RuleEnv, RuleTags, RuleTagsConfirm,
 	RuleDetailLong, RuleDetailNoParagraphs, RuleDetailRestatesDesc, RuleDetailEnvNoRow,
-	RuleExampleBoolValue, RuleTiers, RuleRegistryLabel, RuleRootGroup,
+	RuleExampleBoolValue, RuleTiers, RuleRegistryLabel, RuleRootGroup, RuleOS,
 }
 
 // MaxDescLength is the length above which a registry description is a warning.
@@ -334,7 +335,8 @@ func interpolatedVariadic(r recipe) string {
 // registryEntry is one command of the registry.
 type registryEntry struct {
 	Group, Key string
-	Root       bool // the entry is in a root group: a root recipe that runs bare
+	Root       bool     // the entry is in a root group: a root recipe that runs bare
+	OS         []string // the systems the command runs on, from its "os" field
 	Desc       string
 	HasDesc    bool
 	DescUnsafe bool     // the description has control characters the terminal-safe text replaced
@@ -385,6 +387,7 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 					}
 				}
 				e.Examples = exampleCommands(c.Val)
+				e.OS = registry.CommandOS(c.Val)
 				if ex := c.Val.Get("exits"); ex != nil && ex.Kind == orderedjson.Object {
 					for _, m := range ex.Obj {
 						e.ExitKeys = append(e.ExitKeys, textsafe.Line(m.Key))
@@ -488,7 +491,9 @@ func registryRules(in Input, items []item) []Finding {
 		if strings.ContainsAny(e.Key, " <>[]*+") {
 			out = append(out, Finding{Rule: RuleKeySignature, Severity: Error, Subject: subject, Message: "the key carries an argument signature, not a bare recipe name", Fix: "use the recipe name as the key and put the arguments in args"})
 		}
-		if !e.Extra && !recipePaths[e.path()] && e.Key != "default" {
+		// A command for another system is not in this system's dump: just lists
+		// only the recipes whose OS attributes hold here.
+		if !e.Extra && !recipePaths[e.path()] && e.Key != "default" && registry.RunsHere(e.OS) {
 			out = append(out, Finding{Rule: RuleRegistryStale, Severity: Error, Subject: subject, Message: "in the registry, but the justfile has no such recipe", Fix: "remove the entry, or restore the recipe"})
 		}
 		if n := utf8.RuneCountInString(e.Desc); n > MaxDescLength {
@@ -497,6 +502,7 @@ func registryRules(in Input, items []item) []Finding {
 	}
 
 	out = append(out, seeAlsoRules(entries)...)
+	out = append(out, osRules(entries, items)...)
 	out = append(out, exitsRules(entries)...)
 	out = append(out, envRules(entries)...)
 	out = append(out, tagsRules(entries, items)...)

@@ -191,7 +191,8 @@ type section struct {
 func coreSections(g *Group) []section {
 	byHeading := map[string][]Command{}
 	var plain []Command
-	for _, c := range g.Commands {
+	cmds := here(g.Commands)
+	for _, c := range cmds {
 		if c.Heading == "" {
 			plain = append(plain, c)
 		} else {
@@ -199,7 +200,7 @@ func coreSections(g *Group) []section {
 		}
 	}
 	if len(byHeading) == 0 {
-		return []section{{Title: "Core", Cmds: g.Commands}}
+		return []section{{Title: "Core", Cmds: cmds}}
 	}
 	var out []section
 	if len(plain) > 0 {
@@ -239,7 +240,7 @@ func Summary(proj *Project, o Options) string {
 			p.line("  %s", p.s.bold(t.Label))
 		}
 		for _, key := range t.Groups {
-			if g := proj.Group(key); g != nil {
+			if g := proj.Group(key); g != nil && g.listed() {
 				p.compactRow(g.Key, g.Label)
 			}
 		}
@@ -272,17 +273,17 @@ func Expanded(proj *Project, o Options) string {
 	for _, t := range proj.Tiers {
 		for _, key := range t.Groups {
 			g := proj.Group(key)
-			if g == nil {
+			if g == nil || !g.listed() {
 				continue
 			}
 			if first == "" {
 				first = key
 			}
 			p.line("  %s  %s", p.s.bold(g.Key), p.s.dim("— "+g.Label))
-			for _, c := range g.Extra {
+			for _, c := range here(g.Extra) {
 				p.fullRow(c.Name, c.Desc, c.Example)
 			}
-			for _, c := range g.Commands {
+			for _, c := range here(g.Commands) {
 				p.fullRow(g.CommandPath(c.Name), c.Desc, c.Example)
 			}
 			p.b.WriteByte('\n')

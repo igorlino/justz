@@ -3,6 +3,7 @@ package registry
 import (
 	"fmt"
 	"os"
+	"runtime"
 
 	"github.com/igorlino/justz/internal/orderedjson"
 )
@@ -35,4 +36,72 @@ func IsRootGroup(key string, group *orderedjson.Value) bool {
 	}
 	r := group.Get("root")
 	return r != nil && r.Kind == orderedjson.Bool && r.Bool
+}
+
+// OSNames are the values a command's "os" field may hold: the names of the
+// operating-system attributes of just ([linux], [macos], [windows], [unix],
+// and the BSDs and Android, which just 1.37 does not know yet).
+var OSNames = []string{"android", "dragonfly", "freebsd", "linux", "macos", "netbsd", "openbsd", "unix", "windows"}
+
+// IsOSName reports whether name is one of OSNames.
+func IsOSName(name string) bool {
+	for _, n := range OSNames {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+// CurrentOS is the operating system justz runs on, as Go names it. Tests set
+// it to see the views and checks of another system.
+var CurrentOS = runtime.GOOS
+
+// namesOf lists the OS attributes of just that hold on the Go operating
+// system goos: its own name, and unix on every Unix.
+func namesOf(goos string) []string {
+	switch goos {
+	case "linux":
+		return []string{"linux", "unix"}
+	case "darwin":
+		return []string{"macos", "unix"}
+	case "windows":
+		return []string{"windows"}
+	case "freebsd", "netbsd", "openbsd", "dragonfly", "android":
+		return []string{goos, "unix"}
+	}
+	return []string{"unix"}
+}
+
+// RunsHere reports whether a command limited to the systems in os runs on
+// the current one. An empty list is every system, as a recipe with no OS
+// attribute.
+func RunsHere(os []string) bool {
+	if len(os) == 0 {
+		return true
+	}
+	for _, here := range namesOf(CurrentOS) {
+		for _, o := range os {
+			if o == here {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// CommandOS reads the "os" field of a command of the registry: the systems
+// it runs on, or nil for every system.
+func CommandOS(cmd *orderedjson.Value) []string {
+	v := cmd.Get("os")
+	if v == nil || v.Kind != orderedjson.Array {
+		return nil
+	}
+	var out []string
+	for _, s := range v.Arr {
+		if s != nil && s.Kind == orderedjson.String {
+			out = append(out, s.Str)
+		}
+	}
+	return out
 }
