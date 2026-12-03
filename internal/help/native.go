@@ -48,7 +48,7 @@ func FromDump(dumpJSON []byte, name string) (*Project, error) {
 	for _, g := range p.Groups {
 		for i := range g.Commands {
 			c := &g.Commands[i]
-			c.Args = withUndocumented(c.Args, params[g.Key+" "+c.Name])
+			c.Args = withUndocumented(c.Args, params[g.Name()+" "+c.Name])
 		}
 	}
 	p.sanitize()

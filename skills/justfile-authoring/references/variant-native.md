@@ -33,6 +33,10 @@ build:
 
   An **ungrouped** `mod` is listed above every group heading, so group them if placement matters.
 
+  `justz help` and `justz generate` (0.12.0 or newer) show that doc as the label of the module's group when it is one line of 60 characters or fewer.
+  Write it as a label: the topic, a colon, then what you can do, derived from the recipes of the module and never only its name.
+  Use one line: for a block of comment lines `just` keeps only the last.
+
 ## 2. Ordering: `--unsorted` is mandatory
 
 `just --list` sorts recipes *and* groups alphabetically.
@@ -177,6 +181,10 @@ Module recipe paths use `::` — `local::ui`, not `local ui`.
 
 ## 6. Examples and cross-references stay data
 
+Write one example for every recipe that takes a value: the most common real call, with real values.
+An example shows a use, not a parameter, so do not add one per flag.
+`native` has no list of examples for a group and none for a command beyond these lines: a project that needs several per command, or a short curated list per namespace, wants the `rich` variant.
+
 Put them in the multiline `[doc]` behind a prefix, one per line (always prefer short flag aliases in examples):
 
 ```text
@@ -207,27 +215,54 @@ Wire a single inline check into `check` (and `ci`) that inspects `just --list` d
 [group('core')]
 [doc('Verify every recipe has [doc] and every top-level recipe has [group]')]
 check:
-    @just --list --list-submodules --list-heading '' | awk '/^    [a-zA-Z0-9_-]+/ && !/#/ && !/:$/ { print "missing [doc]: " $1; err=1 } END { exit err }'
+    @just --list --list-submodules --list-heading '' | awk '/^ +#/ { d=1; next } /^ +[a-zA-Z0-9_-]+/ && !/:$/ && !/#/ && !d { print "missing [doc]: " $1; err=1 } { d=0 } END { exit err }'
     @just --list --list-heading '' | awk '/^    \[/ { g=1; next } /^    [a-zA-Z0-9_-]+/ && !g { print "missing [group]: " $1; err=1 } END { exit err }'
 ```
 
 Static, zero files to vendor or sync, no `jq` dependency, and fails for the exact same reason a reader would complain — a bare recipe name or an ungrouped top-level recipe.
+
+Two shapes of the listing decide the first `awk` program:
+
+- A recipe inside a module is indented by eight spaces, not four, so the pattern takes any indentation.
+- A doc of more than one line is printed as comment lines above the recipe, not after its name, so a recipe right after a comment line counts as documented.
+
+Tested on `just` 1.59.0, with a module recipe that has no doc, a top-level recipe with no group, and recipes whose doc has two lines.
 
 If `justz` is installed, `justz check` is the stronger guard for a `native` repo too: it reads `just --dump` instead of the listing text, and also reports multi-line comment blocks that `--list` would truncate (`doc-multiline-comment`) and variadic interpolation (`variadic-interpolation`).
 It stays optional here: `native` must work with only `just`, so do not make `check` fail for a contributor who has not installed it.
 
 ## 8. Verify
 
+Inspection first; these run no recipe:
+
+```bash
+just --unsorted --summary              # source order, private recipes absent
+just --unsorted --list                 # compact listing, groups in source order
+just --unsorted --list <ns>            # one namespace
+just --show <ns>::<recipe>             # the recipe and its doc
+```
+
+These run a recipe, and `just` then runs every backtick assignment of the justfile, so use them under the dispatch rule of `references/verification.md`:
+
 ```bash
 just                                   # compact listing, groups in source order
 just help                              # every namespace expanded
 just <ns>                              # one namespace
 just explain <ns>::<recipe>            # full doc text
-just <ns> <cmd> --flag                 # declared options parse
-just <ns> <cmd> --nope                 # undeclared option is rejected
 just check                             # inline doc/group check passes
-just --unsorted --summary              # source order, private recipes absent
 ```
 
+Whether a declared option parses (`just <ns> <cmd> --flag`) and an undeclared one is rejected (`just <ns> <cmd> --nope`) is execution: it runs the recipe, so it needs the user's yes.
+
 Add a deliberately undocumented recipe and confirm `just check` fails, then remove it.
-A guard nobody has seen fail is a guard nobody can trust.
+
+## Checklist
+
+In addition to the checklist of `SKILL.md`:
+
+- [ ] `--unsorted` passed by the listing recipes, so source order survives
+- [ ] `[arg(…, help='…')]` for every meaningful option, short form first where one exists
+- [ ] `set unstable` + `set lists` scoped to only the modules that need boolean flags, with a comment saying why
+- [ ] Mapped dependencies re-checked in any module using `set lists` (list values interpolate by concatenation)
+- [ ] An `explain` recipe if any recipe uses a multiline `[doc]`
+- [ ] Every `mod` has a one-line doc of 60 characters or fewer that says what the namespace holds

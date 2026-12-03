@@ -19,7 +19,8 @@ It reads the justfile through just --dump and, when there is one, the registry
   registry-key-signature, registry-shape, registry-desc-long, registry-unsorted
   example-bare-command, example-single-flag, example-long-flag,
   example-enum-missing, example-flag-unknown (a warning),
-  example-boolean-value, registry-tiers (warnings), registry-exits,
+  example-boolean-value, registry-tiers, registry-label (warnings),
+  registry-root-group, registry-os, registry-exits,
   registry-env, registry-tags (a warning), volatile-text and
   detail-flag-no-row, detail-env-no-row, detail-long, detail-no-paragraphs, detail-restates-desc,
   tags-confirm (advice, warnings), default-public (a public default recipe: a warning,
@@ -53,12 +54,30 @@ a name under 3 characters is not caught). detail-long (over 600 characters), det
 the words of the desc, for a desc of four words or more) are about the shape of
 a detail. They are warnings, so check --strict fails on them; a detail that is
 deliberately a list with no blank lines is silenced with justz-ignore. Silence either on one recipe with
-[metadata('justz-ignore', '<rule>')].
+[metadata('justz-ignore', '<rule>')]. variadic-interpolation can be silenced the
+same way, for a recipe that keeps {{ args }} because the windows-shell is
+PowerShell or cmd, which cannot expand "$@".
 
 example-boolean-value finds an example that gives a value with = to a flag
 whose argument row declares none, such as -tail=200 for a [-tail] row.
 registry-tiers finds a group in no tier (the summary hides it), a tier name
 that is not a group (help drops it), and a group in two tiers.
+The example rules read the examples of a group, the example of a command and
+a command's own examples. registry-label finds a group, other than core, whose label is missing, empty
+or equal to its key whatever the case: the summary shows the label as the
+description of the group. It reads a registry (commands.json), not a local
+overlay, and has no opt-out: write what the group holds.
+registry-root-group finds a root group (a group with "root": true, whose
+commands are root recipes with that [group]) that disagrees with the justfile:
+an entry whose recipe has another [group] or none, a recipe of a root group
+left in core, a recipe listed twice, or a root group named like a module, a
+recipe or an alias.
+registry-shape also finds a group key that starts with "mod:" and is not
+mod:core, the key of a module named core ("core" is the top-level commands).
+registry-os checks the "os" field of a command against the recipe's OS
+attributes ([linux], [macos], [windows], [unix]...). just --dump lists only
+the recipes of the system it runs on, so an entry whose os excludes this
+system is skipped, not reported stale.
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage error.
 `

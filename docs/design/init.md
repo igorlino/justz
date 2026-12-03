@@ -17,6 +17,8 @@ justz init [--variant native|rich] [--name NAME] [--module NAME]... [--dry-run] 
 | `justfile` | both | `import` of the preamble, one `mod` per module (with `[group]` and `[doc]`), private `_default`, `help` (native) or `help` and `check` (rich) |
 | `just/preamble.just` | both | the settings every file shares |
 | `just/<module>.just` | both | `import 'preamble.just'` and a private `_default` that lists the module |
+
+In `rich`, each `_default` runs `justz help`, or `justz help <module>`, and falls back to `just --unsorted --list` with a one-line note on stderr when `justz` is not installed.
 | `config/commands.json` | rich | `core` with `check` and `help`, one empty group per module, in `justz fmt` order |
 
 `rich` is the default, because the registry holds what makes the help worth reading: details, safety tags and exit codes.
@@ -51,6 +53,10 @@ The rule is in [variants.md](../variants.md).
    `init` only writes files.
    It does not need `just` installed, and writes with the atomic writer, which refuses to write through a symbolic link.
    Before the first write it also refuses a symbolic link or a plain file where `just/` or `config/` must be a directory, and a `justfile` under any case (just matches the name case-insensitively, so `JUSTFILE` plus `justfile` is an error).
+8. **A module's label is a placeholder, and `check` says so.**
+   The registry gives each module its name with a capital letter as its `label`, because `init` cannot know what the group will hold.
+   `registry-label` warns about each one, so the placeholder stays visible until someone writes the label.
+   A rich scaffold with modules has no errors, and `justz check --strict` fails on it until then.
 
 ## Not in scope
 

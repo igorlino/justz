@@ -45,7 +45,8 @@ func SecretLike(name string) bool {
 		}
 	}
 	if last := parts[len(parts)-1]; last == "pass" || last == "pw" || last == "pwd" {
-		return true
+		// PWD alone is the working directory (pwd := `pwd`), not a password.
+		return len(parts) > 1 || last != "pwd"
 	}
 	for i := 1; i < len(parts); i++ {
 		if parts[i] == "key" && keyPrefixes[parts[i-1]] {

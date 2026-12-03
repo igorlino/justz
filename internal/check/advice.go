@@ -12,7 +12,7 @@ import (
 
 // IgnorableRules lists the rules of check that a recipe may silence with
 // [metadata('justz-ignore', '<rule>')], the attribute justz lint uses.
-var IgnorableRules = []string{RuleVolatileText, RuleDetailFlagNoRow, RuleDetailEnvNoRow, RuleDetailLong, RuleDetailNoParagraphs, RuleDetailRestatesDesc, RuleTagsConfirm}
+var IgnorableRules = []string{RuleVariadic, RuleVolatileText, RuleDetailFlagNoRow, RuleDetailEnvNoRow, RuleDetailLong, RuleDetailNoParagraphs, RuleDetailRestatesDesc, RuleTagsConfirm}
 
 // IgnoreKey is the first value of that attribute.
 const IgnoreKey = "justz-ignore"
@@ -109,7 +109,7 @@ func adviceRules(entries []registryEntry, items []item) []Finding {
 	var out []Finding
 	for _, e := range entries {
 		ignored := map[string]bool{}
-		if it, ok := byPath[pathOf(e.Group, e.Key)]; ok && !e.Extra {
+		if it, ok := byPath[e.path()]; ok && !e.Extra {
 			ignored = ignoredCheckRules(it.R)
 		}
 		subject := fmt.Sprintf("%s.%s", e.Group, e.Key)

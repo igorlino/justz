@@ -15,7 +15,7 @@ $ jz
     test                # Run the test suite
 
   Commands  (run without args to see sub-commands)
-    tool                # Tools
+    tool                # Maintenance: clean build output and caches
 
   Run justz help --expanded for the full command reference.
 
@@ -58,23 +58,41 @@ The help you read and the tab completion come from the same data, and `justz che
 
 ## Quickstart
 
-You need [`just`](https://github.com/casey/just) 1.37.0 or newer.
-
 ```sh
-brew install igorlino/tap/justz     # more options: docs/installation.md
-justz setup                         # check this machine; adds jz and jzh if your install did not
-
-cd your-project
-jzh                                 # what can this project do?
-jzh <command>                       # one command: what it does and how to call it
-jz <command>                        # run it
-justz check                         # is it documented, and does the doc still match?
+brew install just igorlino/tap/justz    # more options: docs/installation.md
 ```
 
-To document a project's commands, ask an agent that has the [`justfile-authoring` skill](#built-for-agents): it reads the recipes and writes the documentation.
-Without an agent, `justz init` scaffolds a new project, and you add the commands by hand.
+### Give your project a justfile, with an agent
+
+```sh
+npx skills add igorlino/justz -g    # the two skills, for any agent
+```
+
+Start a new agent session in your project and ask:
+
+```text
+Use the justfile-authoring skill to set up a justfile for this repo.
+```
+
+It reads the repository, proposes the recipes worth having, and asks once before it writes anything.
+Then `jzh` shows the result.
+What it asks, and what to answer: [Getting started](docs/getting-started.md#4-document-your-commands).
+
+Alternative, in Claude Code: `/plugin marketplace add igorlino/justz`, then `/plugin install justz@justz`.
+
+### Use a project that has one
+
+```sh
+justz setup                         # check this machine; adds jz and jzh
+cd your-project
+jzh                                 # what can this project do?
+jzh <command>                       # one command, and how to call it
+jz <command>                        # run it
+justz check                         # does the documentation still match?
+```
+
+Without an agent, `justz init` scaffolds a new project.
 Where the documentation lives, and what that needs: [Variants](docs/variants.md).
-Full walkthrough: [Getting started](docs/getting-started.md).
 
 ## How you type it
 
@@ -117,13 +135,9 @@ What a project documents about a command is one call away: its description and d
 justz help tool clean -j | jq '{desc, detail, tags}'
 ```
 
-Two agent skills come with it.
+Two agent skills come with it, installed in the [Quickstart](#quickstart).
 `justz-cli` teaches an agent to use `justz` in any project.
-`justfile-authoring` teaches it to document a justfile for you: it reads the recipes and writes the documentation.
-
-```sh
-npx skills add igorlino/justz
-```
+`justfile-authoring` teaches it to write and document a justfile for you.
 
 Claude Code plugin, the JSON contract and the workflow: [For agents](docs/for-agents.md).
 Machine-readable index: [`llms.txt`](llms.txt).

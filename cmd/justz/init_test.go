@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -171,7 +173,12 @@ func TestInitUsageErrors(t *testing.T) {
 
 // The scaffold promises a project that passes check and fmt --check on the first
 // run. Only a real just can show that its files parse, so this runs it.
-func TestInitScaffoldPassesCheckWithRealJust(t *testing.T) {
+// A scaffold has no errors and is formatted. It is also free of warnings,
+// with one exception: in a rich scaffold each module's label is its key with a
+// capital letter, a placeholder that registry-label reports until someone
+// writes what the group holds. So check --strict passes for every scaffold
+// except a rich one with modules, where it fails on exactly those warnings.
+func TestInitScaffoldHasNoErrorsWithRealJust(t *testing.T) {
 	if _, err := exec.LookPath("just"); err != nil {
 		t.Skip("just is not installed")
 	}
@@ -202,7 +209,14 @@ func TestInitScaffoldPassesCheckWithRealJust(t *testing.T) {
 			}
 			t.Chdir(dir)
 
-			steps := [][]string{{"check", "--strict"}}
+			labelWarnings := 0
+			if tc.variant == "rich" {
+				labelWarnings = len(tc.modules)
+			}
+			steps := [][]string{{"check"}}
+			if labelWarnings == 0 {
+				steps = append(steps, []string{"check", "--strict"})
+			}
 			if tc.variant == "rich" {
 				steps = append(steps, []string{"fmt", "--check"})
 			}
@@ -212,6 +226,27 @@ func TestInitScaffoldPassesCheckWithRealJust(t *testing.T) {
 				if code := run(step, real); code != 0 {
 					t.Errorf("justz %s: code %d\nstdout: %s\nstderr: %s", strings.Join(step, " "), code, out.String(), errOut.String())
 				}
+			}
+			out.Reset()
+			errOut.Reset()
+			code := run([]string{"check", "--strict", "--json"}, real)
+			var rep struct {
+				Errors, Warnings int
+				Findings         []struct{ Rule, Subject string }
+			}
+			if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
+				t.Fatalf("check --json: %v\n%s", err, out.String())
+			}
+			if rep.Errors != 0 || rep.Warnings != labelWarnings || len(rep.Findings) != labelWarnings {
+				t.Errorf("report = %+v, want no errors and %d warnings", rep, labelWarnings)
+			}
+			for _, f := range rep.Findings {
+				if f.Rule != "registry-label" {
+					t.Errorf("unexpected finding %+v", f)
+				}
+			}
+			if want := map[bool]int{false: 0, true: 1}[labelWarnings > 0]; code != want {
+				t.Errorf("check --strict: code %d, want %d", code, want)
 			}
 			// The justfile and every module must load, not only be documented.
 			if _, err := real.runCmd("just", "--list", "--list-submodules"); err != nil {
@@ -232,5 +267,62 @@ func TestInitNameHintOnlyForAName(t *testing.T) {
 	e, _, errOut = testEnv(false)
 	if code := run([]string{"init", bad}, e); code != 2 || !strings.Contains(errOut.String(), "pass --name") {
 		t.Errorf("name: exit %d, stderr %q", code, errOut.String())
+	}
+}
+
+// A bare just in a rich scaffold lists the recipes when justz is not
+// installed, at the root and in a module, instead of failing.
+func TestInitRichListsWithoutJustzWithRealJust(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("builds a Unix PATH with symlinks, and bash on a Windows runner can be the WSL launcher with no distribution")
+	}
+	justBin, err := exec.LookPath("just")
+	if err != nil {
+		t.Skip("just is not installed")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("bash is not installed")
+	}
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	real := osEnv()
+	var out, errOut bytes.Buffer
+	real.stdout, real.stderr = &out, &errOut
+	if code := run([]string{"init", "--variant", "rich", "--name", "demo", "--module", "db", dir}, real); code != 0 {
+		t.Fatalf("init: code %d: %s", code, errOut.String())
+	}
+	mod := filepath.Join(dir, "just", "db.just")
+	body, err := os.ReadFile(mod)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, mod, string(body)+"\n[doc('Migrate')]\nmigrate:\n    @echo m\n")
+
+	// A PATH with just, bash and the basic tools, and no justz.
+	bin := t.TempDir()
+	for name, target := range map[string]string{"just": justBin, "bash": bash} {
+		if err := os.Symlink(target, filepath.Join(bin, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, args := range [][]string{nil, {"db"}} {
+		cmd := exec.Command(justBin, args...)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "PATH="+bin+":/usr/bin:/bin")
+		got, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Errorf("just %v: %v\n%s", args, err, got)
+			continue
+		}
+		want := "help *ARGS"
+		if args != nil {
+			want = "migrate"
+		}
+		if !strings.Contains(string(got), "Available recipes") || !strings.Contains(string(got), want) {
+			t.Errorf("just %v did not list the recipes:\n%s", args, got)
+		}
 	}
 }

@@ -5,12 +5,12 @@ import (
 	"regexp"
 )
 
-var envNamePattern = regexp.MustCompile(`^[A-Z0-9_]+$`)
+var envNamePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 // envRules reports the shape of a command's env rows: a row without a name and
-// a duplicate name are errors, a name that is not upper case letters, digits
-// and underscores is a warning (some tools read a lower case variable, so it
-// is advice, not a broken registry). Wrong types are registry-shape. check
+// a duplicate name are errors, a name that is not a shell variable name
+// (letters, digits and underscores, not starting with a digit) is a warning.
+// Case is the project's: tools read http_proxy and BOOTC_variant. Wrong types are registry-shape. check
 // cannot tell whether the command reads the variable: a script that a recipe
 // runs reads its own variables, so the recipe body proves nothing.
 func envRules(entries []registryEntry) []Finding {
@@ -34,7 +34,7 @@ func envRules(entries []registryEntry) []Finding {
 				}
 			case !envNamePattern.MatchString(name):
 				out = append(out, Finding{Rule: RuleEnv, Severity: Warning, Subject: subject,
-					Message: fmt.Sprintf("env name %q is not upper case letters, digits and underscores", name),
+					Message: fmt.Sprintf("env name %q is not a variable name: letters, digits and underscores, not starting with a digit", name),
 					Fix:     "write the variable name as the command reads it, such as \"STORAGE_HOST\"; a flag goes in args, not in env"})
 			}
 			if name != "" {

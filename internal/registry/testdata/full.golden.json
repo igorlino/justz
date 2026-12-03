@@ -25,10 +25,10 @@
           "desc": "z",
           "args": [
             {
-              "name": "a"
+              "name": "b"
             },
             {
-              "name": "b"
+              "name": "a"
             }
           ]
         }
@@ -64,12 +64,12 @@
               "desc": "Input"
             },
             {
-              "name": "*files",
-              "desc": "Many"
-            },
-            {
               "name": "[opts]",
               "desc": "Extra options"
+            },
+            {
+              "name": "*files",
+              "desc": "Many"
             },
             {
               "name": "-A",

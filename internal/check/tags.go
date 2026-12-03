@@ -59,7 +59,7 @@ func tagsRules(entries []registryEntry, items []item) []Finding {
 			}
 		}
 
-		it, ok := byPath[pathOf(e.Group, e.Key)]
+		it, ok := byPath[e.path()]
 		if e.Extra || !ok || ignoredCheckRules(it.R)[RuleTagsConfirm] {
 			continue
 		}

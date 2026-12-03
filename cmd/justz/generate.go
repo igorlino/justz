@@ -19,6 +19,10 @@ Build the personal local overlay, .just-local-rich.json, from the justfile's own
 [doc] and [arg] attributes, through just --dump. It gives you the richer help
 and completion on a project that did not adopt a registry.
 
+A group is a top-level module. Its label is the module's doc (the [doc]
+attribute of the mod statement, or the comment line above it) when the doc is
+one line of 60 characters or fewer; otherwise it is the module's name.
+
 The file is derived: do not edit it, run this again. "values" lists you added
 to arguments by hand are kept. The default path is .just-local-rich.json in the
 project root (the directory with .git, or the justfile's directory).

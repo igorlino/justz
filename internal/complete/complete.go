@@ -133,14 +133,14 @@ func groupAndCommandCandidates(proj *help.Project, cur string) []Candidate {
 	var cands []Candidate
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
-			if textsafe.IsName(c.Name) {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, c.Desc})
 			}
 		}
 	}
 	for _, g := range proj.Groups {
-		if textsafe.IsName(g.Key) {
-			cands = append(cands, Candidate{g.Key, g.Label})
+		if textsafe.IsName(g.Name()) {
+			cands = append(cands, Candidate{g.Name(), g.Label})
 		}
 	}
 	if cur != "" {
@@ -149,15 +149,19 @@ func groupAndCommandCandidates(proj *help.Project, cur string) []Candidate {
 	return cands
 }
 
-// bareNames lists every runnable command of a group other than core, with its
-// group in the description. A name found in several groups appears once for
-// each, so the person can see the ambiguity.
+// bareNames lists every runnable command of a module, with its group in the
+// description. A name found in several groups appears once for each, so the
+// person can see the ambiguity. The commands of a root group are listed where
+// the groups are, since they always run bare.
 func bareNames(proj *help.Project) []Candidate {
 	var out []Candidate
 	for _, g := range proj.Groups {
+		if g.Root {
+			continue
+		}
 		for _, c := range g.Commands {
-			if textsafe.IsName(c.Name) {
-				out = append(out, Candidate{c.Name, g.Key + ": " + c.Desc})
+			if textsafe.IsName(c.Name) && c.RunsHere() {
+				out = append(out, Candidate{c.Name, g.Name() + ": " + c.Desc})
 			}
 		}
 	}
@@ -165,14 +169,53 @@ func bareNames(proj *help.Project) []Candidate {
 	return out
 }
 
-func commandsOfGroup(proj *help.Project, key string) []Candidate {
-	g := proj.GroupByKey(key)
+// runFirstCandidates is the first word of a run: what just runs. A root group
+// is not something to run, so its commands are offered in its place, with the
+// group in the description.
+func runFirstCandidates(proj *help.Project, cur string) []Candidate {
+	var cands []Candidate
+	if proj.Core != nil {
+		for _, c := range proj.Core.Commands {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
+				cands = append(cands, Candidate{c.Name, c.Desc})
+			}
+		}
+	}
+	for _, g := range proj.Groups {
+		if !g.Root {
+			if textsafe.IsName(g.Name()) {
+				cands = append(cands, Candidate{g.Name(), g.Label})
+			}
+			continue
+		}
+		for _, c := range g.Commands {
+			if textsafe.IsName(c.Name) && c.RunsHere() {
+				cands = append(cands, Candidate{c.Name, g.Name() + ": " + c.Desc})
+			}
+		}
+	}
+	if cur != "" {
+		for _, b := range bareNames(proj) {
+			cands = append(cands, b)
+		}
+	}
+	return cands
+}
+
+// commandsOfGroup lists the commands of the group that a word names. The word
+// "core" is the module of that name when there is one, as for just, and the
+// core group otherwise.
+func commandsOfGroup(proj *help.Project, name string) []Candidate {
+	g := proj.GroupNamed(name)
+	if g == nil {
+		g = proj.GroupByKey(name)
+	}
 	if g == nil {
 		return nil
 	}
 	var out []Candidate
 	for _, c := range g.Commands {
-		if textsafe.IsName(c.Name) {
+		if textsafe.IsName(c.Name) && c.RunsHere() {
 			out = append(out, Candidate{c.Name, c.Desc})
 		}
 	}
@@ -180,15 +223,25 @@ func commandsOfGroup(proj *help.Project, key string) []Candidate {
 }
 
 func runCandidates(proj *help.Project, e Env, prior []string, cur string) Result {
-	// Nothing typed yet: the core commands and the groups.
+	// Nothing typed yet: the core commands and the modules, and the commands
+	// of the root groups, which run by their own name.
 	if len(prior) == 0 {
-		return Result{Candidates: filter(groupAndCommandCandidates(proj, cur), cur)}
+		return Result{Candidates: filter(runFirstCandidates(proj, cur), cur)}
 	}
 
 	first := prior[0]
 
-	// A group: its commands, then a command's options.
-	if g := proj.Group(first); g != nil {
+	// A command of a root group runs bare.
+	for _, g := range proj.Groups {
+		if g.Root {
+			if c := g.FindCommand(first); c != nil {
+				return optionCandidates(c, prior[1:], cur)
+			}
+		}
+	}
+
+	// A module: its commands, then a command's options.
+	if g := proj.GroupNamed(first); g != nil && !g.Root {
 		if len(prior) == 1 {
 			return Result{Candidates: filter(commandsOfGroup(proj, first), cur)}
 		}
@@ -213,7 +266,7 @@ func runCandidates(proj *help.Project, e Env, prior []string, cur string) Result
 	if doc := proj.Doc; doc != nil {
 		if res := resolve.Exact(doc, roots, first); res.Kind == resolve.Found {
 			m := res.Matches[0]
-			if g := proj.Group(m.Group); g != nil {
+			if g := proj.GroupNamed(m.Group); g != nil {
 				if c := g.FindCommand(m.Command); c != nil {
 					return optionCandidates(c, prior[1:], cur)
 				}

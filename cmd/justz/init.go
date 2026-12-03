@@ -35,6 +35,10 @@ directory):
   --name      The heading of the help (default: the directory name)
   --dry-run   List the files and write nothing
 
+A rich scaffold has no errors under justz check. The label of each module's
+group is the module's name with a capital letter, a placeholder: check warns
+about it (registry-label) until you write what the group holds.
+
 justz init never overwrites: if any file it would write exists, or the
 directory already has a justfile, it writes nothing and exits 1.
 

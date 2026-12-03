@@ -24,6 +24,12 @@ See [Variants](variants.md).
 A public `default` recipe is a row in every listing.
 Rename it `_default` and keep it first in the file.
 
+## `justz check` warns `registry-label` after an upgrade
+
+The label of a group is missing or only repeats its key, so the summary says nothing about the group.
+Write what the group holds in its `label`, in 60 characters or fewer.
+The warning fails a run only with `--strict`, and it has no opt-out.
+
 ## `--rule` made my CI pass with errors
 
 `--rule` is for reading: the counts and exit code follow the shown findings, so it can hide errors.

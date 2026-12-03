@@ -574,3 +574,33 @@ func TestHelpOverlayHintNeedsADispatcher(t *testing.T) {
 		t.Errorf("a bare call would run clean, so there is no hint:\n%s", out)
 	}
 }
+
+// In a rich project the core commands take the [group] headings of their
+// recipes, read through just --dump; without just the help still works.
+func TestHelpGroupsTheCoreCommandsOfARegistry(t *testing.T) {
+	dir := gitProject(t)
+	writeFile(t, filepath.Join(dir, "config", "commands.json"), `{"name":"demo","groups":{"core":{"label":"Core","commands":{"build":{"desc":"Build it"},"help":{"desc":"Show help"}}}}}`)
+	t.Chdir(dir)
+	const dump = `{"recipes":{"build":{"private":false,"doc":"Build it","parameters":[],"attributes":[{"group":"quality"}]},
+	  "help":{"private":false,"doc":"Show help","parameters":[],"attributes":[{"group":"core"}]}},"modules":{}}`
+
+	r := helpEnv(false, 100)
+	r.runCmd = func(name string, args ...string) (string, error) {
+		if name == "just" {
+			return dump, nil
+		}
+		return "", errors.New("unexpected command")
+	}
+	if code := run([]string{"help"}, r.env); code != 0 {
+		t.Fatalf("code %d: %s", code, r.errOut.String())
+	}
+	if out := r.out.String(); !strings.Contains(out, "  quality\n    build") || !strings.Contains(out, "  Core\n    help") {
+		t.Errorf("no headings:\n%s", out)
+	}
+
+	r = helpEnv(false, 100)
+	r.runCmd = func(string, ...string) (string, error) { return "", errors.New("just: not found") }
+	if code := run([]string{"help"}, r.env); code != 0 || strings.Contains(r.out.String(), "quality") || !strings.Contains(r.out.String(), "build") {
+		t.Errorf("without just: code %d\n%s", code, r.out.String())
+	}
+}

@@ -160,6 +160,7 @@ A reader treats a tag it does not know as unknown, not as an error.
 | `asks-first` | Stops to ask for a confirmation before it acts |
 | `long-running` | Takes minutes, not seconds |
 | `needs-terminal` | Needs an interactive terminal (a prompt, a pager, a login) |
+| `needs-sudo` | Runs a command as root (`sudo`, `doas`, `pkexec`, `run0`): it can change the machine outside the repository, and may ask for a password |
 
 **Absence never means safe.**
 A command with no `tags`, or without `read-only`, is unknown, not harmless.
@@ -183,7 +184,7 @@ What `check` can do:
   `read-only` together with `destructive`, `spends` or `production` is a warning.
   A duplicate tag is a warning.
 - **Nothing else.**
-  `spends`, `production`, `destructive`, `idempotent`, `long-running` and `needs-terminal` cannot be derived from the recipe.
+  `spends`, `production`, `destructive`, `idempotent`, `long-running`, `needs-terminal` and `needs-sudo` cannot be derived from the recipe.
   `check` does not guess, and does not warn on an unknown tag: a free array means tags beyond the vocabulary are allowed.
 
 **Schema.**

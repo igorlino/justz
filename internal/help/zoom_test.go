@@ -137,19 +137,104 @@ func TestWithCLI(t *testing.T) {
 	}
 }
 
-func TestCommandExamplesFilterAndFallback(t *testing.T) {
+// The zoom of a command lists its one-line example, its own examples and the
+// examples of the group that mention it as one list, sorted by command line,
+// each command line once.
+func TestCommandExamplesOrderAndDuplicates(t *testing.T) {
 	p := load(t, `{"cli":"dm","groups":{
-		"build":{"label":"B","commands":{"docker":{"desc":"d","example":"…  --push"},"release":{"desc":"r"}},
-		  "examples":[{"cmd":"just build release --level high","desc":"strict"},{"cmd":"just build docker","desc":"plain"},{"cmd":"just build docker --push"}]}}}`)
+		"build":{"label":"B","commands":{
+		    "docker":{"desc":"d","example":"…  --push","examples":[
+		      {"cmd":"just build docker --tag v2 --push","desc":"a tagged push"},
+		      {"cmd":"just build docker --dry-run","desc":"see what would be built"}]},
+		    "release":{"desc":"r"}},
+		  "examples":[{"cmd":"just build release --level high","desc":"strict"},{"cmd":"just build docker","desc":"plain"},
+		    {"cmd":"just build docker --push","desc":"build and push"},{"cmd":"just build docker --dry-run","desc":"ignored: the command says it first"}]}}}`)
 	g := p.Group("build")
 	got := commandExamples(p, g, g.FindCommand("docker"), "build docker")
-	if len(got) != 2 || got[0].Cmd != "dm build docker" || got[1].Cmd != "dm build docker --push" {
-		t.Errorf("examples = %+v (want only this command's, sorted, with the prefix)", got)
+	want := []Example{
+		{Cmd: "dm build docker", Desc: "plain"},                             // from the group: the shortest call comes first
+		{Cmd: "dm build docker --dry-run", Desc: "see what would be built"}, // its own; the group example that repeats it is dropped
+		{Cmd: "dm build docker --push", Desc: "build and push"},             // the example field, with the description of the group example that repeats it
+		{Cmd: "dm build docker --tag v2 --push", Desc: "a tagged push"},     // its own
 	}
-	// No group example mentions release docker's sibling; fall back to its own example.
+	if len(got) != len(want) {
+		t.Fatalf("examples = %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("example %d = %+v, want %+v", i, got[i], want[i])
+		}
+	}
+	// A command with only its example field shows that one.
 	fb := commandExamples(p, g, &Command{Name: "x", Example: "… -w"}, "build x")
 	if len(fb) != 1 || fb[0].Cmd != "dm build x -w" {
-		t.Errorf("fallback example = %+v", fb)
+		t.Errorf("a lone example = %+v", fb)
+	}
+	// A command with nothing of its own shows the group examples that mention it.
+	rel := commandExamples(p, g, g.FindCommand("release"), "build release")
+	if len(rel) != 1 || rel[0].Cmd != "dm build release --level high" {
+		t.Errorf("group examples of release = %+v", rel)
+	}
+}
+
+// The view of a group shows the group's examples and never a command's own:
+// that is what keeps it short.
+func TestGroupViewLeavesOutACommandsOwnExamples(t *testing.T) {
+	p := load(t, `{"groups":{"build":{"label":"B","commands":{"docker":{"desc":"d","examples":[
+		{"cmd":"just build docker --tag v2 --push","desc":"a tagged push"}]}},
+		"examples":[{"cmd":"just build docker --push","desc":"build and push"}]}}}`)
+	g := p.Group("build")
+	view := GroupView(p, g, Options{Width: 100})
+	if strings.Contains(view, "--tag v2") || !strings.Contains(view, "just build docker --push") {
+		t.Errorf("group view:\n%s", view)
+	}
+	if j := GroupJSON(p, g); len(j.Examples) != 1 || j.Examples[0].Cmd != "just build docker --push" {
+		t.Errorf("group JSON examples = %+v", j.Examples)
+	}
+	c := g.FindCommand("docker")
+	zoom := CommandView(p, g, c, Options{Width: 100})
+	if !strings.Contains(zoom, "just build docker --tag v2 --push") || !strings.Contains(zoom, "a tagged push") || !strings.Contains(zoom, "just build docker --push") {
+		t.Errorf("command view:\n%s", zoom)
+	}
+	if j := CommandJSON(p, g, c); len(j.Examples) != 2 || j.Examples[0].Cmd != "just build docker --push" || j.Examples[1].Cmd != "just build docker --tag v2 --push" {
+		t.Errorf("command JSON examples = %+v", j.Examples)
+	}
+}
+
+// An extra entry takes the field too, and a malformed entry is skipped.
+func TestCommandsOwnExamplesOnExtrasAndMalformedEntries(t *testing.T) {
+	p := load(t, `{"groups":{"tool":{"label":"T","commands":{"run":{"desc":"r","examples":["text",{"desc":"no cmd"},{"cmd":"  "},{"cmd":"just tool run -x 1"}]}},
+		"extra":{"wrap":{"desc":"w","examples":[{"cmd":"npx wrap --all","desc":"through the wrapper"}]}}}}}`)
+	g := p.Group("tool")
+	if got := g.FindCommand("run").Examples; len(got) != 1 || got[0].Cmd != "just tool run -x 1" {
+		t.Errorf("examples of run = %+v", got)
+	}
+	if got := g.FindCommand("wrap").Examples; len(got) != 1 || got[0].Desc != "through the wrapper" {
+		t.Errorf("examples of the extra = %+v", got)
+	}
+}
+
+// How a group example is attributed to a command is a match on the text, with
+// known limits. This pins it, so a change is a decision.
+func TestGroupExamplesAreMatchedOnText(t *testing.T) {
+	p := load(t, `{"groups":{"tool":{"label":"T","commands":{"run":{"desc":"r"},"run-fast":{"desc":"f"}},"examples":[
+		{"cmd":"just tool run-fast -y 1","desc":"fast"},
+		{"cmd":"just tool run-fast -y 1 && just tool run -x chained","desc":"a workflow"},
+		{"cmd":"just  tool run -x doublespace","desc":"two spaces"},
+		{"cmd":"echo 'just tool run -x quoted'","desc":"quoted"}]}}}`)
+	g := p.Group("tool")
+	descs := func(name string) string {
+		var out []string
+		for _, e := range commandExamples(p, g, g.FindCommand(name), "tool "+name) {
+			out = append(out, e.Desc)
+		}
+		return strings.Join(out, ",")
+	}
+	if got := descs("run"); got != "quoted,two spaces,a workflow" {
+		t.Errorf("run = %q: a longer name must not match, a workflow belongs to both, two spaces still match, a quoted command matches", got)
+	}
+	if got := descs("run-fast"); got != "fast,a workflow" {
+		t.Errorf("run-fast = %q", got)
 	}
 }
 

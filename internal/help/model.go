@@ -23,6 +23,9 @@ type Command struct {
 	Name    string
 	Desc    string
 	Example string
+	// Examples is the command's own list of worked examples. Only the zoom of
+	// the command shows it; the view of its group shows the group's examples.
+	Examples []Example
 	// Detail is longer prose about the command, shown only in its zoom.
 	Detail string
 	// Exits is what each exit code means, in numeric order.
@@ -34,6 +37,9 @@ type Command struct {
 	Tags []string
 	// SeeAlso lists keys (group.command) of related commands.
 	SeeAlso []string
+	// OS lists the systems the command runs on, as the names of just's OS
+	// attributes (linux, macos, windows, unix...). Empty means every system.
+	OS      []string
 	Heading string // a display heading from a [group] attribute (native projects)
 	Args    []Arg
 }
@@ -52,16 +58,19 @@ type ExitCode struct {
 	Meaning string
 }
 
-// Example is a worked example of a group.
+// Example is a worked example, of a group or of one command.
 type Example struct {
 	Cmd  string
 	Desc string
 }
 
 // Group is a namespace of commands. The group "core" holds the commands that
-// run without a group name.
+// run without a group name, and so does a root group: its commands are root
+// recipes grouped with [group] in the justfile. Any other group is a module.
 type Group struct {
-	Key      string
+	Key string
+	// Root is true for a root group: its commands run as just <command>.
+	Root     bool
 	Label    string
 	Title    string
 	Desc     string
@@ -89,6 +98,54 @@ type Project struct {
 	Core    *Group // nil when the registry has no core group
 	Groups  []*Group
 	Tiers   []Tier
+}
+
+// Bare reports whether the commands of the group run with no group word: the
+// core group and the root groups.
+func (g *Group) Bare() bool { return g.Key == "core" || g.Root }
+
+// RunsHere reports whether the command runs on the system justz runs on.
+func (c Command) RunsHere() bool { return registry.RunsHere(c.OS) }
+
+// here keeps the commands that run on this system: the listings show only
+// those, as just --list does. A zoom still finds the others.
+func here(cmds []Command) []Command {
+	var out []Command
+	for _, c := range cmds {
+		if c.RunsHere() {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// listed reports whether the group belongs in a listing on this system: it
+// has a command or entry that runs here, or none at all.
+func (g *Group) listed() bool {
+	if len(g.Commands)+len(g.Extra) == 0 {
+		return true
+	}
+	return len(here(g.Commands))+len(here(g.Extra)) > 0
+}
+
+// CommandPath is how a command of the group is typed after the command prefix:
+// its name alone in the core group and a root group, else the group key and
+// the name.
+func (g *Group) CommandPath(name string) string {
+	if g.Bare() {
+		return name
+	}
+	return g.Name() + " " + name
+}
+
+// Name is the word that selects the group on a command line, and what just
+// runs: the key, except for the group of a module named core, whose key is
+// mod:core.
+func (g *Group) Name() string { return registry.GroupName(g.Key) }
+
+// GroupNamed returns the non-core group that a word on a command line names.
+func (p *Project) GroupNamed(name string) *Group {
+	return p.Group(registry.GroupKey(name))
 }
 
 // Group returns the non-core group with this key, or nil.
@@ -126,6 +183,7 @@ func FromRegistry(doc *orderedjson.Value, fallbackName string) (*Project, error)
 			continue
 		}
 		g := readGroup(m.Key, m.Val)
+		g.Root = registry.IsRootGroup(m.Key, m.Val)
 		if m.Key == "core" {
 			p.Core = g
 		} else {
@@ -220,6 +278,17 @@ func readCommands(v *orderedjson.Value) []Command {
 				}
 			}
 		}
+		c.OS = registry.CommandOS(m.Val)
+		if ex := m.Val.Get("examples"); ex != nil && ex.Kind == orderedjson.Array {
+			for _, e := range ex.Arr {
+				if e == nil || e.Kind != orderedjson.Object {
+					continue
+				}
+				if cmd := firstString(e, "", "cmd"); strings.TrimSpace(cmd) != "" {
+					c.Examples = append(c.Examples, Example{Cmd: cmd, Desc: firstString(e, "", "desc")})
+				}
+			}
+		}
 		out = append(out, c)
 	}
 	return out
@@ -245,15 +314,26 @@ func readTiers(doc *orderedjson.Value, p *Project) []Tier {
 	if len(tiers) > 0 {
 		return tiers
 	}
-	keys := make([]string, 0, len(p.Groups))
+	// Without tiers: the root groups, whose commands run bare, then the
+	// modules, which a bare call lists.
+	var roots, modules []string
 	for _, g := range p.Groups {
-		keys = append(keys, g.Key)
+		if g.Root {
+			roots = append(roots, g.Key)
+		} else {
+			modules = append(modules, g.Key)
+		}
 	}
-	sort.Strings(keys)
-	if len(keys) == 0 {
-		return nil
+	sort.Strings(roots)
+	// By the name that is shown: a module named core has the key mod:core.
+	sort.Slice(modules, func(i, j int) bool { return registry.GroupName(modules[i]) < registry.GroupName(modules[j]) })
+	if len(roots) > 0 {
+		tiers = append(tiers, Tier{Label: "Groups", Hint: "commands run without the group name", Groups: roots})
 	}
-	return []Tier{{Label: "Commands", Hint: "run without args to see sub-commands", Groups: keys}}
+	if len(modules) > 0 {
+		tiers = append(tiers, Tier{Label: "Commands", Hint: "run without args to see sub-commands", Groups: modules})
+	}
+	return tiers
 }
 
 // firstString returns the first of the named string fields that is set.

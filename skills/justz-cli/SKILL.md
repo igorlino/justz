@@ -104,6 +104,8 @@ An operational or usage error prints a plain message on stderr and no JSON.
 | `asks-first` | Stops for a confirmation. Do not answer it without the user. |
 | `read-only`, `idempotent` | A claim that the command changes nothing, or is safe to repeat. |
 | `long-running`, `needs-terminal` | How to run it. |
+| `needs-sudo` | It runs a command as root and can change the machine outside the repository. Do not run it without the user. |
+| `writes-files` | It changes tracked files, which `git` can restore. |
 
 A tag you do not know is unknown, not an error.
 

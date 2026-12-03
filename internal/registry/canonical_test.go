@@ -140,3 +140,43 @@ func TestCanonicalSortsTagsAndKeepsUnknownFields(t *testing.T) {
 		t.Errorf("extra tags not sorted or unknown field lost: %s", out)
 	}
 }
+
+func TestCanonicalSortsACommandsOwnExamples(t *testing.T) {
+	out := string(canonical(t, []byte(`{"groups":{"g":{"commands":{"c":{"desc":"d","examples":[{"cmd":"just g c -z 1"},{"cmd":"just g c -a 1","desc":"first"},{"desc":"no cmd"}]}},
+	  "extra":{"x":{"desc":"d","examples":[{"cmd":"b"},{"cmd":"a"}]}}}}}`)))
+	if a, z := strings.Index(out, "just g c -a 1"), strings.Index(out, "just g c -z 1"); a < 0 || z < 0 || a > z {
+		t.Errorf("a command's examples are not sorted by cmd:\n%s", out)
+	}
+	if a, b := strings.Index(out, `"cmd": "a"`), strings.Index(out, `"cmd": "b"`); a < 0 || b < 0 || a > b {
+		t.Errorf("an extra's examples are not sorted by cmd:\n%s", out)
+	}
+}
+
+// The order of positional arguments is the order a caller types them, so it
+// is kept; only the flags are sorted.
+func TestCanonicalKeepsTheOrderOfPositionalArguments(t *testing.T) {
+	out := string(canonical(t, []byte(`{"groups":{"core":{"commands":{"deploy":{"desc":"d","args":[
+	  {"name":"-v, --verbose","desc":"v"},{"name":"<target>","desc":"t"},{"name":"<env>","desc":"e"},{"name":"*rest","desc":"r"},{"name":"-a","desc":"a"}]}}}}}`)))
+	var order []int
+	for _, n := range []string{`"<target>"`, `"<env>"`, `"*rest"`, `"-a"`, `"-v, --verbose"`} {
+		order = append(order, strings.Index(out, n))
+	}
+	for i := 1; i < len(order); i++ {
+		if order[i-1] < 0 || order[i-1] > order[i] {
+			t.Fatalf("arguments are not <target>, <env>, *rest, -a, -v:\n%s", out)
+		}
+	}
+}
+
+func TestHomeOfARegistry(t *testing.T) {
+	for path, want := range map[string]string{
+		"/p/config/commands.json":       "/p",
+		"/p/just/commands.json":         "/p",
+		"/p/.tool/config/commands.json": "/p",
+		"/p/sub/config/commands.json":   "/p/sub",
+	} {
+		if got := Home(filepath.FromSlash(path)); got != filepath.FromSlash(want) {
+			t.Errorf("Home(%s) = %s, want %s", path, got, want)
+		}
+	}
+}

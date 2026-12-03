@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // Discover finds the command registry for the project that contains dir. In
@@ -46,4 +47,15 @@ func discoverIn(dir string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// Home is the directory whose justfile a registry documents: the directory
+// Discover found it in. config/commands.json and just/commands.json are one
+// level below it, .<name>/config/commands.json two.
+func Home(path string) string {
+	dir := filepath.Dir(filepath.Dir(path)) // the parent of config/ or just/
+	if filepath.Base(filepath.Dir(path)) == "config" && strings.HasPrefix(filepath.Base(dir), ".") {
+		return filepath.Dir(dir)
+	}
+	return dir
 }

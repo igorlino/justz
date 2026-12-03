@@ -4,9 +4,10 @@ import (
 	"testing"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 )
 
-const registry = `{
+const testRegistry = `{
   "groups": {
     "core": { "commands": { "ci": {}, "build": {} } },
     "demo": { "commands": { "greet": {}, "scan": {}, "only-demo": {} }, "extra": { "hidden": {} } },
@@ -18,7 +19,7 @@ const registry = `{
 
 func doc(t *testing.T) *orderedjson.Value {
 	t.Helper()
-	v, err := orderedjson.Parse([]byte(registry))
+	v, err := orderedjson.Parse([]byte(testRegistry))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,5 +82,60 @@ func TestExactWithoutGroups(t *testing.T) {
 		if got := Exact(v, nil, "x"); got.Kind != None || got.Reason != ReasonUnknown {
 			t.Errorf("Exact on %s = %+v, want an unknown None", in, got)
 		}
+	}
+}
+
+// A command of a root group is a root recipe: it runs by its own name, like a
+// core command, and its group is never put in front of it.
+func TestRootGroupCommandsRunBare(t *testing.T) {
+	d, err := orderedjson.Parse([]byte(`{"groups":{
+	  "core":{"commands":{"build":{}}},
+	  "quality":{"root":true,"commands":{"coverage":{}}},
+	  "tool":{"commands":{"coverage":{},"git":{}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "coverage"); r.Kind != None || r.Reason != ReasonCore {
+		t.Errorf("coverage = %+v, want none, core", r)
+	}
+	if r := Exact(d, nil, "quality"); r.Kind != None || r.Reason != ReasonGroup {
+		t.Errorf("quality = %+v, want none, group", r)
+	}
+	if r := Exact(d, nil, "git"); r.Kind != Found || r.Matches[0].Group != "tool" {
+		t.Errorf("git = %+v", r)
+	}
+}
+
+// A bare name never resolves to a command for another system.
+func TestResolveSkipsAnotherSystem(t *testing.T) {
+	old := registry.CurrentOS
+	registry.CurrentOS = "linux"
+	t.Cleanup(func() { registry.CurrentOS = old })
+	d, err := orderedjson.Parse([]byte(`{"groups":{"core":{"commands":{}},"mac":{"commands":{"brew":{"os":["macos"]}}},"nix":{"commands":{"rebuild":{"os":["linux"]}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "brew"); r.Kind != None {
+		t.Errorf("brew = %+v", r)
+	}
+	if r := Exact(d, nil, "rebuild"); r.Kind != Found || r.Matches[0].Group != "nix" {
+		t.Errorf("rebuild = %+v", r)
+	}
+}
+
+// A command of a module named core resolves to the words just runs: core and
+// the command, not the registry key of the group.
+func TestModuleNamedCoreResolvesToItsName(t *testing.T) {
+	d, err := orderedjson.Parse([]byte(`{"groups":{
+	  "core":{"commands":{"build":{}}},
+	  "mod:core":{"commands":{"build":{},"test":{}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "test"); r.Kind != Found || r.Matches[0].Group != "core" || r.Matches[0].Command != "test" {
+		t.Errorf("test = %+v", r)
+	}
+	if r := Exact(d, nil, "build"); r.Kind != None || r.Reason != ReasonCore {
+		t.Errorf("build = %+v, want the top-level command", r)
 	}
 }

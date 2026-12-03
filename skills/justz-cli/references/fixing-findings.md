@@ -31,6 +31,9 @@ The JSON keeps it on every finding.
 | --- | --- |
 | `registry-desc-diverges` | The justfile `[doc]` and the registry `desc` must be the same text. The finding has a `paste` field: the exact `[doc(...)]` line for the justfile. Paste it yourself. |
 | `registry-unsorted` | Run `justz fmt`. |
+| `registry-os` | Make the command's `os` list every system that has a version of the recipe (`["linux"]`, `["linux", "macos"]`...), and nothing on a recipe without an OS attribute. |
+| `registry-root-group` | A root group and the justfile disagree. Move the entry to the group of its recipe's `[group]`, or change the `[group]`; a recipe is listed in one group only; a root group may not have the name of a module. |
+| `registry-label` | A warning. The `label` of the group is missing or only repeats its key, and the summary shows it as the description of the group. Write what the group holds in 60 characters or fewer. It has no opt-out. |
 | `registry-desc-long` | A warning. Shorten `desc` to a one-line summary equal to the `[doc]`, and move the rest to `detail`. With the generated overlay, shorten the `[doc]` and run `justz generate`. |
 
 The list of rules is in `justz check --help`.
@@ -57,6 +60,7 @@ Only when the finding is wrong:
 
 - It works for the lint rules `recipe-long`, `secret-parameter` and `secret-interpolated`.
 - It works for the `check` advice rules `volatile-text`, `detail-flag-no-row`, `detail-env-no-row`, `detail-long`, `detail-no-paragraphs`, `detail-restates-desc` and `tags-confirm`.
+- It works for `variadic-interpolation` (0.12.0 or newer), for a recipe that keeps `{{ args }}` because the justfile's `windows-shell` is PowerShell or `cmd`.
 - `module-shell-unset` and the two dispatcher rules have no per-recipe opt-out.
 - A typo in the rule name is itself a finding.
 - `detail-env-no-row`: a prose constant such as `UTF_8` can fire, and a name under 3 characters is not caught.

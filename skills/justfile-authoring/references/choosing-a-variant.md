@@ -29,6 +29,7 @@ Print a short assessment — facts, not prose — before proposing anything:
   namespaces         1 (flat)
   flag surfaces      none
   cross-cutting      none
+  grouping           7 root recipes, no [group], CI calls just test → no groups
   just version       1.59 → [group], [arg], --explain available
 
   Recommendation: the `rich` variant, if every machine that renders the help can
@@ -37,6 +38,9 @@ Print a short assessment — facts, not prose — before proposing anything:
 ```
 
 `justz assess --json` reports these numbers exactly, with its own recommendation and the reason.
+
+A repository with no justfile has nothing to count, and `justz assess` exits 1 there.
+Print the assessment with `just               absent`, the tools and scripts the repository has, and the recipes worth adding (`references/proposing-recipes.md`), then recommend a variant in the same way.
 
 ## The one question
 
@@ -47,6 +51,11 @@ Can every teammate, and every CI job that renders the help, install `justz`?
 | Yes | `rich` |
 | No | `native` |
 | Not known | Ask. It is the first row of the batched question in step 2 |
+
+A public project, whose occasional contributors will not install `justz`, is still `rich` by default (0.12.0 or newer).
+What `justz init` writes falls back to the plain `just` listing when `justz` is missing, so those contributors still find and run every recipe; the maintainers and CI, who install `justz`, keep the details, tags and checks.
+Recommend `native` only when the maintainers themselves will not install `justz`, or when a plain listing is not enough for occasional contributors.
+Write the default as one answer, `rich`, and put the trade-off in its line.
 
 Default to **the `rich` variant**.
 Three reasons, in the order to give them:
@@ -64,6 +73,9 @@ A developer who installs `justz` still gets `justz help`, `check`, `lint` and co
 
 `rich` has one condition that is not negotiable: `justz check` runs in the `check` recipe, and in CI where there is one.
 Without it the two copies drift, as below.
+
+When CI installs `justz`, pin a release: `install.sh --version vX.Y.Z`, as in `docs/hooks-and-ci.md` of the `justz` repository.
+An unpinned install lets a new release change what CI checks, with no change in the repository.
 
 ## What a registry costs without a check — measured, not asserted
 

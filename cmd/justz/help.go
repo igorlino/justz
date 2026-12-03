@@ -22,10 +22,16 @@ Show the commands of the current project. They are read from its command
 registry (commands.json), else from the personal overlay
 (.just-local-rich.json), else from the justfile itself.
 
-  (no words)         A compact summary: core commands, then each group
+  (no words)         A compact summary: core commands, then each group. Core
+                     commands are listed under the [group] of their recipe,
+                     read through just --dump
   --expanded         The full reference: every group with its commands
-  <group>            One group: its usage, commands, examples
-  [group] <command>  One command: how to invoke it, examples, options, details
+  <group>            One group: its usage, commands, and the examples of the
+                     group
+  [group] <command>  One command: how to invoke it, examples, options, details.
+                     The examples are the command's example, its own examples
+                     and the examples of the group that mention it, as one
+                     list sorted by command line; each is listed once
   --wide, -w         Add example columns (on by default from 100 columns)
   --json, -j         Print the same information as JSON for tools and agents.
                      With --expanded and no words: every command of the
@@ -36,7 +42,10 @@ registry (commands.json), else from the personal overlay
 --browse never prompts without a terminal: it prints the list of groups instead.
 A group or command can be given by an exact name, or by a unique start of it
 ("to gi" finds "tool git"). A name that exists in several groups is ambiguous
-and is listed.
+and is listed, unless one of them is a top-level command: one exact word
+selects that one, as just runs it. With a module named core, "core build" is
+the module's build, as for just, and a top-level command when the module has
+none of that name.
 
 Colors are used only on a terminal, and never when NO_COLOR is set. The width
 comes from COLUMNS, then the terminal, then 80.
@@ -135,16 +144,22 @@ func loadHelpProject(e env, cwd string) (*help.Project, error) {
 		return nil, fmt.Errorf("%s is not valid JSON: %v", path, err)
 	}
 	proj, err := help.FromRegistry(doc, filepath.Base(projectRootOf(path)))
-	if err != nil || !fromOverlay {
+	if err != nil {
 		return proj, err
 	}
-	// The overlay is a copy of what the justfile says, so the justfile decides
-	// whether a group lists itself when run with no command.
+	// The justfile gives the core commands their [group] headings. Without
+	// just, or with a justfile just cannot read, the help is shown without
+	// them.
 	var dump string
 	if justfile, ferr := shim.FindJustfile(cwd); ferr == nil {
-		dump, _ = e.runCmd("just", "--justfile", justfile, "--dump", "--dump-format", "json")
+		dump, _ = e.runCmd("just", "--justfile", documentedJustfile(justfile), "--dump", "--dump-format", "json")
 	}
-	proj.CheckDispatchers([]byte(dump))
+	proj.ApplyHeadings([]byte(dump))
+	if fromOverlay {
+		// The overlay is a copy of what the justfile says, so the justfile
+		// decides whether a group lists itself when run with no command.
+		proj.CheckDispatchers([]byte(dump))
+	}
 	return proj, nil
 }
 

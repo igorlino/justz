@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // RuleDocMultiline is the rule about comment blocks used as a recipe doc.
@@ -24,7 +26,7 @@ func docMultilineFindings(items []item, sources map[string]string) []Finding {
 	for _, it := range items {
 		module := ""
 		if !it.TopLevel {
-			module = it.Group
+			module = registry.GroupName(it.Group)
 		}
 		if strings.Count(it.Path, " ") > 1 {
 			continue // a nested module: its text is not read

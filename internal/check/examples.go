@@ -6,13 +6,15 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/textsafe"
 )
 
 var flagScan = regexp.MustCompile(`-{1,2}[A-Za-z0-9][A-Za-z0-9-]*`)
 var shortLong = regexp.MustCompile(`(-[A-Za-z0-9]),\s*(--[A-Za-z0-9-]+)`)
 
-// exampleRules checks the group examples of a registry. They are rules from
+// exampleRules checks the examples of a registry: those of a group, and the
+// one-line example and the own examples of each command. They are rules from
 // the old checker: an example should teach something the argument rows do not.
 func exampleRules(reg *orderedjson.Value) []Finding {
 	var out []Finding
@@ -24,15 +26,17 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		if g.Val == nil || g.Val.Kind != orderedjson.Object {
 			continue
 		}
+		// The commands of core and of a root group run as just <command>.
+		bareGroup := g.Key == "core" || registry.IsRootGroup(g.Key, g.Val)
 		var cmds []registryEntry
 		for _, e := range registryEntries(reg) {
 			if e.Group == g.Key && !e.Extra {
 				cmds = append(cmds, e)
 			}
 		}
-		// The group examples and the per-command example fields go through the
-		// same rules. A finding on the first names the group, on the second the
-		// command.
+		// The group examples, the per-command example fields and the commands'
+		// own examples go through the same rules. A finding on the first names
+		// the group, on the others the command.
 		var found []example
 		for _, ex := range exampleCommands(g.Val) {
 			found = append(found, example{Text: ex, Raw: ex, Subject: g.Key + ".examples"})
@@ -40,10 +44,13 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		for _, c := range cmds {
 			if c.Example != "" {
 				path := c.Key
-				if g.Key != "core" {
-					path = g.Key + " " + c.Key
+				if !bareGroup {
+					path = registry.GroupName(g.Key) + " " + c.Key
 				}
 				found = append(found, example{Text: expandExample(c.Example, path), Raw: c.Example, Subject: g.Key + "." + c.Key})
+			}
+			for _, ex := range c.Examples {
+				found = append(found, example{Text: ex, Raw: ex, Subject: g.Key + "." + c.Key + ".examples"})
 			}
 		}
 		for i := range found {
@@ -68,8 +75,8 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		}
 
 		prefix := `^just +`
-		if g.Key != "core" {
-			prefix += regexp.QuoteMeta(g.Key) + ` +`
+		if !bareGroup {
+			prefix += regexp.QuoteMeta(registry.GroupName(g.Key)) + ` +`
 		}
 		bare := regexp.MustCompile(prefix + `([A-Za-z0-9_-]+) *$`)
 		single := regexp.MustCompile(prefix + `([A-Za-z0-9_-]+) +(-[A-Za-z0-9-]+) *$`)
@@ -92,8 +99,8 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 
 		for _, c := range cmds {
 			path := c.Key
-			if g.Key != "core" {
-				path = g.Key + " " + c.Key
+			if !bareGroup {
+				path = registry.GroupName(g.Key) + " " + c.Key
 			}
 			onCmd := regexp.MustCompile(`^just +` + regexp.QuoteMeta(path) + `\b`)
 			out = append(out, unknownFlags(c, path, found)...)
@@ -123,7 +130,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 						}
 					}
 					if !shown {
-						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example in %s.examples uses it", a.Name, strings.Join(a.Values, "|"), textsafe.Line(g.Key)), Fix: "add an example that passes the flag"})
+						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example of %s uses it", a.Name, strings.Join(a.Values, "|"), textsafe.Line(path)), Fix: "add an example that passes the flag, in the group's examples or in the command's own"})
 					}
 				}
 			}

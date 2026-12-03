@@ -180,3 +180,85 @@ func TestArgSpecsCanListEveryParameter(t *testing.T) {
 		t.Errorf("every parameter = %+v", got)
 	}
 }
+
+// The dumps are the real output of just --dump --dump-format json, from the
+// oldest supported just and from a current one, for one justfile whose modules
+// carry each kind of doc. just 1.37.0 has no [private] on a module, so that
+// case is only in the newer dump. A bare [doc] is null in one and "" in the
+// other; both mean no doc.
+func TestModuleDocBecomesLabel(t *testing.T) {
+	want := map[string]string{
+		"db":     "Database migrations and seeds", // a comment
+		"deploy": "Deploy: build, push, roll out", // a [doc('…')] attribute
+		"bare":   "bare",                          // a bare [doc] suppresses the comment
+		"nodoc":  "nodoc",                         // no doc
+		"multi":  "multi",                         // a doc of two lines
+		"block":  "Last line of a block",          // just keeps the last comment line
+		"priv":   "Private things",                // a private module's doc is in the dump
+	}
+	for _, version := range []string{"1.37.0", "1.59.0"} {
+		t.Run(version, func(t *testing.T) {
+			dumpJSON, err := os.ReadFile("testdata/module-docs-just-" + version + ".json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			res, err := Build(dumpJSON, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			groups := res.Doc.Get("groups")
+			seen := 0
+			for _, g := range groups.Obj {
+				if g.Key == "core" {
+					continue
+				}
+				seen++
+				if got := g.Val.Get("label").Str; got != want[g.Key] {
+					t.Errorf("label of %s = %q, want %q", g.Key, got, want[g.Key])
+				}
+			}
+			if min := len(want) - 1; seen < min {
+				t.Errorf("saw %d modules, want at least %d", seen, min)
+			}
+		})
+	}
+}
+
+func TestLabelLengthBoundary(t *testing.T) {
+	at := strings.Repeat("é", MaxLabelLength) // counted in characters, not bytes
+	for _, tc := range []struct{ doc, want string }{
+		{at, at},
+		{at + "é", "m"},
+		{"  padded  ", "padded"},
+		{"", "m"},
+		{"   ", "m"},
+		{"one\ntwo", "m"},
+		{"one\r\ntwo", "m"},
+	} {
+		if got := (Module{Name: "m", Doc: tc.doc}).Label(); got != tc.want {
+			t.Errorf("Label(%q) = %q, want %q", tc.doc, got, tc.want)
+		}
+	}
+}
+
+// A module named core gets the key mod:core, since "core" is the group of the
+// root recipes: the two must not share a key.
+func TestModuleNamedCoreGetsItsOwnKey(t *testing.T) {
+	dumpJSON := []byte(`{"recipes":{"build":{"private":false,"doc":"Build everything","parameters":[]}},
+		"modules":{"core":{"doc":"Engine build and tests","recipes":{"build":{"private":false,"doc":"Build the engine","parameters":[]}},"modules":{}}}}`)
+	res, err := Build(dumpJSON, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	groups := res.Doc.Get("groups")
+	if len(groups.Obj) != 2 {
+		t.Fatalf("groups:\n%s", marshal(t, res))
+	}
+	if got := groups.Get("core").Get("commands").Get("build").Get("desc").Str; got != "Build everything" {
+		t.Errorf("core.build = %q", got)
+	}
+	mod := groups.Get("mod:core")
+	if mod == nil || mod.Get("label").Str != "Engine build and tests" || mod.Get("commands").Get("build").Get("desc").Str != "Build the engine" {
+		t.Errorf("mod:core:\n%s", marshal(t, res))
+	}
+}

@@ -35,21 +35,25 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | --- | --- |
 | `doc-missing` | a recipe has no documentation |
 | `group-missing` | a recipe has no `[group]` |
-| `variadic-interpolation` | a variadic parameter is interpolated with `{{ }}`, which splits on whitespace (use `set positional-arguments` and `"$@"`) |
+| `variadic-interpolation` | a variadic parameter is interpolated with `{{ }}`, which splits on whitespace (use `set positional-arguments` and `"$@"`). A recipe that must keep `{{ }}`, because the justfile's `windows-shell` is PowerShell or `cmd` and cannot expand `"$@"`, opts out with `justz-ignore` |
 | `registry-missing` | a public recipe is absent from the registry |
 | `registry-stale` | the registry names a recipe that no longer exists |
 | `registry-desc-diverges` | the registry `desc` differs from the `[doc]`; the finding prints the exact line to paste |
 | `registry-key-signature` | a registry key carries an argument signature instead of a bare recipe name |
-| `registry-shape` | a field has the wrong type or nesting |
+| `registry-shape` | a field has the wrong type or nesting, or a group key other than `mod:core` starts with `mod:` (see [a module named `core`](registry.md#a-module-named-core)) |
 | `registry-unsorted` | the registry is not in canonical order (run `justz fmt`) |
 | `registry-see-also` | `seeAlso` names a command that does not exist, or lists one twice |
 | `registry-exits`, `registry-env` | an `exits` or `env` entry is malformed (an error) or questionable (a warning) |
+| `registry-os` | a command's `os` disagrees with the recipe: it names a system that is not an OS attribute of `just` (an error), it misses the attribute of the recipe found here (an error), it is set on a recipe that runs everywhere (an error), or it is missing on a recipe with an OS attribute (a warning, since `check` on a system with no version of it would report it stale). See [commands for one system](registry.md#commands-for-one-system) |
+| `registry-root-group` | a root group and the justfile disagree. Errors: an entry's recipe has another `[group]`; a recipe whose `[group]` is a root group is left in `core`; a root recipe is listed in two groups; a root group has the name of a module. Warnings: an entry's recipe has no `[group]`; a root group has the name of a recipe or an alias; a root group has no command. See [root groups](registry.md#root-groups) |
 | `example-bare-command` | an example is the bare command, with no flags or arguments, so it shows nothing |
 | `example-single-flag` | an example only passes one boolean flag, which the argument rows already show |
 | `example-long-flag` | an example uses a long flag that has a short alias |
-| `example-enum-missing` | an argument declares `values`, but no example in the group uses it |
+| `example-enum-missing` | an argument declares `values`, but no example of the command uses it, in the group's `examples`, its `example` or its own `examples` |
 
 The four `example-*` rules are warnings for the `core` group.
+Every `example-*` rule reads the `examples` of a group, the `example` of a command and a command's own `examples`; a finding on the last names `<group>.<command>.examples`.
+An extra entry's examples are not checked.
 
 ### Warnings (fail only with `--strict`)
 
@@ -58,6 +62,7 @@ The four `example-*` rules are warnings for the `core` group.
 | `example-flag-unknown` | an example uses a flag the recipe does not declare |
 | `example-boolean-value` | an example gives a value with `=` to a flag whose argument row declares none, such as `-tail=200` for a `[-tail]` row. A row declares a value with a `<placeholder>`, with `=VALUE`, or with a word after the flag (`--only KIND`) |
 | `registry-tiers` | a non-core group is in no tier, so the summary hides it; a tier names a group that does not exist, so help drops it; or a group is in two tiers |
+| `registry-label` | the `label` of a non-core group is missing, empty or equal to its key whatever the case, so the summary says nothing about the group. Only in a registry (`commands.json`), not in a local overlay. It has no opt-out: write what the group holds |
 | `doc-multiline-comment` | a recipe doc is a comment block; `just` uses only the last line. Add `[doc(...)]` |
 | `registry-desc-long` | a registry `desc` is over 120 characters |
 | `registry-tags` | a tag list has a contradiction or a duplicate |
@@ -84,5 +89,6 @@ The four `example-*` rules are warnings for the `core` group.
 
 The secret rules read names only.
 They never read, print or store a value.
+A name that is `pwd` alone, as in ``pwd := `pwd` ``, is the working directory and is not secret-like; `DB_PWD` is.
 
 The authoritative list for your version is `justz check --help` and `justz lint --help`.

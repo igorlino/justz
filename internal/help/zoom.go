@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // viewWidth is the width of a zoom view: the terminal width, at most 100 and at
@@ -190,7 +192,7 @@ func (p *printer) seeAlso(proj *Project, g *Group) {
 	refs := append([]string{}, g.SeeAlso...)
 	sort.Strings(refs)
 	for i := range refs {
-		refs[i] = proj.CLI + " " + refs[i]
+		refs[i] = proj.CLI + " " + registry.GroupName(refs[i])
 	}
 	p.line("  %s", p.s.dim("See also: "+strings.Join(refs, ", ")))
 }
@@ -244,10 +246,7 @@ func (proj *Project) commandPath(key string) (string, bool) {
 		for _, list := range [][]Command{g.Commands, g.Extra} {
 			for _, c := range list {
 				if g.Key+"."+c.Name == key {
-					if g.Key == "core" {
-						return c.Name, true
-					}
-					return g.Key + " " + c.Name, true
+					return g.CommandPath(c.Name), true
 				}
 			}
 		}
@@ -260,11 +259,14 @@ func (proj *Project) commandPath(key string) (string, bool) {
 func GroupView(proj *Project, g *Group, o Options) string {
 	p := newPrinter(o)
 	p.b.WriteByte('\n')
-	p.line("  %s", p.s.bold(g.Key+" · "+g.Label))
+	p.line("  %s", p.s.bold(g.Name()+" · "+g.Label))
 	p.b.WriteByte('\n')
 
-	usage := fmt.Sprintf("%s %s <command>", proj.CLI, g.Key)
-	for _, c := range g.Commands {
+	usage := fmt.Sprintf("%s %s <command>", proj.CLI, g.Name())
+	if g.Root {
+		usage = fmt.Sprintf("%s <command>", proj.CLI)
+	}
+	for _, c := range here(g.Commands) {
 		if len(c.Args) > 0 {
 			usage += " [options]"
 			break
@@ -273,13 +275,16 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	p.line("  %s %s", p.s.bold("Usage:"), usage)
 	p.b.WriteByte('\n')
 	p.line("  %s", p.s.bold("Commands:"))
-	for _, c := range g.Extra {
+	for _, c := range here(g.Extra) {
 		p.fullRow(c.Name, c.Desc, c.Example)
 		p.argRows(c.Args)
 	}
-	for _, c := range g.Commands {
+	for _, c := range here(g.Commands) {
 		p.fullRow(c.Name, c.Desc, c.Example)
 		p.argRows(c.Args)
+	}
+	if hidden := len(g.Commands) + len(g.Extra) - len(here(g.Commands)) - len(here(g.Extra)); hidden > 0 {
+		p.line("    %s", p.s.dim(fmt.Sprintf("(%d more for another system: %s --expanded -j lists them)", hidden, o.helpCmd())))
 	}
 
 	if len(g.Examples) > 0 {
@@ -312,26 +317,76 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	return p.b.String()
 }
 
-// commandExamples are the examples of the group that mention this command,
-// sorted, with "just" replaced by the command prefix. If there are none, the
-// command's own example is used.
+// commandExamples are the examples shown in the zoom of a command: its
+// one-line example, its own examples, and the examples of the group that
+// mention it. "just" is replaced by the command prefix. They are one list,
+// sorted by command line, so the shortest call of a kind comes first and the
+// order does not depend on which field holds an example. A command line is
+// listed once; it keeps the first description any of its entries has.
 func commandExamples(proj *Project, g *Group, c *Command, path string) []Example {
 	var out []Example
-	for _, e := range g.Examples {
-		if strings.Contains(e.Cmd, "just "+path+" ") || strings.HasSuffix(e.Cmd, "just "+path) {
-			out = append(out, Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+	at := map[string]int{}
+	add := func(e Example) {
+		key := strings.Join(strings.Fields(withCLI(proj.CLI, e.Cmd)), " ")
+		if key == "" {
+			return
 		}
+		if i, ok := at[key]; ok {
+			if out[i].Desc == "" {
+				out[i].Desc = e.Desc
+			}
+			return
+		}
+		at[key] = len(out)
+		out = append(out, e)
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Cmd < out[j].Cmd })
-	if len(out) == 0 && c.Example != "" {
+	if c.Example != "" {
 		one := c.Example
 		inv := proj.CLI + " " + path
 		if strings.HasPrefix(one, "…") {
-			one = strings.ReplaceAll(inv+" "+strings.TrimPrefix(one, "…"), "  ", " ")
+			one = strings.ReplaceAll(inv+" "+strings.TrimSpace(strings.TrimPrefix(one, "…")), "  ", " ")
 		}
-		out = append(out, Example{Cmd: one})
+		add(Example{Cmd: one})
 	}
+	for _, e := range c.Examples {
+		add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+	}
+	for _, e := range g.Examples {
+		if runsCommand(e.Cmd, path) {
+			add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Cmd < out[j].Cmd })
 	return out
+}
+
+// justVariable is a variable set on the command line of just, before the
+// recipe: just rootdir=debian/pkg install.
+var justVariable = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*=`)
+
+// runsCommand reports whether an example runs the command at path: the words
+// of the path follow a "just", after any variables it sets. Words are split on
+// any run of spaces, and a quote before "just" is allowed.
+func runsCommand(cmd, path string) bool {
+	words, want := strings.Fields(cmd), strings.Fields(path)
+	for i, w := range words {
+		if strings.TrimLeft(w, "'\"(`") != "just" { // also in sh -c 'just ...'
+			continue
+		}
+		j := i + 1
+		for j < len(words) && justVariable.MatchString(words[j]) {
+			j++
+		}
+		if j+len(want) > len(words) {
+			continue
+		}
+		got := append([]string{}, words[j:j+len(want)]...)
+		got[len(got)-1] = strings.TrimRight(got[len(got)-1], "'\")`;")
+		if strings.Join(got, " ") == strings.Join(want, " ") {
+			return true
+		}
+	}
+	return false
 }
 
 // CommandView is the focused view of one command: how to invoke it, what it
@@ -339,10 +394,7 @@ func commandExamples(proj *Project, g *Group, c *Command, path string) []Example
 func CommandView(proj *Project, g *Group, c *Command, o Options) string {
 	p := newPrinter(o)
 	w := o.viewWidth()
-	path := c.Name
-	if g.Key != "core" {
-		path = g.Key + " " + c.Name
-	}
+	path := g.CommandPath(c.Name)
 	inv := proj.CLI + " " + path
 
 	p.b.WriteByte('\n')
@@ -352,6 +404,13 @@ func CommandView(proj *Project, g *Group, c *Command, o Options) string {
 		for _, l := range wrap(w-4, c.Desc) {
 			p.line("  %s", l)
 		}
+	}
+	if len(c.OS) > 0 {
+		runs := "Runs on: " + strings.Join(c.OS, ", ")
+		if !c.RunsHere() {
+			runs += " (not on this system)"
+		}
+		p.line("  %s%s", p.s.dim("Runs on:"), strings.TrimPrefix(runs, "Runs on:"))
 	}
 	if len(c.Tags) > 0 {
 		for i, l := range wrap(w-4, "Tags: "+strings.Join(c.Tags, ", ")) {
@@ -491,7 +550,7 @@ func Overview(proj *Project, o Options) string {
 	p.b.WriteByte('\n')
 	for _, g := range proj.Groups {
 		n := len(g.Commands) + len(g.Extra)
-		p.line("  %s %s %s", p.s.green(pad(g.Key, 10)), pad(g.Label, 36), p.s.dim(fmt.Sprintf("%d commands", n)))
+		p.line("  %s %s %s", p.s.green(pad(g.Name(), 10)), pad(g.Label, 36), p.s.dim(fmt.Sprintf("%d commands", n)))
 	}
 	if proj.Core != nil && len(proj.Core.Commands) > 0 {
 		names := make([]string, len(proj.Core.Commands))

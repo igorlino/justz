@@ -53,9 +53,12 @@ A committed `commands.json` always wins over the overlay.
   A `[group]` attribute is only a display heading; a registry group is also the path used to run a command, so only top-level **modules** become groups.
   Nested modules are skipped with a warning.
 - A parameter declared with `value=` is a flag with no placeholder.
+- A group's `label` is the module's doc, when that is one line of 60 characters or fewer (0.12.0 or newer); otherwise it is the module's name.
+  To change a label, change the `[doc]` or the comment above the `mod` and regenerate.
 - Hand-added `"values": [...]` lists are **kept** when you regenerate, so enum completion survives.
 - Multi-line `[doc]` text is cut to its first line.
 - `generate` never writes a `detail`, and a hand-added one is **lost** when you regenerate, unlike `values`.
+- The same holds for an `examples` list, of a group or of a command: `generate` writes only the `example` line of a recipe's doc, and a list added by hand is **lost** when you regenerate.
   Long text for a native justfile belongs in `#` comments above the recipe.
 
 ## Assess before treating the generated file as done

@@ -36,7 +36,7 @@
     },
     "groups": {
       "type": "object",
-      "description": "The command groups by key. The key core holds the top-level recipes; any other key is a module, run as just <group> <command>.",
+      "description": "The command groups by key. The key core holds the top-level recipes; any other key is a module, run as just <group> <command>. A module named core has the key mod:core, and still runs as just core <command>.",
       "additionalProperties": { "$ref": "#/definitions/group" }
     },
     "tiers": {
@@ -73,9 +73,10 @@
     "group": {
       "type": "object",
       "properties": {
-        "label": { "type": "string", "description": "The human-readable name of the group." },
+        "label": { "type": "string", "description": "What the group holds, in one short line. The summary shows it next to the key, and the group view in its heading." },
+        "root": { "type": "boolean", "description": "True for a root group: its commands are root recipes with [group('<key>')] in the justfile, and run as just <command>, with no group word. Left out or false, the group is a module." },
         "title": { "type": "string" },
-        "desc": { "type": "string", "description": "What the group is for." },
+        "desc": { "type": "string", "description": "What the group is for. Shown only in the JSON of the group view; text views show label." },
         "footer": { "type": "string", "description": "Prose shown under the examples." },
         "commands": {
           "type": "object",
@@ -89,6 +90,7 @@
         },
         "examples": {
           "type": "array",
+          "description": "The worked examples of the group, shown in the view of the group. The zoom of a command shows the ones that mention it.",
           "items": { "$ref": "#/definitions/example" }
         },
         "seeAlso": {
@@ -103,7 +105,12 @@
       "properties": {
         "desc": { "type": "string", "description": "What the command does, imperative, with no trailing period." },
         "detail": { "type": "string", "description": "Longer prose about the command. Only the zoom (justz help <group> <command>) shows it. Keep desc to one line." },
-        "example": { "type": "string", "description": "A usage example, prefixed with the ellipsis mark." },
+        "example": { "type": "string", "description": "A usage example, prefixed with the ellipsis mark. It is the one line the listings show." },
+        "examples": {
+          "type": "array",
+          "description": "The command's own worked examples. Only the zoom (justz help <group> <command>) shows them, in one list with example and the examples of the group that mention the command, sorted by command line; the view of the group never does. Use it for the modes of a command with many parameters.",
+          "items": { "$ref": "#/definitions/example" }
+        },
         "exits": {
           "type": "object",
           "description": "Exit codes and what they mean, as {\"0\": \"done\"}. A key is an integer from 0 to 255; justz check reports any other key. The schema cannot express that, so it only says object of strings.",
@@ -127,6 +134,11 @@
         "args": {
           "type": "array",
           "items": { "$ref": "#/definitions/argument" }
+        },
+        "os": {
+          "type": "array",
+          "description": "The systems the command runs on, as just's OS attributes ([linux], [macos], [windows], [unix]...). Left out for every system. just --dump lists a recipe only on its systems, so justz check skips the entry elsewhere instead of calling it stale, and the listings of justz help show it only there.",
+          "items": { "type": "string", "description": "One of android, dragonfly, freebsd, linux, macos, netbsd, openbsd, unix, windows. justz check reports any other (registry-os)." }
         }
       }
     },
@@ -146,7 +158,7 @@
     "envVar": {
       "type": "object",
       "properties": {
-        "name": { "type": "string", "description": "The variable name, such as STORAGE_HOST (upper case letters, digits and underscores)." },
+        "name": { "type": "string", "description": "The variable name as the command reads it, such as STORAGE_HOST (letters, digits and underscores, not starting with a digit)." },
         "desc": { "type": "string", "description": "What the variable does." },
         "required": { "type": "boolean", "description": "True when the command fails or is wrong without the variable." },
         "default": { "type": "string", "description": "The value used when the variable is not set, as text. It is shown, not parsed." }

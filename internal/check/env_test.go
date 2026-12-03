@@ -22,7 +22,7 @@ func envFinding(res Result) *Finding {
 }
 
 func TestEnvGoodRowsGiveNoFinding(t *testing.T) {
-	res := envCheck(t, `[{"name":"STORAGE_HOST","desc":"d","required":true},{"name":"DEPLOY_X1","desc":"d","default":"unset"}]`)
+	res := envCheck(t, `[{"name":"STORAGE_HOST","desc":"d","required":true},{"name":"DEPLOY_X1","desc":"d","default":"unset"},{"name":"BOOTC_variant","desc":"d"},{"name":"http_proxy","desc":"d"},{"name":"_X","desc":"d"}]`)
 	if has(res, RuleEnv, "") || has(res, RuleRegistryShape, "") {
 		t.Errorf("findings = %v", rules(res))
 	}
@@ -54,7 +54,7 @@ func TestEnvDuplicateNameIsAnErrorOnce(t *testing.T) {
 }
 
 func TestEnvOddNameIsAWarning(t *testing.T) {
-	for _, name := range []string{"lower", "Mixed_Case", "WITH-DASH", "A B", "--flag"} {
+	for _, name := range []string{"WITH-DASH", "A B", "--flag", "1ST", "X.Y"} {
 		res := envCheck(t, `[{"name":"`+name+`","desc":"d"}]`)
 		f := envFinding(res)
 		if f == nil || f.Severity != Warning || !strings.Contains(f.Message, `"`+name+`"`) {

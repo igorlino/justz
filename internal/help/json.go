@@ -24,10 +24,12 @@ type OverviewNode struct {
 // InventoryItem is one command of the expanded overview. Path is what a zoom
 // takes: a core command is its name alone.
 type InventoryItem struct {
-	Path      string   `json:"path"`
-	Desc      string   `json:"desc"`
-	HasDetail bool     `json:"hasDetail"`
-	Tags      []string `json:"tags,omitempty"`
+	Path      string `json:"path"`
+	Desc      string `json:"desc"`
+	HasDetail bool   `json:"hasDetail"`
+	// OS lists the systems the command runs on; left out for every system.
+	OS   []string `json:"os,omitempty"`
+	Tags []string `json:"tags,omitempty"`
 	// Extra is true for an entry that is documented but does not run as
 	// just <path>.
 	Extra bool `json:"extra,omitempty"`
@@ -38,6 +40,8 @@ type OverviewItem struct {
 	Name     string `json:"name"`
 	Label    string `json:"label"`
 	Commands int    `json:"commands"`
+	// Root is true for a root group: its commands run as just <command>.
+	Root bool `json:"root,omitempty"`
 }
 
 // CommandSummary is a command listed inside a group.
@@ -47,6 +51,8 @@ type CommandSummary struct {
 	// HasDetail is true when the command has a detail text, so a reader knows
 	// its zoom is worth a call. It is always present.
 	HasDetail bool `json:"hasDetail"`
+	// OS lists the systems the command runs on; left out for every system.
+	OS []string `json:"os,omitempty"`
 }
 
 // ExampleNode is an example with its command ready to type.
@@ -57,8 +63,11 @@ type ExampleNode struct {
 
 // GroupNode describes one group.
 type GroupNode struct {
-	Path     string           `json:"path"`
-	Invoke   string           `json:"invoke"`
+	Path   string `json:"path"`
+	Invoke string `json:"invoke"`
+	// Root is true for a root group: its commands run as just <command>, so
+	// Invoke is the prefix alone.
+	Root     bool             `json:"root,omitempty"`
 	Label    string           `json:"label"`
 	Desc     string           `json:"desc"`
 	Commands []CommandSummary `json:"commands"`
@@ -82,6 +91,7 @@ type CommandNode struct {
 	Detail   string        `json:"detail,omitempty"`
 	SeeAlso  []string      `json:"seeAlso,omitempty"`
 	Tags     []string      `json:"tags,omitempty"`
+	OS       []string      `json:"os,omitempty"`
 	Exits    ExitCodes     `json:"exits,omitempty"`
 	Env      []EnvVar      `json:"env,omitempty"`
 	Args     []ArgNode     `json:"args"`
@@ -92,7 +102,7 @@ type CommandNode struct {
 func OverviewJSON(proj *Project) OverviewNode {
 	n := OverviewNode{CLI: proj.CLI, Groups: []OverviewItem{}, Core: []string{}}
 	for _, g := range proj.Groups {
-		n.Groups = append(n.Groups, OverviewItem{Name: g.Key, Label: g.Label, Commands: len(g.Commands) + len(g.Extra)})
+		n.Groups = append(n.Groups, OverviewItem{Name: g.Name(), Label: g.Label, Commands: len(g.Commands) + len(g.Extra), Root: g.Root})
 	}
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
@@ -112,7 +122,7 @@ func InventoryJSON(proj *Project) OverviewNode {
 	add := func(prefix string, g *Group) {
 		var items []InventoryItem
 		item := func(c Command, extra bool) {
-			items = append(items, InventoryItem{Path: prefix + c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
+			items = append(items, InventoryItem{Path: prefix + c.Name, OS: c.OS, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
 		}
 		for _, c := range g.Commands {
 			item(c, false)
@@ -127,7 +137,11 @@ func InventoryJSON(proj *Project) OverviewNode {
 		add("", proj.Core)
 	}
 	for _, g := range proj.Groups {
-		add(g.Key+" ", g)
+		prefix := g.Name() + " "
+		if g.Root {
+			prefix = ""
+		}
+		add(prefix, g)
 	}
 	n.Commands = &all
 	return n
@@ -136,12 +150,16 @@ func InventoryJSON(proj *Project) OverviewNode {
 // GroupJSON is the node of one group. Its commands are the runnable ones and
 // the documented extras, sorted by name.
 func GroupJSON(proj *Project, g *Group) GroupNode {
+	invoke := proj.CLI + " " + g.Name()
+	if g.Root {
+		invoke = proj.CLI // its commands run as just <command>
+	}
 	n := GroupNode{
-		Path: g.Key, Invoke: proj.CLI + " " + g.Key, Label: g.Label, Desc: g.Desc,
+		Path: g.Name(), Invoke: invoke, Root: g.Root, Label: g.Label, Desc: g.Desc,
 		Commands: []CommandSummary{}, Examples: []ExampleNode{}, SeeAlso: []string{},
 	}
 	for _, c := range append(append([]Command{}, g.Commands...), g.Extra...) {
-		n.Commands = append(n.Commands, CommandSummary{Name: c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != ""})
+		n.Commands = append(n.Commands, CommandSummary{Name: c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", OS: c.OS})
 	}
 	sortSummaries(n.Commands)
 	for _, e := range g.Examples {
@@ -153,16 +171,14 @@ func GroupJSON(proj *Project, g *Group) GroupNode {
 
 // CommandJSON is the node of one command.
 func CommandJSON(proj *Project, g *Group, c *Command) CommandNode {
-	path := c.Name
-	if g.Key != "core" {
-		path = g.Key + " " + c.Name
-	}
+	path := g.CommandPath(c.Name)
 	n := CommandNode{
 		Path: path, Invoke: proj.CLI + " " + path, Desc: c.Desc, Detail: c.Detail,
 		Args: []ArgNode{}, Examples: []ExampleNode{},
 	}
 	n.SeeAlso = seeAlsoKeys(g, c)
 	n.Tags = c.Tags
+	n.OS = c.OS
 	n.Exits = c.Exits
 	n.Env = c.Env
 	for _, a := range c.Args {

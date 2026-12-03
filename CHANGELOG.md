@@ -6,6 +6,72 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
+  It has a label, shows as one line in the summary and has its own view, like a module, but its commands run by their own name, `just coverage`.
+  A flat justfile can be grouped in the help without renaming its recipes.
+  `justz check` keeps the registry and the `[group]`s in agreement (`registry-root-group`), and `jz <group>` shows the group.
+  The JSON of a group node and of the overview gains `root`.
+- `justz check` warns about a group whose `label` is missing, empty or equal to its key (`registry-label`): the summary shows the label as the description of the group.
+  It reads a registry, not a local overlay, and leaves `core` alone.
+  A registry that was clean can now show this warning, and `justz check --strict` then exits 1: write what the group holds in its `label`.
+  There is no opt-out, and `--rule` is not one, since it only filters what is shown.
+- A command can have its own `examples` in the registry, a list of `cmd` and `desc` pairs like a group's.
+  Only the view of the command shows them (`justz help <group> <command>`), so a command with many ways to call it no longer fills the view of its group.
+  `justz fmt` sorts the list, and `justz check` reads it with the example rules.
+- A command can say the systems it runs on with `os`, such as `["macos"]`, for a recipe with an OS attribute.
+  `just --dump` lists only the recipes of the system it runs on, so `justz check` on Linux reported every macOS-only entry stale, and on macOS the reverse; it now skips an entry for another system, and checks `os` against the recipe where it can (`registry-os`).
+  The listings of `justz help` and completion show only what runs on this system, and the JSON carries `os` on every command.
+- A module named `core` works: the registry documents it under the key `mod:core`, since `core` is the group of the top-level commands.
+  Everything typed and shown stays `core`, as for `just`: `justz help core`, `just core test`, completion, `justz resolve` and the JSON.
+  `justz generate` writes the key, and `justz check` reports any other key that starts with `mod:` (`registry-shape`).
+  Before, the help of such a project listed the module's recipes as top-level commands, and `justz generate` wrote the key `core` twice.
+- The recommended tags gain `writes-files`, for a command that changes tracked files that `git` can restore, such as a formatter or a version bump, and `needs-sudo`, for a command that runs a command as root, so it can change the machine outside the repository and may ask for a password.
+- The `justfile-authoring` skill proposes the recipes a repository should have, from its package scripts, CI, README and recent commits, each with its exact invocation and its evidence.
+  A recipe that publishes, deploys or needs a credential is listed and never added by default.
+- The `justfile-authoring` skill writes a label for every group and an example for every command that takes a value, then reviews its own text and reports the result as a newcomer, an agent and a daily user would read it.
+  It says where each example goes: one on the command, a short list on the group, the rest in the command's own `examples`.
+
+### Changed
+
+- `justz fmt`, and the help that reads a registry, keep positional arguments in the order they are written, which is the order a caller types them.
+  Before, they were sorted A to Z, so `deploy <target> <env>` was documented as `<env> <target>`.
+  A registry that `justz fmt` already sorted keeps the wrong order: put its positional arguments back in calling order once.
+- A `rich` project written by `justz init` with `--module` has one `registry-label` warning per module, because each label is the module's name until you write it.
+  It still has no errors.
+- `justz generate`, and `justz help` and shell completion in a `native` project, take the label of a group from the doc of its module (the `[doc]` of the `mod` statement, or the comment above it) when that is one line of 60 characters or fewer.
+  Before, the label was the module's name.
+  An overlay on disk keeps its labels until `justz generate` runs again.
+- In a `rich` or `local-rich` project, `justz help` lists the core commands under the `[group]` of their recipe, as it already did in a `native` project, so a flat justfile that groups its recipes no longer shows them in one long list.
+  It reads the headings with `just --dump`; a `[group('core')]` stays under Core.
+  The JSON is unchanged.
+- `justz help <name>` selects the top-level command of that name, also when a module has a command of the same name, as `just <name>` runs it.
+  Before, it was ambiguous and exited 2, so the `path` of such a command in the JSON could not be zoomed.
+  A name in several modules and not at the top level is still ambiguous.
+- An ambiguous `justz help <name>` lists its matches sorted by path, in text and in JSON.
+  Before, they followed the order of the registry's groups.
+- The view of a command shows its `example`, its own `examples` and the examples of the group that mention it as one list, sorted by command line, each command line once.
+  Before, the `example` was hidden as soon as a group example mentioned the command; a command whose `example` is also a group example looks as it did.
+  The `examples` array of `justz help <group> <command> -j` follows the same list.
+- The view of a command shows a group example that sets a variable of `just` before the recipe, such as `just rootdir=debian/pkg install`, and one written with two spaces.
+  Before, both were missed.
+- In a `rich` project written by `justz init`, a bare `just` and `just <module>` fall back to the plain `just` listing, with a one-line note, when `justz` is not installed.
+  Before, they failed with `justz: command not found`.
+- `variadic-interpolation` can be silenced on one recipe with `[metadata('justz-ignore', 'variadic-interpolation')]`, for a recipe that keeps `{{ args }}` because the justfile's `windows-shell` is PowerShell or `cmd`, which cannot expand `"$@"`.
+- The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
+  It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
+- The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.
+
+### Fixed
+
+- `justz check` and `justz lint` run from a subdirectory with a justfile of its own, such as a module's `backend/justfile`, read the justfile the registry documents, next to it.
+  Before, they checked the nearest justfile against the whole registry and reported every command of the other modules as stale.
+- `justz check` accepts an `env` name in lower or mixed case, such as `BOOTC_variant` or `http_proxy` (`registry-env`): the warning is now for a name that is not a shell variable name, such as `--flag`.
+  Before, it wanted upper case only, and `check --strict` failed on a project's real variable names.
+- `justz lint` no longer reports a variable named `pwd` alone as a secret (`secret-interpolated`): ``pwd := `pwd` `` is the working directory.
+  `DB_PWD` and `mysqlPwd` still count.
+
 ## 0.11.0 - 2026-11-23
 
 ### Added

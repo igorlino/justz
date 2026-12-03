@@ -137,3 +137,74 @@ func TestCheckFindsMultilineComments(t *testing.T) {
 		t.Errorf("output:\n%s", r.out.String())
 	}
 }
+
+// registry-label through the command: a warning that passes a plain run, fails
+// --strict, is carried by --json and can be picked with --rule. An overlay
+// with the same label is not reported.
+func TestCheckReportsALabelThatRepeatsItsKey(t *testing.T) {
+	const reg = `{"groups":{"core":{"commands":{"build":{"desc":"B"}}},"tool":{"label":"Tool","commands":{"run":{"desc":"R"}}}}}`
+	const dump = `{"recipes":{"build":{"private":false,"doc":"B","body":[],"parameters":[],"attributes":[]}},
+	  "modules":{"tool":{"recipes":{"run":{"private":false,"doc":"R","body":[],"parameters":[],"attributes":[]}},"modules":{},"first":"_default"}}}`
+	project := func(path string) {
+		dir := gitProject(t)
+		writeFile(t, filepath.Join(dir, path), reg)
+		t.Chdir(dir)
+	}
+
+	project(filepath.Join("config", "commands.json"))
+	r := checkEnv(dump)
+	if code := run([]string{"check"}, r.env); code != 0 || !strings.Contains(r.out.String(), `the label of group "tool" only repeats its key  [registry-label]`) {
+		t.Errorf("a plain run must pass and show the warning: code %d\n%s", code, r.out.String())
+	}
+	r = checkEnv(dump)
+	if code := run([]string{"check", "--strict"}, r.env); code != 1 {
+		t.Errorf("--strict must fail on it: code %d\n%s", code, r.out.String())
+	}
+	r = checkEnv(dump)
+	if code := run([]string{"check", "--strict", "--rule", "registry-label"}, r.env); code != 1 {
+		t.Errorf("--rule registry-label --strict: code %d\n%s", code, r.out.String())
+	}
+	r = checkEnv(dump)
+	run([]string{"check", "--json"}, r.env)
+	var rep struct {
+		OK       bool
+		Warnings int
+		Findings []struct{ Rule, Severity, Subject, Fix string }
+	}
+	if err := json.Unmarshal(r.out.Bytes(), &rep); err != nil {
+		t.Fatalf("%v\n%s", err, r.out.String())
+	}
+	if !rep.OK || rep.Warnings != 1 || len(rep.Findings) != 1 || rep.Findings[0].Rule != "registry-label" || rep.Findings[0].Severity != "warning" || rep.Findings[0].Subject != "tool" || rep.Findings[0].Fix == "" {
+		t.Errorf("report = %+v", rep)
+	}
+
+	project(".just-local-rich.json")
+	r = checkEnv(dump)
+	if code := run([]string{"check", "--strict"}, r.env); code != 0 || strings.Contains(r.out.String(), "registry-label") {
+		t.Errorf("an overlay must not be reported: code %d\n%s", code, r.out.String())
+	}
+}
+
+// From a module's directory, which has a justfile of its own, check reads the
+// justfile the registry documents: the root one, with every module.
+func TestCheckFromAModuleDirectoryReadsTheDocumentedJustfile(t *testing.T) {
+	dir := gitProject(t)
+	writeFile(t, filepath.Join(dir, "justfile"), "mod api 'backend/justfile'\n")
+	writeFile(t, filepath.Join(dir, "backend", "justfile"), "build:\n")
+	writeFile(t, filepath.Join(dir, "config", "commands.json"), `{"groups":{"core":{"commands":{}}}}`)
+	t.Chdir(filepath.Join(dir, "backend"))
+	var dumped string
+	r := checkEnv(`{"recipes":{},"modules":{}}`)
+	r.runCmd = func(name string, args ...string) (string, error) {
+		for i, a := range args {
+			if a == "--justfile" && i+1 < len(args) {
+				dumped = args[i+1]
+			}
+		}
+		return `{"recipes":{},"modules":{}}`, nil
+	}
+	run([]string{"check"}, r.env)
+	if want := filepath.Join(dir, "justfile"); dumped != want {
+		t.Errorf("check dumped %s, want %s", dumped, want)
+	}
+}

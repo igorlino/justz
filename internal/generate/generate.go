@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
@@ -16,6 +17,7 @@ type dump struct {
 	Recipes map[string]recipe `json:"recipes"`
 	Modules map[string]dump   `json:"modules"`
 	First   *string           `json:"first"` // the recipe a bare call runs
+	Doc     *string           `json:"doc"`   // of a module: its comment or [doc]
 }
 
 type recipe struct {
@@ -64,7 +66,11 @@ type Command struct {
 
 // Module is a top-level module and its public recipes.
 type Module struct {
-	Name      string
+	Name string
+	// Doc is the module's doc as just resolved it: the [doc] attribute of the
+	// mod statement, or the comment line above it. It is empty when there is
+	// none, and when a bare [doc] suppresses it.
+	Doc       string
 	Commands  []Command
 	HasNested bool // the module has nested modules, which are not read
 	// Dispatcher is true when a bare `just <module>` is known to run a recipe
@@ -94,9 +100,29 @@ func Parse(dumpJSON []byte) (*Parsed, error) {
 	sort.Strings(names)
 	for _, n := range names {
 		m := d.Modules[n]
-		p.Modules = append(p.Modules, Module{Name: n, Commands: commandsOf(m.Recipes), HasNested: len(m.Modules) > 0, Dispatcher: m.First != nil && IsDispatcherName(*m.First)})
+		doc := ""
+		if m.Doc != nil {
+			doc = *m.Doc
+		}
+		p.Modules = append(p.Modules, Module{Name: n, Doc: doc, Commands: commandsOf(m.Recipes), HasNested: len(m.Modules) > 0, Dispatcher: m.First != nil && IsDispatcherName(*m.First)})
 	}
 	return p, nil
+}
+
+// MaxLabelLength is the longest module doc, in characters, that becomes the
+// label of its group.
+const MaxLabelLength = 60
+
+// Label is the label of the module's group: its doc when the doc has the shape
+// of a label (one line of MaxLabelLength characters or fewer, after trimming),
+// otherwise its name. This is a check of shape and not of meaning: for a block
+// of comment lines just keeps only the last one, and that line is used.
+func (m Module) Label() string {
+	doc := strings.TrimSpace(m.Doc)
+	if doc == "" || strings.ContainsAny(doc, "\n\r") || utf8.RuneCountInString(doc) > MaxLabelLength {
+		return m.Name
+	}
+	return doc
 }
 
 // IsDispatcherName reports whether a recipe with this name is the dispatcher
@@ -137,7 +163,8 @@ func heading(r recipe) string {
 
 // Build turns the output of just --dump --dump-format json into a registry.
 // Root recipes go in the "core" group and each top-level module becomes a
-// group, because a group is also the path used to run its commands. existing,
+// group, because a group is also the path used to run its commands; its label
+// is the module's doc when that has the shape of a label. existing,
 // when not nil, is the previous output: any "values" lists added to its args by
 // hand are carried over to the new one.
 func Build(dumpJSON []byte, existing *orderedjson.Value) (Result, error) {
@@ -155,7 +182,7 @@ func Build(dumpJSON []byte, existing *orderedjson.Value) (Result, error) {
 		if m.HasNested {
 			res.Warnings = append(res.Warnings, fmt.Sprintf("module %q has nested modules, which are skipped: a group name is a single word", m.Name))
 		}
-		groups.Obj = append(groups.Obj, member(m.Name, group(m.Name, commands(m.Commands))))
+		groups.Obj = append(groups.Obj, member(registry.GroupKey(m.Name), group(m.Label(), commands(m.Commands))))
 	}
 
 	doc := obj()
