@@ -3,25 +3,12 @@ package check
 import (
 	"encoding/json"
 	"fmt"
-	"regexp"
 	"strings"
 )
 
 // TagAsksFirst is the tag that check keeps in step with the [confirm]
 // attribute of the recipe.
 const TagAsksFirst = "asks-first"
-
-// TagNeedsSudo is the tag that check expects on a recipe whose own lines run a
-// command as root.
-const TagNeedsSudo = "needs-sudo"
-
-// rootCommand finds a command that runs another as root, as a word of its own
-// at the start of a command: after the line start, a space, ;, &, |, ( or a
-// backtick. sudo-rs and the like are not matched: a dash is part of the word.
-var rootCommand = regexp.MustCompile("(?:^|[\\s;&|(`])(sudo|doas|pkexec|run0)(?:$|[\\s;)])")
-
-// quoted matches a quoted string on one line, which is text and not a command.
-var quoted = regexp.MustCompile(`'[^']*'|"[^"]*"`)
 
 // unsafeWithReadOnly are the tags that contradict read-only.
 var unsafeWithReadOnly = []string{"destructive", "spends", "production"}
@@ -37,11 +24,6 @@ var unsafeWithReadOnly = []string{"destructive", "spends", "production"}
 // ask by itself, and a recipe silences it with
 // [metadata('justz-ignore', 'tags-confirm')]. An extra entry has no recipe, so
 // it gets no confirm rule.
-//
-// tags-sudo (the recipe's own lines run sudo, doas, pkexec or run0, and tags
-// does not have needs-sudo) is a warning in one direction only: a script the
-// recipe calls can run sudo where check cannot see it, so the tag without a
-// match is fine.
 func tagsRules(entries []registryEntry, items []item) []Finding {
 	byPath := map[string]item{}
 	for _, it := range items {
@@ -78,18 +60,7 @@ func tagsRules(entries []registryEntry, items []item) []Finding {
 		}
 
 		it, ok := byPath[e.path()]
-		if e.Extra || !ok {
-			continue
-		}
-		ignored := ignoredCheckRules(it.R)
-		if !ignored[RuleTagsSudo] && !has[TagNeedsSudo] {
-			if cmd := runsAsRoot(it.R); cmd != "" {
-				out = append(out, Finding{Rule: RuleTagsSudo, Severity: Warning, Subject: subject,
-					Message: "the recipe runs " + cmd + ", but tags does not have " + TagNeedsSudo,
-					Fix:     `add "` + TagNeedsSudo + `" to tags, or add [metadata('` + IgnoreKey + `', '` + RuleTagsSudo + `')] to the recipe`})
-			}
-		}
-		if ignored[RuleTagsConfirm] {
+		if e.Extra || !ok || ignoredCheckRules(it.R)[RuleTagsConfirm] {
 			continue
 		}
 		confirm := hasConfirm(it.R)
@@ -120,34 +91,4 @@ func hasConfirm(r recipe) bool {
 		}
 	}
 	return false
-}
-
-// runsAsRoot returns the first command of the recipe's own lines that runs
-// another as root, or "". It reads the text of each line, not interpolations,
-// and skips comments and quoted text. A script the recipe calls is not read.
-func runsAsRoot(r recipe) string {
-	for _, line := range r.Body {
-		parts, ok := line.([]any)
-		if !ok {
-			continue
-		}
-		var b strings.Builder
-		for _, p := range parts {
-			if s, ok := p.(string); ok {
-				b.WriteString(s)
-			} else {
-				b.WriteString(" x ") // an interpolation is a value, not a command name
-			}
-		}
-		text := strings.TrimSpace(b.String())
-		text = strings.TrimLeft(text, "@-") // just's quiet and ignore-error prefixes
-		text = strings.TrimSpace(text)
-		if strings.HasPrefix(text, "#") {
-			continue
-		}
-		if m := rootCommand.FindStringSubmatch(quoted.ReplaceAllString(text, "''")); m != nil {
-			return m[1]
-		}
-	}
-	return ""
 }

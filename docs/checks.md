@@ -67,7 +67,6 @@ An extra entry's examples are not checked.
 | `registry-desc-long` | a registry `desc` is over 120 characters |
 | `registry-tags` | a tag list has a contradiction or a duplicate |
 | `tags-confirm` | a recipe has `[confirm]` but its command does not declare `asks-first`, or the reverse. A script that asks by itself opts out with `justz-ignore`. |
-| `tags-sudo` | a recipe's own lines run `sudo`, `doas`, `pkexec` or `run0`, and its command does not declare `needs-sudo`. Quoted text and comments are skipped, and a script the recipe calls is not read. Opt out with `justz-ignore`. |
 | `default-public` | a public `default` recipe. It is a dispatcher, so rename it `_default` and keep it first. |
 | `volatile-text` | a `desc` or `detail` has text that goes stale: TODO, FIXME, WIP, placeholder, "not implemented", "coming soon", a count such as "11 checks", a price, a date |
 | `detail-flag-no-row` | a `detail` names a flag that no `args` row declares |

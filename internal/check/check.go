@@ -53,7 +53,6 @@ const (
 	RuleEnv                = "registry-env"
 	RuleTags               = "registry-tags"
 	RuleTagsConfirm        = "tags-confirm"
-	RuleTagsSudo           = "tags-sudo"
 	RuleDetailLong         = "detail-long"
 	RuleDetailNoParagraphs = "detail-no-paragraphs"
 	RuleDetailRestatesDesc = "detail-restates-desc"
@@ -67,7 +66,7 @@ var Rules = []string{
 	RuleDocMissing, RuleGroupMissing, RuleVariadic, RuleDefaultPublic, RuleRegistryMissing,
 	RuleRegistryStale, RuleRegistryDesc, RuleKeySignature, RuleRegistryShape, RuleDescLong,
 	RuleUnsorted, RuleExampleBare, RuleExampleSingle, RuleExampleLongFlag, RuleExampleEnumUnset,
-	RuleExampleFlagUnknown, RuleVolatileText, RuleDetailFlagNoRow, RuleDocMultiline, RuleSeeAlso, RuleExits, RuleEnv, RuleTags, RuleTagsConfirm, RuleTagsSudo,
+	RuleExampleFlagUnknown, RuleVolatileText, RuleDetailFlagNoRow, RuleDocMultiline, RuleSeeAlso, RuleExits, RuleEnv, RuleTags, RuleTagsConfirm,
 	RuleDetailLong, RuleDetailNoParagraphs, RuleDetailRestatesDesc, RuleDetailEnvNoRow,
 	RuleExampleBoolValue, RuleTiers, RuleRegistryLabel, RuleRootGroup, RuleOS,
 }

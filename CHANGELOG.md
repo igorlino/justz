@@ -9,7 +9,6 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 ### Added
 
 - A recommended tag, `needs-sudo`: the command runs a command as root, so it can change the machine outside the repository and may ask for a password.
-  `justz check` warns when a recipe's own lines run `sudo`, `doas`, `pkexec` or `run0` and its command lacks the tag (`tags-sudo`).
 - A command can say the systems it runs on with `os`, such as `["macos"]`, for a recipe with an OS attribute.
   `just --dump` lists only the recipes of the system it runs on, so `justz check` on Linux reported every macOS-only entry stale, and on macOS the reverse; it now skips an entry for another system, and checks `os` against the recipe where it can (`registry-os`).
   The listings of `justz help` and completion show only what runs on this system, and the JSON carries `os` on every command.
