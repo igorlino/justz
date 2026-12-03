@@ -24,7 +24,8 @@ A third-party marketplace does not auto-update by default: run `/plugin marketpl
 Any other agent (Codex, Copilot, Antigravity and others):
 
 ```sh
-npx skills add igorlino/justz
+npx skills add igorlino/justz        # for this project
+npx skills add igorlino/justz -g     # for every project on this machine
 ```
 
 The skills never install `justz`.

@@ -44,10 +44,53 @@ What each rule means: [Checks and lint rules](checks.md).
 
 ## 4. Document your commands
 
-Ask an agent that has the `justfile-authoring` skill: it reads the recipes and writes the documentation, on a new project or an existing one.
-See [For agents](for-agents.md).
+### With an agent
 
-Without an agent, scaffold a new project:
+The `justfile-authoring` skill writes the justfile and its documentation for you, on a project that has no justfile or on one that has grown.
+Install the two skills once:
+
+```sh
+npx skills add igorlino/justz -g
+```
+
+Claude Code can install them as a plugin instead: see [For agents](for-agents.md).
+
+Then open your agent in the project and ask:
+
+```text
+Use the justfile-authoring skill to set up a justfile for this repo.
+```
+
+What it does, in order:
+
+1. It reads the repository: the justfile if there is one, the package scripts, the CI workflows, the README and the recent commits.
+2. It prints what it found and the recipes worth adding, each with the command it would run and where it saw it.
+3. It asks one set of questions, each with a recommended answer.
+4. It writes the justfile, the scripts and the documentation you approved.
+5. It checks its work with `justz check` and `justz lint`, and reviews its own descriptions, labels and examples.
+6. It reports what a newcomer, an agent and a daily user would still trip on, and changes nothing more without asking.
+
+What it asks, and a good first answer:
+
+| Question | A good first answer |
+| --- | --- |
+| Where the documentation lives: `rich` or `native` | `rich`, when everyone who reads the help can install `justz`. See [Variants](variants.md) |
+| The groups, and which recipe goes in which | Take its proposal; rename a group if the name is not yours |
+| Which recipes keep a short top-level name | The ones you type every day |
+| Which proposed recipes to add | The ones it marks local. It lists a recipe that publishes, deploys or needs a credential, and adds it only when you ask |
+| Bugs it found in the existing recipes | Fix them in the same change |
+| The files it will create or change | Read the list; this is the approval |
+| What it may run to verify | Nothing but inspection, unless you want your tests run |
+
+To skip the questions, say so in the prompt: "use the rich variant and your defaults".
+It never runs a recipe, an example or your tests without your yes.
+
+You end with a justfile whose commands are grouped, each group with a label that says what it holds, and each command that takes a value with an example.
+Run `jzh` to see it.
+
+### Without an agent
+
+Scaffold a new project:
 
 ```sh
 justz init --module build --module test my-project
