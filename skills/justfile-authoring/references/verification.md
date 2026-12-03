@@ -57,6 +57,7 @@ Two things are never a reason to run a command:
 
 Ask for the yes once, in the batched question of step 2, and name what you would run.
 Approval to add a recipe is not permission to run it.
+A tool you fetch to test your own work needs the same yes: pulling a container image or installing a package is network use.
 
 Recommend a yes for the recipes that prove the justfile works and can do no harm, and name each one:
 
