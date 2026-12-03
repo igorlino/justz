@@ -239,7 +239,7 @@ mod strategy 'just/strategy.just'
 mod quality  'just/quality.just'
 
 _default:
-    @justz help
+    @if command -v justz >/dev/null 2>&1; then justz help; else echo 'justz is not installed, so this is the plain listing: https://github.com/igorlino/justz' >&2; just --unsorted --list; fi
 
 [doc('Full command reference, or the focused docs of one group or command (help [group] [term]); -b browses, -j emits JSON')]
 [group('core')]
@@ -264,8 +264,11 @@ Each submodule gets a private `_default` as its first recipe so `just <ns>` show
 
 ```just
 _default:
-    @justz help <ns>
+    @if command -v justz >/dev/null 2>&1; then justz help <ns>; else echo 'justz is not installed, so this is the plain listing: https://github.com/igorlino/justz' >&2; just --unsorted --list <ns>; fi
 ```
+
+The fallback (what `justz init` writes from 0.12.0) keeps a bare `just` working for a contributor who has not installed `justz`: they see the plain listing.
+Keep it in a public project, where most contributors will not install `justz`.
 
 ## 3. The checks
 

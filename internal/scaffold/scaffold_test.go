@@ -70,14 +70,14 @@ func TestBuildRichHasRegistryInCanonicalOrder(t *testing.T) {
 		}
 	}
 	root := find(t, fs, "justfile")
-	if !strings.Contains(root, "@justz help\n") || !strings.Contains(root, "exec justz help \"$@\"") || !strings.Contains(root, "@justz fmt --check") {
+	if !strings.Contains(root, "then justz help; else") || !strings.Contains(root, "exec justz help \"$@\"") || !strings.Contains(root, "@justz fmt --check") {
 		t.Errorf("rich justfile:\n%s", root)
 	}
 	// The recipe docs must equal the registry descriptions, or check fails.
 	if !strings.Contains(root, "[doc('"+richHelpDesc+"')]") || !strings.Contains(root, "[doc('"+richCheckDesc+"')]") {
 		t.Errorf("[doc] and desc differ")
 	}
-	if m := find(t, fs, "just/alpha.just"); !strings.Contains(m, "@justz help alpha") {
+	if m := find(t, fs, "just/alpha.just"); !strings.Contains(m, "then justz help alpha; else") || !strings.Contains(m, "just --unsorted --list alpha; fi") {
 		t.Errorf("module:\n%s", m)
 	}
 }
@@ -110,6 +110,23 @@ func TestValidate(t *testing.T) {
 		_, err := Build(tt.o)
 		if err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("Build(%+v) error = %v, want %q", tt.o, err, tt.want)
+		}
+	}
+}
+
+// A rich dispatcher falls back to the plain just listing when justz is not
+// installed, so a contributor without it still sees the recipes.
+func TestRichDispatchersFallBackWithoutJustz(t *testing.T) {
+	fs, err := Build(Options{Variant: Rich, Name: "demo", Modules: []string{"db"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		"justfile":     "@if command -v justz >/dev/null 2>&1; then justz help; else echo '" + noJustz + "' >&2; just --unsorted --list; fi\n",
+		"just/db.just": "@if command -v justz >/dev/null 2>&1; then justz help db; else echo '" + noJustz + "' >&2; just --unsorted --list db; fi\n",
+	} {
+		if got := find(t, fs, path); !strings.Contains(got, want) {
+			t.Errorf("%s has no fallback:\n%s", path, got)
 		}
 	}
 }

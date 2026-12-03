@@ -28,6 +28,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - The view of a command shows its `example`, its own `examples` and the examples of the group that mention it as one list, sorted by command line, each command line once.
   Before, the `example` was hidden as soon as a group example mentioned the command; a command whose `example` is also a group example looks as it did.
   The `examples` array of `justz help <group> <command> -j` follows the same list.
+- In a `rich` project written by `justz init`, a bare `just` and `just <module>` fall back to the plain `just` listing, with a one-line note, when `justz` is not installed.
+  Before, they failed with `justz: command not found`.
 - A `rich` project written by `justz init` with `--module` has one `registry-label` warning per module, because each label is the module's name until you write it.
   It still has no errors.
 - `justz generate`, and `justz help` and shell completion in a `native` project, take the label of a group from the doc of its module (the `[doc]` of the `mod` statement, or the comment above it) when that is one line of 60 characters or fewer.

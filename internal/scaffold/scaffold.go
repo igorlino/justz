@@ -127,7 +127,7 @@ func rootJustfile(o Options) string {
 		fmt.Fprintf(&b, "[group('commands')]\n[doc('%s')]\nmod %s 'just/%s.just'\n\n", moduleDoc(m), m, m)
 	}
 	if o.Variant == Rich {
-		b.WriteString("_default:\n    @justz help\n\n")
+		b.WriteString("_default:\n    @" + fallback("justz help", "just --unsorted --list") + "\n\n")
 		b.WriteString(richHelp)
 		return b.String()
 	}
@@ -143,12 +143,22 @@ func moduleFile(o Options, m string) string {
 	var b strings.Builder
 	b.WriteString("import 'preamble.just'\n\n")
 	if o.Variant == Rich {
-		fmt.Fprintf(&b, "_default:\n    @justz help %s\n", m)
+		fmt.Fprintf(&b, "_default:\n    @%s\n", fallback("justz help "+m, "just --unsorted --list "+m))
 	} else {
 		fmt.Fprintf(&b, "_default:\n    @just --unsorted --list %s\n", m)
 	}
 	b.WriteString("\n# Add recipes here. Every public recipe needs [doc('...')].\n")
 	return b.String()
+}
+
+// noJustz is what a rich listing prints, to stderr, when justz is missing.
+const noJustz = "justz is not installed, so this is the plain listing: https://github.com/igorlino/justz"
+
+// fallback is the body of a rich dispatcher: it runs the justz help when
+// justz is installed, and the plain just listing when it is not, so a
+// contributor without justz still sees the recipes.
+func fallback(withJustz, without string) string {
+	return "if command -v justz >/dev/null 2>&1; then " + withJustz + "; else echo '" + noJustz + "' >&2; " + without + "; fi"
 }
 
 func moduleDoc(m string) string { return m + " commands" }

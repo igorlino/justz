@@ -17,6 +17,8 @@ justz init [--variant native|rich] [--name NAME] [--module NAME]... [--dry-run] 
 | `justfile` | both | `import` of the preamble, one `mod` per module (with `[group]` and `[doc]`), private `_default`, `help` (native) or `help` and `check` (rich) |
 | `just/preamble.just` | both | the settings every file shares |
 | `just/<module>.just` | both | `import 'preamble.just'` and a private `_default` that lists the module |
+
+In `rich`, each `_default` runs `justz help`, or `justz help <module>`, and falls back to `just --unsorted --list` with a one-line note on stderr when `justz` is not installed.
 | `config/commands.json` | rich | `core` with `check` and `help`, one empty group per module, in `justz fmt` order |
 
 `rich` is the default, because the registry holds what makes the help worth reading: details, safety tags and exit codes.

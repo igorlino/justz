@@ -44,16 +44,28 @@ What `native` cannot hold is the text and the tags that only the registry has a 
 | `justz check`, `justz lint`, tab completion, shims, JSON output | no | yes | yes |
 | `justz fmt` | no | no | yes |
 | Each description is written | once | once | twice: `desc` and `[doc]`, which `justz check` keeps equal |
-| The `just` and `just help` that `justz init` writes work without `justz` | yes | yes | no |
+| The `just` that `justz init` writes works without `justz` | yes | yes | yes, as the plain `just` listing |
+| The `just help` that `justz init` writes works without `justz` | yes | yes | no |
 
-The last two rows are the cost of `rich`.
-Its recipes call `justz`, so on a machine without it:
+The last row is the cost of `rich`.
+Its recipes call `justz`.
+On a machine without it, a bare `just` falls back to the plain listing, and `just help` fails:
 
 ```text
 $ just
-_default: line 1: justz: command not found
-error: recipe `_default` failed on line 8 with exit code 127
+justz is not installed, so this is the plain listing: https://github.com/igorlino/justz
+Available recipes:
+    [commands]
+    build ...  # build commands
+
+    [core]
+    help *ARGS # Full command reference, or the focused docs of one group or command (help [group] [term]); -b browses, -j emits JSON
+    check      # Check the documentation against the justfile and the registry order
+$ just help
+/run/user/1000/just/just-ZANrJu/help: line 17: exec: justz: not found
 ```
+
+So a contributor who never installs `justz` can still find and run the recipes; they miss the details, tags and examples.
 
 The safety tags matter most to an agent.
 In a `native` project, `justz help tool clean -j` has no `tags`, so nothing says that `clean` is destructive.
@@ -69,7 +81,7 @@ How an agent reads them: [For agents](for-agents.md).
 
 ### From `native` to `rich`, by hand
 
-1. Make the default recipe run `justz help`, and add a `check` recipe that runs `justz check`.
+1. Make the default recipe run `justz help`, with the plain `just --list` when `justz` is missing (the template is in the `justfile-authoring` skill), and add a `check` recipe that runs `justz check`.
    Run `justz init` in an empty directory to get a justfile that has both, and copy them.
 
 2. Build the registry from the attributes the justfile has:

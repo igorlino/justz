@@ -268,3 +268,57 @@ func TestInitNameHintOnlyForAName(t *testing.T) {
 		t.Errorf("name: exit %d, stderr %q", code, errOut.String())
 	}
 }
+
+// A bare just in a rich scaffold lists the recipes when justz is not
+// installed, at the root and in a module, instead of failing.
+func TestInitRichListsWithoutJustzWithRealJust(t *testing.T) {
+	justBin, err := exec.LookPath("just")
+	if err != nil {
+		t.Skip("just is not installed")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("bash is not installed")
+	}
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	real := osEnv()
+	var out, errOut bytes.Buffer
+	real.stdout, real.stderr = &out, &errOut
+	if code := run([]string{"init", "--variant", "rich", "--name", "demo", "--module", "db", dir}, real); code != 0 {
+		t.Fatalf("init: code %d: %s", code, errOut.String())
+	}
+	mod := filepath.Join(dir, "just", "db.just")
+	body, err := os.ReadFile(mod)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, mod, string(body)+"\n[doc('Migrate')]\nmigrate:\n    @echo m\n")
+
+	// A PATH with just, bash and the basic tools, and no justz.
+	bin := t.TempDir()
+	for name, target := range map[string]string{"just": justBin, "bash": bash} {
+		if err := os.Symlink(target, filepath.Join(bin, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, args := range [][]string{nil, {"db"}} {
+		cmd := exec.Command(justBin, args...)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "PATH="+bin+":/usr/bin:/bin")
+		got, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Errorf("just %v: %v\n%s", args, err, got)
+			continue
+		}
+		want := "help *ARGS"
+		if args != nil {
+			want = "migrate"
+		}
+		if !strings.Contains(string(got), "Available recipes") || !strings.Contains(string(got), want) {
+			t.Errorf("just %v did not list the recipes:\n%s", args, got)
+		}
+	}
+}
