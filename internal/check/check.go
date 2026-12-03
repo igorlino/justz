@@ -311,8 +311,9 @@ type registryEntry struct {
 	Group, Key string
 	Desc       string
 	HasDesc    bool
-	DescUnsafe bool   // the description has control characters the terminal-safe text replaced
-	Example    string // the per-command example field
+	DescUnsafe bool     // the description has control characters the terminal-safe text replaced
+	Example    string   // the per-command example field
+	Examples   []string // the cmd of each entry of the command's own examples
 	Detail     string
 	DetailText string // the detail with its line breaks, for the paragraph rule
 	SeeAlso    []string
@@ -357,6 +358,7 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 						}
 					}
 				}
+				e.Examples = exampleCommands(c.Val)
 				if ex := c.Val.Get("exits"); ex != nil && ex.Kind == orderedjson.Object {
 					for _, m := range ex.Obj {
 						e.ExitKeys = append(e.ExitKeys, textsafe.Line(m.Key))

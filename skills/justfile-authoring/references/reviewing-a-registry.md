@@ -14,8 +14,8 @@ Use this procedure when asked to review, audit or improve a `commands.json` that
    A test that pins a label or a `desc` breaks when the wording improves; it is the first thing CI fails on.
    Note any repository guard on the file too, such as a limit on the size of a diff, and its documented override.
 3. **Read every example as a command.**
-   A command's `example` holds one command; the others belong in the group's `examples`, each with a `desc`, where each one is checked.
-   When the group has examples for a command, its zoom hides the `example`: check that it appears among them.
+   A command's `example` holds one command; the others belong in an `examples` list, the group's or the command's own (0.12.0 or newer), each with a `desc`, where each one is checked.
+   On 0.11.0 or older, when the group has examples for a command, its zoom hides the `example`: check that it appears among them.
    An example that puts `--` before the flags fails unless the recipe drops it, since `just` forwards it.
    `just --dry-run <ns> <cmd> <args>` checks the arity of an example, but it still evaluates backtick assignments, so skip it in a justfile where those run commands.
 4. **Check the flags of a wrapper against the tool it wraps.**

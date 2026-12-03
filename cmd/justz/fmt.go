@@ -14,7 +14,9 @@ import (
 
 const fmtUsage = `Usage: justz fmt [--check] [path]
 
-Rewrite the command registry (commands.json) in its canonical order.
+Rewrite the command registry (commands.json) in its canonical order: groups
+(core first), commands, arguments, env rows, the examples of a group and of a
+command by their cmd, tags, seeAlso and the groups of a tier.
 
 Without a path, justz looks for .*/config/commands.json, config/commands.json
 and just/commands.json in the current directory (or uses $JUSTZ_CONFIG).

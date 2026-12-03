@@ -140,3 +140,14 @@ func TestCanonicalSortsTagsAndKeepsUnknownFields(t *testing.T) {
 		t.Errorf("extra tags not sorted or unknown field lost: %s", out)
 	}
 }
+
+func TestCanonicalSortsACommandsOwnExamples(t *testing.T) {
+	out := string(canonical(t, []byte(`{"groups":{"g":{"commands":{"c":{"desc":"d","examples":[{"cmd":"just g c -z 1"},{"cmd":"just g c -a 1","desc":"first"},{"desc":"no cmd"}]}},
+	  "extra":{"x":{"desc":"d","examples":[{"cmd":"b"},{"cmd":"a"}]}}}}}`)))
+	if a, z := strings.Index(out, "just g c -a 1"), strings.Index(out, "just g c -z 1"); a < 0 || z < 0 || a > z {
+		t.Errorf("a command's examples are not sorted by cmd:\n%s", out)
+	}
+	if a, b := strings.Index(out, `"cmd": "a"`), strings.Index(out, `"cmd": "b"`); a < 0 || b < 0 || a > b {
+		t.Errorf("an extra's examples are not sorted by cmd:\n%s", out)
+	}
+}

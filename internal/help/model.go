@@ -23,6 +23,9 @@ type Command struct {
 	Name    string
 	Desc    string
 	Example string
+	// Examples is the command's own list of worked examples. Only the zoom of
+	// the command shows it; the view of its group shows the group's examples.
+	Examples []Example
 	// Detail is longer prose about the command, shown only in its zoom.
 	Detail string
 	// Exits is what each exit code means, in numeric order.
@@ -52,7 +55,7 @@ type ExitCode struct {
 	Meaning string
 }
 
-// Example is a worked example of a group.
+// Example is a worked example, of a group or of one command.
 type Example struct {
 	Cmd  string
 	Desc string
@@ -217,6 +220,16 @@ func readCommands(v *orderedjson.Value) []Command {
 			for _, s := range sa.Arr {
 				if s.Kind == orderedjson.String {
 					c.SeeAlso = append(c.SeeAlso, s.Str)
+				}
+			}
+		}
+		if ex := m.Val.Get("examples"); ex != nil && ex.Kind == orderedjson.Array {
+			for _, e := range ex.Arr {
+				if e == nil || e.Kind != orderedjson.Object {
+					continue
+				}
+				if cmd := firstString(e, "", "cmd"); strings.TrimSpace(cmd) != "" {
+					c.Examples = append(c.Examples, Example{Cmd: cmd, Desc: firstString(e, "", "desc")})
 				}
 			}
 		}

@@ -89,6 +89,7 @@
         },
         "examples": {
           "type": "array",
+          "description": "The worked examples of the group, shown in the view of the group. The zoom of a command shows the ones that mention it.",
           "items": { "$ref": "#/definitions/example" }
         },
         "seeAlso": {
@@ -103,7 +104,12 @@
       "properties": {
         "desc": { "type": "string", "description": "What the command does, imperative, with no trailing period." },
         "detail": { "type": "string", "description": "Longer prose about the command. Only the zoom (justz help <group> <command>) shows it. Keep desc to one line." },
-        "example": { "type": "string", "description": "A usage example, prefixed with the ellipsis mark." },
+        "example": { "type": "string", "description": "A usage example, prefixed with the ellipsis mark. It is the one line the listings show." },
+        "examples": {
+          "type": "array",
+          "description": "The command's own worked examples. Only the zoom (justz help <group> <command>) shows them, after example and before the examples of the group that mention the command; the view of the group never does. Use it for the modes of a command with many parameters.",
+          "items": { "$ref": "#/definitions/example" }
+        },
         "exits": {
           "type": "object",
           "description": "Exit codes and what they mean, as {\"0\": \"done\"}. A key is an integer from 0 to 255; justz check reports any other key. The schema cannot express that, so it only says object of strings.",

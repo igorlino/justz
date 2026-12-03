@@ -160,8 +160,9 @@ For each recipe write a description that says what it does, not just which tool 
   `just` forwards the `--` itself, so a parser such as argparse reads the flags after it as positionals and fails.
 
 - A command's `example` holds one command: the one-line sample of the listings.
-  Put any others in the group's `examples`, each with a `desc`, where each one is checked.
-  Once the group has an example for a command, the zoom of that command shows only the group's examples, so repeat the `example` among them.
+  Put any others in an `examples` list, each with a `desc`, where each one is checked: the group's, or the command's own (0.12.0 or newer).
+  The view of a group shows only the group's list; the zoom of a command shows its `example`, then its own `examples`, then the group examples that mention it, each command line once.
+  On 0.11.0 or older the command's own list is not shown, and the zoom hides the `example` once a group example mentions the command.
 
 - Run **`justz fmt`** after every edit.
   It writes the canonical order: groups (`core` first, then A to Z), commands A to Z, arguments (positional first, then flags A to Z), `env` rows by name, examples by `cmd`, `tags`, `seeAlso` and `tiers[].groups` A to Z.
@@ -270,6 +271,7 @@ Save it with `justz schema > commands.schema.json` and point the editor at it, o
           "desc": "Imperative description, specific, no trailing period",
           "detail": "Optional longer text, shown only in the zoom.\n\nBlank lines make paragraphs.",   // 0.7.0 or newer
           "example": "… <arg>",      // optional; prefix with "… "
+          "examples": [ { "cmd": "just <recipe-name> -x val", "desc": "another way to call it" } ],   // 0.12.0 or newer; shown only in the zoom
           "args": [
             { "name": "-s, --surface <name>", "desc": "Short first, value once at the end" },
             { "name": "-y", "desc": "Short-only flags stay as they are" },

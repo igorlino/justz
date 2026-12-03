@@ -12,7 +12,8 @@ import (
 var flagScan = regexp.MustCompile(`-{1,2}[A-Za-z0-9][A-Za-z0-9-]*`)
 var shortLong = regexp.MustCompile(`(-[A-Za-z0-9]),\s*(--[A-Za-z0-9-]+)`)
 
-// exampleRules checks the group examples of a registry. They are rules from
+// exampleRules checks the examples of a registry: those of a group, and the
+// one-line example and the own examples of each command. They are rules from
 // the old checker: an example should teach something the argument rows do not.
 func exampleRules(reg *orderedjson.Value) []Finding {
 	var out []Finding
@@ -30,9 +31,9 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 				cmds = append(cmds, e)
 			}
 		}
-		// The group examples and the per-command example fields go through the
-		// same rules. A finding on the first names the group, on the second the
-		// command.
+		// The group examples, the per-command example fields and the commands'
+		// own examples go through the same rules. A finding on the first names
+		// the group, on the others the command.
 		var found []example
 		for _, ex := range exampleCommands(g.Val) {
 			found = append(found, example{Text: ex, Raw: ex, Subject: g.Key + ".examples"})
@@ -44,6 +45,9 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 					path = g.Key + " " + c.Key
 				}
 				found = append(found, example{Text: expandExample(c.Example, path), Raw: c.Example, Subject: g.Key + "." + c.Key})
+			}
+			for _, ex := range c.Examples {
+				found = append(found, example{Text: ex, Raw: ex, Subject: g.Key + "." + c.Key + ".examples"})
 			}
 		}
 		for i := range found {

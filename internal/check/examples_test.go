@@ -221,3 +221,78 @@ func TestExampleBooleanValueStaysQuiet(t *testing.T) {
 		}
 	}
 }
+
+// A command's own examples go through the rules of the group examples. A
+// finding names the command's list, and an enum value used there counts.
+func TestExampleRulesReadACommandsOwnExamples(t *testing.T) {
+	dump := dumpOf(t, map[string]any{}, map[string]any{"snyk": module(map[string]any{
+		"auth": rc("Auth", nil), "scan": rc("Scan", nil),
+	})})
+	with := func(auth, scan string) Result {
+		s := `{"groups":{"snyk":{"label":"Snyk scans","commands":{
+		  "auth":{"desc":"Auth","args":[{"name":"-l","desc":"Login"}]` + auth + `},
+		  "scan":{"desc":"Scan","args":[{"name":"-v, --severity <level>","desc":"Severity","values":["low","high"]},{"name":"-s, --silent","desc":"Quiet"}]` + scan + `}}}}}`
+		return run(t, Input{Dump: dump, Variant: "rich", Registry: parse(t, s), RegistrySource: []byte(s)})
+	}
+
+	res := with(`,"examples":[{"cmd":"just snyk auth"},{"cmd":"just snyk auth -l"}]`,
+		`,"examples":[{"cmd":"just snyk scan --severity low -s"},{"cmd":"just snyk scan -x 1"},{"cmd":"just snyk scan -s=1 -v low"}]`)
+	for rule, subject := range map[string]string{
+		RuleExampleBare:        "snyk.auth.examples",
+		RuleExampleSingle:      "snyk.auth.examples",
+		RuleExampleLongFlag:    "snyk.scan.examples",
+		RuleExampleFlagUnknown: "snyk.scan.examples",
+		RuleExampleBoolValue:   "snyk.scan.examples",
+	} {
+		if !has(res, rule, subject) {
+			t.Errorf("%s on %s is missing: %+v", rule, subject, res.Findings)
+		}
+	}
+	if has(res, RuleExampleEnumUnset, "") {
+		t.Errorf("the enum is shown in the command's own examples: %v", rules(res))
+	}
+
+	// Without any example the enum is still reported, once.
+	res = with("", "")
+	n := 0
+	for _, f := range res.Findings {
+		if f.Rule == RuleExampleEnumUnset {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("enum findings = %d, want 1: %+v", n, res.Findings)
+	}
+
+	// Clean own examples give no example finding, and a registry without the
+	// field is as before.
+	res = with("", `,"examples":[{"cmd":"just snyk scan -v high -s","desc":"only the serious ones"}]`)
+	for _, f := range res.Findings {
+		if strings.HasPrefix(f.Rule, "example-") {
+			t.Errorf("clean examples were reported: %+v", f)
+		}
+	}
+}
+
+// The examples of an extra entry are shown by the help and not checked, like
+// its example field: an extra is not run as just <group> <command>.
+func TestExampleRulesSkipTheExamplesOfAnExtra(t *testing.T) {
+	dump := dumpOf(t, map[string]any{"build": rc("B", nil)}, nil)
+	s := `{"groups":{"core":{"label":"Core","commands":{"build":{"desc":"B"}}},"docs":{"label":"Docs site","extra":{"site":{"desc":"S","examples":[{"cmd":"just docs site"}]}}}}}`
+	res := run(t, Input{Dump: dump, Variant: "rich", Registry: parse(t, s), RegistrySource: []byte(s)})
+	for _, f := range res.Findings {
+		if strings.HasPrefix(f.Rule, "example-") {
+			t.Errorf("an extra's examples were checked: %+v", f)
+		}
+	}
+}
+
+// A command's examples of the wrong type are an error of registry-shape.
+func TestCommandExamplesOfTheWrongTypeAreAShapeError(t *testing.T) {
+	dump := dumpOf(t, map[string]any{"build": rc("B", nil)}, nil)
+	s := `{"groups":{"core":{"label":"Core","commands":{"build":{"desc":"B","examples":"just build"}}}}}`
+	res := run(t, Input{Dump: dump, Variant: "rich", Registry: parse(t, s), RegistrySource: []byte(s)})
+	if !has(res, RuleRegistryShape, "") {
+		t.Errorf("registry-shape should report it: %+v", res.Findings)
+	}
+}

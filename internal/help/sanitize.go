@@ -58,6 +58,10 @@ func (c *Command) sanitize() {
 	c.Name = textsafe.Line(c.Name)
 	c.Desc = textsafe.Line(c.Desc)
 	c.Example = textsafe.Line(c.Example)
+	for i := range c.Examples {
+		c.Examples[i].Cmd = textsafe.Line(c.Examples[i].Cmd)
+		c.Examples[i].Desc = textsafe.Line(c.Examples[i].Desc)
+	}
 	c.Heading = textsafe.Line(c.Heading)
 	for i := range c.Exits {
 		c.Exits[i].Meaning = textsafe.Line(c.Exits[i].Meaning)

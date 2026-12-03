@@ -79,6 +79,20 @@ Reading `config/commands.json` directly is not part of the contract: its layout 
 | `label` | Next to the group's key in the summary, and in the heading of the group view. It is what readers see as the description of the group |
 | `desc` | Only in the JSON of the group view (`justz help <group> -j`). No text view shows it |
 
+## Where an example is shown
+
+A registry has three places for an example.
+
+| Field | Holds | Shown in |
+| --- | --- | --- |
+| `example` of a command | One line, the most common call | The listings in wide mode, and first in the view of the command |
+| `examples` of a group (`cmd` and `desc` pairs) | The few calls a reader of the group needs first | The view of the group, and the view of each command they mention |
+| `examples` of a command (`cmd` and `desc` pairs) | The other ways to call one command, such as its modes | Only the view of the command (`justz help <group> <command>`), after its `example` |
+
+The view of a group never shows a command's own `examples`: that is what keeps it short for a command with many parameters.
+The view of a command lists a command line once; when a group example repeats the command's `example`, its `desc` is shown with it.
+`justz check` reads all three with the same rules.
+
 Top level: `cli` (the shim name), `name` (the help heading) and `tiers` (which groups are listed under a labeled heading, with a `hint`).
 The full list is in `justz schema`.
 

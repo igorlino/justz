@@ -60,7 +60,8 @@ example-boolean-value finds an example that gives a value with = to a flag
 whose argument row declares none, such as -tail=200 for a [-tail] row.
 registry-tiers finds a group in no tier (the summary hides it), a tier name
 that is not a group (help drops it), and a group in two tiers.
-registry-label finds a group, other than core, whose label is missing, empty
+The example rules read the examples of a group, the example of a command and
+a command's own examples. registry-label finds a group, other than core, whose label is missing, empty
 or equal to its key whatever the case: the summary shows the label as the
 description of the group. It reads a registry (commands.json), not a local
 overlay, and has no opt-out: write what the group holds.

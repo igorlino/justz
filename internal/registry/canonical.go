@@ -119,6 +119,11 @@ func canonicalizeCommand(c *orderedjson.Value) {
 	if see := c.Get("seeAlso"); see != nil && see.Kind == orderedjson.Array {
 		sortValues(see)
 	}
+	if ex := c.Get("examples"); ex != nil && ex.Kind == orderedjson.Array {
+		sort.SliceStable(ex.Arr, func(i, j int) bool {
+			return compare(cmdOf(ex.Arr[i]), cmdOf(ex.Arr[j])) < 0
+		})
+	}
 	if tags := c.Get("tags"); tags != nil && tags.Kind == orderedjson.Array {
 		sortValues(tags)
 	}

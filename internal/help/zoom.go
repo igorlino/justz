@@ -312,24 +312,49 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	return p.b.String()
 }
 
-// commandExamples are the examples of the group that mention this command,
-// sorted, with "just" replaced by the command prefix. If there are none, the
-// command's own example is used.
+// commandExamples are the examples shown in the zoom of a command, in this
+// order: the command's one-line example, the command's own examples, then the
+// examples of the group that mention the command, sorted. "just" is replaced
+// by the command prefix. A command line is listed once: when a later entry
+// repeats an earlier one, only its description is kept, if the earlier had
+// none.
 func commandExamples(proj *Project, g *Group, c *Command, path string) []Example {
 	var out []Example
-	for _, e := range g.Examples {
-		if strings.Contains(e.Cmd, "just "+path+" ") || strings.HasSuffix(e.Cmd, "just "+path) {
-			out = append(out, Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+	at := map[string]int{}
+	add := func(e Example) {
+		key := strings.Join(strings.Fields(withCLI(proj.CLI, e.Cmd)), " ")
+		if key == "" {
+			return
 		}
+		if i, ok := at[key]; ok {
+			if out[i].Desc == "" {
+				out[i].Desc = e.Desc
+			}
+			return
+		}
+		at[key] = len(out)
+		out = append(out, e)
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].Cmd < out[j].Cmd })
-	if len(out) == 0 && c.Example != "" {
+	if c.Example != "" {
 		one := c.Example
 		inv := proj.CLI + " " + path
 		if strings.HasPrefix(one, "…") {
-			one = strings.ReplaceAll(inv+" "+strings.TrimPrefix(one, "…"), "  ", " ")
+			one = strings.ReplaceAll(inv+" "+strings.TrimSpace(strings.TrimPrefix(one, "…")), "  ", " ")
 		}
-		out = append(out, Example{Cmd: one})
+		add(Example{Cmd: one})
+	}
+	for _, e := range c.Examples {
+		add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+	}
+	var fromGroup []Example
+	for _, e := range g.Examples {
+		if strings.Contains(e.Cmd, "just "+path+" ") || strings.HasSuffix(e.Cmd, "just "+path) {
+			fromGroup = append(fromGroup, Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+		}
+	}
+	sort.SliceStable(fromGroup, func(i, j int) bool { return fromGroup[i].Cmd < fromGroup[j].Cmd })
+	for _, e := range fromGroup {
+		add(e)
 	}
 	return out
 }

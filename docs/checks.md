@@ -50,6 +50,8 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | `example-enum-missing` | an argument declares `values`, but no example in the group uses it |
 
 The four `example-*` rules are warnings for the `core` group.
+Every `example-*` rule reads the `examples` of a group, the `example` of a command and a command's own `examples`; a finding on the last names `<group>.<command>.examples`.
+An extra entry's examples are not checked.
 
 ### Warnings (fail only with `--strict`)
 

@@ -24,8 +24,12 @@ registry (commands.json), else from the personal overlay
 
   (no words)         A compact summary: core commands, then each group
   --expanded         The full reference: every group with its commands
-  <group>            One group: its usage, commands, examples
-  [group] <command>  One command: how to invoke it, examples, options, details
+  <group>            One group: its usage, commands, and the examples of the
+                     group
+  [group] <command>  One command: how to invoke it, examples, options, details.
+                     The examples are the command's example, then its own
+                     examples, then the examples of the group that mention it;
+                     a command line is listed once
   --wide, -w         Add example columns (on by default from 100 columns)
   --json, -j         Print the same information as JSON for tools and agents.
                      With --expanded and no words: every command of the
