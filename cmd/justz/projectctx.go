@@ -32,6 +32,7 @@ func loadProjectCtx(e env) (*projectCtx, error) {
 	if err != nil {
 		return nil, err
 	}
+	justfile = documentedJustfile(justfile)
 	dump, err := e.runCmd("just", "--justfile", justfile, "--dump", "--dump-format", "json")
 	if err != nil {
 		return nil, justReadError(e, err)
@@ -79,4 +80,25 @@ func (c *projectCtx) loadSources(e env) map[string]string {
 		}
 	}
 	return out
+}
+
+// documentedJustfile is the justfile the project's registry documents. A
+// registry documents the justfile next to it, and through it every module;
+// from a subdirectory with a justfile of its own, such as a module file,
+// the nearest justfile is only a part of it, and checking that part against
+// the whole registry reports every other command as stale. With no registry,
+// or no justfile next to it, the nearest justfile is used.
+func documentedJustfile(nearest string) string {
+	path, err := registry.Discover(filepath.Dir(nearest))
+	if err != nil {
+		return nearest
+	}
+	home := registry.Home(path)
+	if filepath.Dir(nearest) == home {
+		return nearest
+	}
+	if root, err := shim.FindJustfile(home); err == nil && filepath.Dir(root) == home {
+		return root
+	}
+	return nearest
 }

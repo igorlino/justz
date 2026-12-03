@@ -149,7 +149,7 @@ func loadHelpProject(e env, cwd string) (*help.Project, error) {
 	// them.
 	var dump string
 	if justfile, ferr := shim.FindJustfile(cwd); ferr == nil {
-		dump, _ = e.runCmd("just", "--justfile", justfile, "--dump", "--dump-format", "json")
+		dump, _ = e.runCmd("just", "--justfile", documentedJustfile(justfile), "--dump", "--dump-format", "json")
 	}
 	proj.ApplyHeadings([]byte(dump))
 	if fromOverlay {

@@ -167,3 +167,16 @@ func TestCanonicalKeepsTheOrderOfPositionalArguments(t *testing.T) {
 		}
 	}
 }
+
+func TestHomeOfARegistry(t *testing.T) {
+	for path, want := range map[string]string{
+		"/p/config/commands.json":       "/p",
+		"/p/just/commands.json":         "/p",
+		"/p/.tool/config/commands.json": "/p",
+		"/p/sub/config/commands.json":   "/p/sub",
+	} {
+		if got := Home(filepath.FromSlash(path)); got != filepath.FromSlash(want) {
+			t.Errorf("Home(%s) = %s, want %s", path, got, want)
+		}
+	}
+}

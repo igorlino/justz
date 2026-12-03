@@ -52,6 +52,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
   Before, the label was the module's name.
   An overlay on disk keeps its labels until `justz generate` runs again.
 
+### Fixed
+
+- `justz check` and `justz lint` run from a subdirectory with a justfile of its own, such as a module's `backend/justfile`, read the justfile the registry documents, next to it.
+  Before, they checked the nearest justfile against the whole registry and reported every command of the other modules as stale.
+
 ## 0.11.0 - 2026-11-23
 
 ### Added

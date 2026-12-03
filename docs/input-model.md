@@ -18,6 +18,8 @@ Fixtures for each are in `testdata/variants/`.
 2. **The registry, `commands.json` (rich).**
    Found by walking up from the working directory to the project root, looking in each directory for `.*/config/commands.json` (sorted by name), then `config/commands.json`, then `just/commands.json`.
    There is no flag or variable that overrides the search for `help`, `check`, `generate` and the rest.
+   A registry documents the justfile in the directory where it was found, and every module of it.
+   So from a subdirectory that has a justfile of its own, such as a module's `backend/justfile`, `check` and `lint` read the justfile next to the registry, not the nearest one.
    Only `justz fmt` is different: it looks in the current directory only, or takes a path argument or `$JUSTZ_CONFIG`.
 3. **The local overlay, `.just-local-rich.json` (local-rich).**
    Found in the project root.

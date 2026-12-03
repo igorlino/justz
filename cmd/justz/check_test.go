@@ -184,3 +184,27 @@ func TestCheckReportsALabelThatRepeatsItsKey(t *testing.T) {
 		t.Errorf("an overlay must not be reported: code %d\n%s", code, r.out.String())
 	}
 }
+
+// From a module's directory, which has a justfile of its own, check reads the
+// justfile the registry documents: the root one, with every module.
+func TestCheckFromAModuleDirectoryReadsTheDocumentedJustfile(t *testing.T) {
+	dir := gitProject(t)
+	writeFile(t, filepath.Join(dir, "justfile"), "mod api 'backend/justfile'\n")
+	writeFile(t, filepath.Join(dir, "backend", "justfile"), "build:\n")
+	writeFile(t, filepath.Join(dir, "config", "commands.json"), `{"groups":{"core":{"commands":{}}}}`)
+	t.Chdir(filepath.Join(dir, "backend"))
+	var dumped string
+	r := checkEnv(`{"recipes":{},"modules":{}}`)
+	r.runCmd = func(name string, args ...string) (string, error) {
+		for i, a := range args {
+			if a == "--justfile" && i+1 < len(args) {
+				dumped = args[i+1]
+			}
+		}
+		return `{"recipes":{},"modules":{}}`, nil
+	}
+	run([]string{"check"}, r.env)
+	if want := filepath.Join(dir, "justfile"); dumped != want {
+		t.Errorf("check dumped %s, want %s", dumped, want)
+	}
+}
