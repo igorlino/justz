@@ -17,6 +17,7 @@ A repository with no justfile is an empty inventory, not an error: `justz assess
 | `git log` | The last 200 commits: subjects and changed paths only | Leads: a manual step that repeats, a fix that recurs, a release that is done by hand |
 
 History is a lead, never evidence.
+Read every source as text: `make -n` still runs each `$(shell …)` of a Makefile, so it is execution (`references/verification.md`).
 A commit says what someone did once; check every candidate against the files that are tracked now.
 Cite a commit by its hash and subject, never by its author.
 

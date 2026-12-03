@@ -44,6 +44,10 @@ Group them with `[group]` headings, or, when the summary runs past one screen or
 "Choosing how to group" in `references/shared-mechanics.md` says which, and when to offer modules as well.
 Move recipes into a module only for a new family of commands, or when the user accepts the renames.
 Every recipe whose `[group]` is a root group is listed in that group and not in `core`; `justz check` reports any disagreement (`registry-root-group`).
+A root group must not share its name with a recipe: `justz help android` would show the group, and the `android` recipe only as `justz help android android`.
+When a `[group]` has a recipe's name, propose a new group name in the plan of edits, such as `android-app` for `[group('android')]`: a `[group]` is only a heading, so renaming it breaks no caller.
+A root group must not share its name with a recipe: `justz help android` would show the group, and the `android` recipe only as `justz help android android`.
+When a `[group]` has a recipe's name, propose a new group name in the plan of edits, such as `android-app` for `[group('android')]`: a `[group]` is only a heading, so renaming it breaks no caller.
 A `[group]` with no root group is shown as a plain heading over the core commands.
 On 0.11.0 or older, list them under `core`.
 

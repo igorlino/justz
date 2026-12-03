@@ -62,7 +62,7 @@ Do not scaffold either shape before completing steps 1 and 2.
 
 A repository with no justfile is an empty inventory, not an error: `justz assess` exits 1 there, so go straight to the recipes worth adding.
 
-Read before writing anything:
+Read before writing anything, as text: running `make -n` or a recipe to learn what it does is execution (`references/verification.md`).
 
 - The justfile and `just/*.just`: every recipe, its parameters, and what it runs underneath.
 - Whether a help system exists: `config/commands.json`, `just/commands.json`, a `scripts/lib/help.sh`.
@@ -72,9 +72,9 @@ Read before writing anything:
 - Whether any recipe has a real flag surface, and whether a namespace carries a caveat that belongs to the namespace rather than to one recipe.
 - The grouping signals: how many root recipes, existing modules or `[group]`s, and what calls a recipe by name (`references/shared-mechanics.md`).
 
-With `justz` installed, `justz assess --json` gives the exact counts (recipes, documented, modules, shebang and long recipes, registry coverage) and a recommended variant with its condition and its reason.
+With `justz` installed, `justz assess --json` gives the exact counts and a recommended variant with its condition and its reason.
 Without it, count from `just --dump --dump-format json`.
-Then print a short factual assessment, the signals and not an essay.
+Then print a short factual assessment.
 Format and the rule for the recommendation: `references/choosing-a-variant.md`.
 
 If a help system already exists, list what is *wrong* with it: a description that diverges between `commands.json` and `[doc]`, a guard that cannot fail, a public `default` recipe appearing as a row.
