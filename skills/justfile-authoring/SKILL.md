@@ -94,11 +94,11 @@ Then ask **one batched question set** covering the variant and everything else t
 | Namespace taxonomy: group names and which recipe goes where | Highest-impact naming decision; a wrong guess costs a follow-up change | Your proposed 3 to 5 groups, derived from the actual recipes |
 | Which recipes keep their bare top-level name | Renaming a daily command breaks muscle memory | Keep the 3 to 5 most-run recipes top-level under `core` |
 | Migration for commands that move | Hard break or deprecation shims is a team cost decision | Document the moves in the README; add alias shims only on request |
-| Latent bugs found while porting | Fixing silently hides them; porting silently preserves them | List them, fix them in the same change, call them out |
+| Bugs found while reading the repository | Fixing silently hides them; leaving them silently preserves them | Fix them in the same change, in whatever file they are, and list each fix in the plan of edits |
 | Whether the check runs in CI | Depends on a CI system that may not exist | Wire it into `check`/`ci`; add a CI job only on request |
 | Recipes to add | Only the team knows which it wants | The proposals classed local; never the privileged or unknown ones |
 | Plan of edits | Writing is the user's call | Every file to create, change or move: `justz init --dry-run` for a new project, your own list otherwise |
-| What verification may run | A recipe or a test is the project's code | Inspection only (step 5) |
+| What verification may run | A recipe or a test is the project's code | Inspection, plus the recipes you name that are offline and change nothing outside the repository, such as the unit tests (step 5) |
 
 Ask before any file is created or moved.
 Script extraction is not on this list: it is a correctness default.

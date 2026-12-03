@@ -52,6 +52,14 @@ Follow what it calls: the script behind a package script, a hook, the environmen
 A step that only makes sense in CI is privileged.
 When in doubt, the class is unknown.
 
+Class a recipe by what the recipe does, not by what its arguments could do.
+A recipe that runs the project's own program with the arguments the user gives it, such as its command-line entry point from the checkout, is local: the recipe fixes no target and holds no credential, and what a run reaches is the user's choice each time.
+Say that in its description.
+It is often the most useful recipe a repository can have, so do not leave it out as unknown.
+
+A bug you find on the way is not a proposal.
+Wrong paths in a README, a stale default, a script that cannot run: list each one with its fix in the plan of edits of step 2, and fix it in the same change unless the user says to leave it.
+
 Approval to add a recipe is not permission to run it: `references/verification.md` says what may run.
 A recipe that needs a credential follows `references/credentials-in-recipes.md`.
 

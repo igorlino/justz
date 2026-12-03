@@ -51,8 +51,17 @@ Two things are never a reason to run a command:
 - **"It writes nothing in the working tree."**
   A network call or a credential lookup writes nothing.
 
-Ask for the yes once, in the batched question of step 2, and say what you would run.
+Ask for the yes once, in the batched question of step 2, and name what you would run.
 Approval to add a recipe is not permission to run it.
+
+Recommend a yes for the recipes that prove the justfile works and can do no harm, and name each one:
+
+| Recommend running | Do not recommend |
+| --- | --- |
+| A recipe that is offline, needs no port and no credential, and changes nothing outside the repository: the unit tests, a lint, a format check, `doctor` | A recipe that downloads, installs, binds a port, starts a server, publishes, deploys, or writes outside the repository |
+
+A justfile whose recipes nobody ran is unproven: say so in the report for every recipe you did not run, and report "works" only for the ones you did.
+When the user's prompt said to take the defaults and no question was asked, they never saw that list: stay at inspection.
 
 ## What to verify, by variant
 
