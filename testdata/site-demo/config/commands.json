@@ -33,7 +33,7 @@
       }
     },
     "tool": {
-      "label": "Tools",
+      "label": "Maintenance: clean build output and caches",
       "commands": {
         "clean": {
           "desc": "Remove build output and caches",

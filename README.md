@@ -15,7 +15,7 @@ $ jz
     test                # Run the test suite
 
   Commands  (run without args to see sub-commands)
-    tool                # Tools
+    tool                # Maintenance: clean build output and caches
 
   Run justz help --expanded for the full command reference.
 
@@ -75,7 +75,7 @@ Use the justfile-authoring skill to set up a justfile for this repo.
 ```
 
 It reads the repository, proposes the recipes worth having, and asks once before it writes anything.
-When it is done, `jzh` shows the result.
+Then `jzh` shows the result.
 What it asks, and what to answer: [Getting started](docs/getting-started.md#4-document-your-commands).
 
 Alternative, in Claude Code: `/plugin marketplace add igorlino/justz`, then `/plugin install justz@justz`.
