@@ -108,7 +108,7 @@ The zoom has the rest: `detail`, `args`, `exits` and `env`.
 | --- | --- |
 | `invoke` | The command as the project writes it. Its first word is `cli` in the registry, and it can be a shim that is not installed. Run `just <path>`. |
 | `args` | With a registry or a personal overlay, the arguments it documents. With neither, every parameter of the recipe, in its order: one with no help text has an empty `desc`. |
-| `examples` | In the zoom of a command: its `example`, its own examples and the examples of the group that mention it, as one list sorted by command line, each command line once. The group examples are matched on text, so one written with two spaces is missed. Never run an example to learn what it does: read the command's `tags` first. |
+| `examples` | In the zoom of a command: its `example`, its own examples and the examples of the group that mention it, as one list sorted by command line, each command line once. A group example belongs to a command when the command's words follow `just`, after any variables it sets (`just rootdir=pkg install`). Never run an example to learn what it does: read the command's `tags` first. |
 | `desc` | Empty when the recipe has no `[doc]`. An empty `desc` and no `tags` mean undocumented, not harmless. |
 | `tags` | A claim by the author. `justz check` compares `asks-first` with the recipe's `[confirm]` and reports tags that contradict each other. It cannot verify the rest. |
 

@@ -38,6 +38,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - `justz help <name>` selects the top-level command of that name, also when a module has a command of the same name, as `just <name>` runs it.
   Before, it was ambiguous and exited 2, so the `path` of such a command in the JSON could not be zoomed.
   A name in several modules and not at the top level is still ambiguous.
+- The view of a command shows a group example that sets a variable of `just` before the recipe, such as `just rootdir=debian/pkg install`, and one written with two spaces.
+  Before, both were missed.
 - An ambiguous `justz help <name>` lists its matches sorted by path, in text and in JSON.
   Before, they followed the order of the registry's groups.
 - `justz fmt`, and the help that reads a registry, keep positional arguments in the order they are written, which is the order a caller types them.

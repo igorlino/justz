@@ -138,3 +138,28 @@ func TestAmbiguousRowsSortByPath(t *testing.T) {
 		t.Errorf("outcome %v, paths %v", got, paths)
 	}
 }
+
+// A group example is shown with the command it runs, also when it sets a
+// variable of just before the recipe, and never with a command whose name is
+// only the start of another word.
+func TestRunsCommand(t *testing.T) {
+	for _, tc := range []struct {
+		cmd, path string
+		want      bool
+	}{
+		{"just install", "install", true},
+		{"just rootdir=debian/pkg install", "install", true},
+		{"just rootdir=debian/pkg prefix=/usr install --force", "install", true},
+		{"FOO=1 just tool clean -a", "tool clean", true},
+		{"just core  test", "core test", true},
+		{"just installer", "install", false},
+		{"just uninstall", "install", false},
+		{"just rootdir=x uninstall", "install", false},
+		{"just tool other", "tool clean", false},
+		{"sh -c 'just install'", "install", true},
+	} {
+		if got := runsCommand(tc.cmd, tc.path); got != tc.want {
+			t.Errorf("runsCommand(%q, %q) = %v, want %v", tc.cmd, tc.path, got, tc.want)
+		}
+	}
+}

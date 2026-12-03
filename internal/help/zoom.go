@@ -352,12 +352,41 @@ func commandExamples(proj *Project, g *Group, c *Command, path string) []Example
 		add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
 	}
 	for _, e := range g.Examples {
-		if strings.Contains(e.Cmd, "just "+path+" ") || strings.HasSuffix(e.Cmd, "just "+path) {
+		if runsCommand(e.Cmd, path) {
 			add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Cmd < out[j].Cmd })
 	return out
+}
+
+// justVariable is a variable set on the command line of just, before the
+// recipe: just rootdir=debian/pkg install.
+var justVariable = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]*=`)
+
+// runsCommand reports whether an example runs the command at path: the words
+// of the path follow a "just", after any variables it sets. Words are split on
+// any run of spaces, and a quote before "just" is allowed.
+func runsCommand(cmd, path string) bool {
+	words, want := strings.Fields(cmd), strings.Fields(path)
+	for i, w := range words {
+		if strings.TrimLeft(w, "'\"(`") != "just" { // also in sh -c 'just ...'
+			continue
+		}
+		j := i + 1
+		for j < len(words) && justVariable.MatchString(words[j]) {
+			j++
+		}
+		if j+len(want) > len(words) {
+			continue
+		}
+		got := append([]string{}, words[j:j+len(want)]...)
+		got[len(got)-1] = strings.TrimRight(got[len(got)-1], "'\")`;")
+		if strings.Join(got, " ") == strings.Join(want, " ") {
+			return true
+		}
+	}
+	return false
 }
 
 // CommandView is the focused view of one command: how to invoke it, what it

@@ -230,8 +230,8 @@ func TestGroupExamplesAreMatchedOnText(t *testing.T) {
 		}
 		return strings.Join(out, ",")
 	}
-	if got := descs("run"); got != "quoted,a workflow" {
-		t.Errorf("run = %q: a longer name must not match, a workflow belongs to both, two spaces break the match, a quoted command matches", got)
+	if got := descs("run"); got != "quoted,two spaces,a workflow" {
+		t.Errorf("run = %q: a longer name must not match, a workflow belongs to both, two spaces still match, a quoted command matches", got)
 	}
 	if got := descs("run-fast"); got != "fast,a workflow" {
 		t.Errorf("run-fast = %q", got)
