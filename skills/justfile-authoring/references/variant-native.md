@@ -215,11 +215,18 @@ Wire a single inline check into `check` (and `ci`) that inspects `just --list` d
 [group('core')]
 [doc('Verify every recipe has [doc] and every top-level recipe has [group]')]
 check:
-    @just --list --list-submodules --list-heading '' | awk '/^    [a-zA-Z0-9_-]+/ && !/#/ && !/:$/ { print "missing [doc]: " $1; err=1 } END { exit err }'
+    @just --list --list-submodules --list-heading '' | awk '/^ +#/ { d=1; next } /^ +[a-zA-Z0-9_-]+/ && !/:$/ && !/#/ && !d { print "missing [doc]: " $1; err=1 } { d=0 } END { exit err }'
     @just --list --list-heading '' | awk '/^    \[/ { g=1; next } /^    [a-zA-Z0-9_-]+/ && !g { print "missing [group]: " $1; err=1 } END { exit err }'
 ```
 
 Static, zero files to vendor or sync, no `jq` dependency, and fails for the exact same reason a reader would complain — a bare recipe name or an ungrouped top-level recipe.
+
+Two shapes of the listing decide the first `awk` program:
+
+- A recipe inside a module is indented by eight spaces, not four, so the pattern takes any indentation.
+- A doc of more than one line is printed as comment lines above the recipe, not after its name, so a recipe right after a comment line counts as documented.
+
+Tested on `just` 1.59.0, with a module recipe that has no doc, a top-level recipe with no group, and recipes whose doc has two lines.
 
 If `justz` is installed, `justz check` is the stronger guard for a `native` repo too: it reads `just --dump` instead of the listing text, and also reports multi-line comment blocks that `--list` would truncate (`doc-multiline-comment`) and variadic interpolation (`variadic-interpolation`).
 It stays optional here: `native` must work with only `just`, so do not make `check` fail for a contributor who has not installed it.

@@ -51,6 +51,11 @@ Can every teammate, and every CI job that renders the help, install `justz`?
 | No | `native` |
 | Not known | Ask. It is the first row of the batched question in step 2 |
 
+A public project, whose occasional contributors will not install `justz`, is still `rich` by default (0.12.0 or newer).
+What `justz init` writes falls back to the plain `just` listing when `justz` is missing, so those contributors still find and run every recipe; the maintainers and CI, who install `justz`, keep the details, tags and checks.
+Recommend `native` only when the maintainers themselves will not install `justz`, or when a plain listing is not enough for occasional contributors.
+Write the default as one answer, `rich`, and put the trade-off in its line.
+
 Default to **the `rich` variant**.
 Three reasons, in the order to give them:
 

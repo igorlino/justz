@@ -103,6 +103,7 @@ Then ask **one batched question set** covering the variant and everything else t
 Ask before any file is created or moved.
 Script extraction is not on this list: it is a correctness default.
 
+- Give each row exactly one default, so that "defaults" is a complete answer.
 - Skip a row the user's prompt already answered, and say which answer you took from it.
 - The answer approves what the chosen options showed, and what follows directly from the user's own answer.
   Ask before any other edit.
