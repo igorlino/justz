@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-04
+
 ### Added
 
 - Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
@@ -62,6 +64,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
   It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
 - The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.
+- `justz check --strict` fails on the new `registry-label` warning, so a project that runs it in a hook or in CI can fail where it passed on 0.11.0.
+  Run `justz check` before you upgrade to see them.
 
 ### Fixed
 
