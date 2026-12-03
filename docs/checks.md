@@ -35,7 +35,7 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | --- | --- |
 | `doc-missing` | a recipe has no documentation |
 | `group-missing` | a recipe has no `[group]` |
-| `variadic-interpolation` | a variadic parameter is interpolated with `{{ }}`, which splits on whitespace (use `set positional-arguments` and `"$@"`) |
+| `variadic-interpolation` | a variadic parameter is interpolated with `{{ }}`, which splits on whitespace (use `set positional-arguments` and `"$@"`). A recipe that must keep `{{ }}`, because the justfile's `windows-shell` is PowerShell or `cmd` and cannot expand `"$@"`, opts out with `justz-ignore` |
 | `registry-missing` | a public recipe is absent from the registry |
 | `registry-stale` | the registry names a recipe that no longer exists |
 | `registry-desc-diverges` | the registry `desc` differs from the `[doc]`; the finding prints the exact line to paste |

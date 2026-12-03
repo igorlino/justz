@@ -392,3 +392,19 @@ func TestOverlayComparesTheFirstLineOfADoc(t *testing.T) {
 		t.Errorf("an overlay with another first line is out of date: %v", rules(res))
 	}
 }
+
+// A recipe that must keep {{ args }}, for a PowerShell windows-shell, silences
+// variadic-interpolation with justz-ignore; any other recipe is still reported.
+func TestVariadicInterpolationCanBeSilenced(t *testing.T) {
+	body := []any{[]any{"cargo run -- ", []any{"variable", "args"}}}
+	plain := map[string]any{"private": false, "doc": "Run it", "body": body, "attributes": []any{map[string]any{"group": "core"}},
+		"parameters": []any{map[string]any{"name": "args", "kind": "star"}}}
+	silenced := map[string]any{"private": false, "doc": "Run it", "body": body,
+		"attributes": []any{map[string]any{"group": "core"}, map[string]any{"metadata": []any{"justz-ignore", "variadic-interpolation"}}},
+		"parameters": []any{map[string]any{"name": "args", "kind": "star"}}}
+	dump := dumpOf(t, map[string]any{"run": plain, "runr": silenced}, nil)
+	res := run(t, Input{Dump: dump, Variant: "native"})
+	if !has(res, RuleVariadic, "just run") || has(res, RuleVariadic, "just runr") {
+		t.Errorf("findings = %v", rules(res))
+	}
+}

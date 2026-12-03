@@ -249,8 +249,11 @@ func recipeRules(it item, variant string) []Finding {
 	if variant == "native" && it.TopLevel && !hasGroup(it.R) {
 		out = append(out, Finding{Rule: RuleGroupMissing, Severity: Error, Subject: subject, Message: "no [group]", Fix: "add [group('name')] above the recipe"})
 	}
-	if v := interpolatedVariadic(it.R); v != "" {
-		out = append(out, Finding{Rule: RuleVariadic, Severity: Error, Subject: subject, Message: fmt.Sprintf("interpolates {{ %s }}, which splits on whitespace", v), Fix: `add 'set positional-arguments' and use "$@"`})
+	// A recipe may keep {{ args }} on purpose: "$@" is a POSIX shell word, so a
+	// justfile whose windows-shell is PowerShell or cmd cannot forward with it.
+	// Such a recipe silences the rule with justz-ignore.
+	if v := interpolatedVariadic(it.R); v != "" && !ignoredCheckRules(it.R)[RuleVariadic] {
+		out = append(out, Finding{Rule: RuleVariadic, Severity: Error, Subject: subject, Message: fmt.Sprintf("interpolates {{ %s }}, which splits on whitespace", v), Fix: `add 'set positional-arguments' and use "$@"; a recipe that must keep {{ args }} for a PowerShell or cmd windows-shell silences this with [metadata('justz-ignore', 'variadic-interpolation')]`})
 	}
 	return out
 }

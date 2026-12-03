@@ -27,6 +27,7 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Changed
 
+- `variadic-interpolation` can be silenced on one recipe with `[metadata('justz-ignore', 'variadic-interpolation')]`, for a recipe that keeps `{{ args }}` because the justfile's `windows-shell` is PowerShell or `cmd`, which cannot expand `"$@"`.
 - The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
   It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
 - The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.

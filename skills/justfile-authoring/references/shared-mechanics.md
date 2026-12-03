@@ -143,6 +143,7 @@ Three details that matter:
   `"$@"` is a POSIX shell word, so a justfile that sets `set windows-shell := ["powershell.exe", …]` and forwards with `"$@"` breaks every forwarding recipe on Windows.
   Before you add `set positional-arguments` to an existing justfile, look for `windows-shell` and `[windows]` recipes.
   If there are any, leave the forwarding recipes as they are, or move their bodies to a `#!/usr/bin/env bash` recipe or a script, and say so.
+  A recipe left with `{{ args }}` silences `variadic-interpolation` with `[metadata('justz-ignore', 'variadic-interpolation')]` and a comment saying why (0.12.0 or newer).
 
 **`mod` behaviour that will surprise you** (verified on just 1.58.0; `justfile_directory()`, `source_directory()` and `[no-cd]` re-checked on 1.59.0):
 

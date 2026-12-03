@@ -54,7 +54,9 @@ a name under 3 characters is not caught). detail-long (over 600 characters), det
 the words of the desc, for a desc of four words or more) are about the shape of
 a detail. They are warnings, so check --strict fails on them; a detail that is
 deliberately a list with no blank lines is silenced with justz-ignore. Silence either on one recipe with
-[metadata('justz-ignore', '<rule>')].
+[metadata('justz-ignore', '<rule>')]. variadic-interpolation can be silenced the
+same way, for a recipe that keeps {{ args }} because the windows-shell is
+PowerShell or cmd, which cannot expand "$@".
 
 example-boolean-value finds an example that gives a value with = to a flag
 whose argument row declares none, such as -tail=200 for a [-tail] row.
