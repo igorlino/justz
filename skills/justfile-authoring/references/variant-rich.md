@@ -124,13 +124,15 @@ For each recipe write a description that says what it does, not just which tool 
   | `asks-first` | Stops to ask for a confirmation before it acts |
   | `long-running` | Takes minutes, not seconds |
   | `needs-terminal` | Needs an interactive terminal (a prompt, a pager, a login) |
+  | `needs-sudo` | Runs a command as root (`sudo`, `doas`, `pkexec`, `run0`): it can change the machine outside the repository, and may ask for a password (0.12.0 or newer) |
   | `writes-files` | Changes files that git tracks, such as a formatter, a code generator or a version bump; `git` can undo it. Use `destructive` when nothing can |
 
   **Absence never means safe.**
   A command with no `tags`, or without `read-only`, is unknown, not harmless: never read a missing tag as a permission, and never require `read-only` of every command.
   Say `read-only` only when you checked the script.
   A tag is acted on, so a stale one is worse than stale prose: review each against the script when the script changes.
-  `justz check` verifies two things: `asks-first` and the recipe's `[confirm]` attribute must agree in both directions (`tags-confirm`, a warning, since a script may ask by itself: silence one recipe with `[metadata('justz-ignore', 'tags-confirm')]`; an `extra` entry has no recipe, so no such rule), and `registry-tags` warns on `read-only` together with `destructive`, `spends` or `production`, and on a duplicate.
+  `justz check` verifies that `asks-first` and the recipe's `[confirm]` attribute agree in both directions (`tags-confirm`, a warning, since a script may ask by itself: silence one recipe with `[metadata('justz-ignore', 'tags-confirm')]`; an `extra` entry has no recipe, so no such rule), and `registry-tags` warns on `read-only` together with `destructive`, `spends` or `production`, and on a duplicate.
+  `tags-sudo` warns when a recipe's own lines run `sudo`, `doas`, `pkexec` or `run0` and `tags` lacks `needs-sudo`; it cannot see a script the recipe calls, so tag those by reading the script (0.12.0 or newer).
   It cannot derive any other tag, and does not warn on a word outside the list.
   An agent that runs commands must read a command's `tags` first (`justz help <group> <command> -j`).
 
@@ -331,6 +333,7 @@ Keep it in a public project, where most contributors will not install `justz`.
 | `registry-env` | An `env` row has no name, or its name repeats (an error); a name that is not a shell variable name, such as `--flag` (a warning) |
 | `registry-tags` | A command's `tags` has `read-only` together with `destructive`, `spends` or `production`, or repeats a tag (warnings); a tag outside the recommended list is not reported |
 | `tags-confirm` | The recipe has `[confirm]` and `tags` lacks `asks-first`, or `tags` has `asks-first` and the recipe has no `[confirm]` (a warning; not applied to `extra` entries). Silence with `[metadata('justz-ignore', 'tags-confirm')]` when the script asks by itself |
+| `tags-sudo` | The recipe's own lines run `sudo`, `doas`, `pkexec` or `run0` and `tags` lacks `needs-sudo` (a warning; quoted text and comments are skipped). Silence with `[metadata('justz-ignore', 'tags-sudo')]` |
 | `registry-exits` | A key of a command's `exits` is not an integer from 0 to 255 in decimal (an error), or its meaning is blank (a warning) |
 | `registry-see-also` | A command's `seeAlso` key is not `group.command` of a command or `extra` entry, or names the command itself (an error) |
 | `registry-desc-long` | A `desc` is over 120 characters (warning). Keep a one-line `desc` equal to the `[doc]` and move the rest to `detail` |

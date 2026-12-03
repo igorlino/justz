@@ -73,6 +73,7 @@ Do not scrape the text tables, and do not read `commands.json` or `just --list` 
    | `asks-first` | stops for a confirmation: do not answer it without the user |
    | `read-only`, `idempotent` | claims that the command changes nothing, or is safe to repeat |
    | `long-running`, `needs-terminal` | how to run it |
+   | `needs-sudo` | it runs a command as root: it can change the machine outside the repository, and may ask for a password |
    | `writes-files` | it changes tracked files, which `git` can restore |
 
    **Absence never means safe.**

@@ -160,6 +160,7 @@ A reader treats a tag it does not know as unknown, not as an error.
 | `asks-first` | Stops to ask for a confirmation before it acts |
 | `long-running` | Takes minutes, not seconds |
 | `needs-terminal` | Needs an interactive terminal (a prompt, a pager, a login) |
+| `needs-sudo` | Runs a command as root (`sudo`, `doas`, `pkexec`, `run0`): it can change the machine outside the repository, and may ask for a password |
 
 **Absence never means safe.**
 A command with no `tags`, or without `read-only`, is unknown, not harmless.
@@ -179,6 +180,9 @@ What `check` can do:
 - **`asks-first` from `[confirm]`.** just's `[confirm]` attribute is in the dump of the recipe (`{"confirm": null}` or `{"confirm": "Really?"}`).
   A command whose recipe has it should declare `asks-first`, and a command that declares `asks-first` for a recipe with no `[confirm]` is a finding, since a script may also ask by itself.
   The recommendation is that `check` keeps the two in step in both directions, rather than `help` deriving the tag: `help` reads the registry and does not run `just` for a `rich` project, and a declared tag keeps the JSON complete without it.
+- **`needs-sudo` from the recipe's lines.**
+  A recipe whose own lines run `sudo`, `doas`, `pkexec` or `run0` should declare `needs-sudo` (`tags-sudo`, a warning).
+  Only that direction: a script the recipe calls can run `sudo` where `check` cannot see it, so the tag without a match is fine.
 - **Contradictions.**
   `read-only` together with `destructive`, `spends` or `production` is a warning.
   A duplicate tag is a warning.

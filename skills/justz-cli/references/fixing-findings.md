@@ -59,7 +59,7 @@ Only when the finding is wrong:
 ```
 
 - It works for the lint rules `recipe-long`, `secret-parameter` and `secret-interpolated`.
-- It works for the `check` advice rules `volatile-text`, `detail-flag-no-row`, `detail-env-no-row`, `detail-long`, `detail-no-paragraphs`, `detail-restates-desc` and `tags-confirm`.
+- It works for the `check` advice rules `volatile-text`, `detail-flag-no-row`, `detail-env-no-row`, `detail-long`, `detail-no-paragraphs`, `detail-restates-desc`, `tags-confirm` and `tags-sudo`.
 - It works for `variadic-interpolation` (0.12.0 or newer), for a recipe that keeps `{{ args }}` because the justfile's `windows-shell` is PowerShell or `cmd`.
 - `module-shell-unset` and the two dispatcher rules have no per-recipe opt-out.
 - A typo in the rule name is itself a finding.

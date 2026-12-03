@@ -23,7 +23,7 @@ It reads the justfile through just --dump and, when there is one, the registry
   registry-root-group, registry-os, registry-exits,
   registry-env, registry-tags (a warning), volatile-text and
   detail-flag-no-row, detail-env-no-row, detail-long, detail-no-paragraphs, detail-restates-desc,
-  tags-confirm (advice, warnings), default-public (a public default recipe: a warning,
+  tags-confirm, tags-sudo (advice, warnings), default-public (a public default recipe: a warning,
   so check --strict fails on it; it is a dispatcher, not a command, so it is
   not counted)
 
@@ -74,6 +74,9 @@ left in core, a recipe listed twice, or a root group named like a module, a
 recipe or an alias.
 registry-shape also finds a group key that starts with "mod:" and is not
 mod:core, the key of a module named core ("core" is the top-level commands).
+tags-sudo finds a recipe whose own lines run sudo, doas, pkexec or run0 and
+whose command does not have the needs-sudo tag. Quoted text and comments are
+skipped, and a script the recipe calls is not read.
 registry-os checks the "os" field of a command against the recipe's OS
 attributes ([linux], [macos], [windows], [unix]...). just --dump lists only
 the recipes of the system it runs on, so an entry whose os excludes this
