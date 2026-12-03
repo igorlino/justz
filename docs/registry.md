@@ -73,6 +73,12 @@ Reading `config/commands.json` directly is not part of the contract: its layout 
 ## Group fields
 
 `label` (listing heading), `title`, `desc`, `commands`, `examples` (`cmd` and `desc` pairs) and `seeAlso` (other groups, by name).
+
+| Field | Where it is shown |
+| --- | --- |
+| `label` | Next to the group's key in the summary, and in the heading of the group view. It is what readers see as the description of the group |
+| `desc` | Only in the JSON of the group view (`justz help <group> -j`). No text view shows it |
+
 Top level: `cli` (the shim name), `name` (the help heading) and `tiers` (which groups are listed under a labeled heading, with a `hint`).
 The full list is in `justz schema`.
 

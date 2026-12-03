@@ -59,6 +59,7 @@ It never overwrites a file.
 Use `--dry-run` to list the files first.
 
 The registry lists only `help` and `check`: you add your own commands to it.
+The label of each module's group is a placeholder, the module's name: `justz check` warns about it (`registry-label`) until you write what the group holds.
 For a justfile that exists, follow [From `native` to `rich`, by hand](variants.md#from-native-to-rich-by-hand).
 
 This project is `rich`, so it needs `justz` wherever its help is shown.

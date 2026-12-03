@@ -51,6 +51,10 @@ The rule is in [variants.md](../variants.md).
    `init` only writes files.
    It does not need `just` installed, and writes with the atomic writer, which refuses to write through a symbolic link.
    Before the first write it also refuses a symbolic link or a plain file where `just/` or `config/` must be a directory, and a `justfile` under any case (just matches the name case-insensitively, so `JUSTFILE` plus `justfile` is an error).
+8. **A module's label is a placeholder, and `check` says so.**
+   The registry gives each module its name with a capital letter as its `label`, because `init` cannot know what the group will hold.
+   `registry-label` warns about each one, so the placeholder stays visible until someone writes the label.
+   A rich scaffold with modules has no errors, and `justz check --strict` fails on it until then.
 
 ## Not in scope
 

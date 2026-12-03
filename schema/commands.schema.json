@@ -73,9 +73,9 @@
     "group": {
       "type": "object",
       "properties": {
-        "label": { "type": "string", "description": "The human-readable name of the group." },
+        "label": { "type": "string", "description": "What the group holds, in one short line. The summary shows it next to the key, and the group view in its heading." },
         "title": { "type": "string" },
-        "desc": { "type": "string", "description": "What the group is for." },
+        "desc": { "type": "string", "description": "What the group is for. Shown only in the JSON of the group view; text views show label." },
         "footer": { "type": "string", "description": "Prose shown under the examples." },
         "commands": {
           "type": "object",

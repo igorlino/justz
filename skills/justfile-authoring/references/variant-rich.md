@@ -169,6 +169,7 @@ For each recipe write a description that says what it does, not just which tool 
 
 To start a new project instead of one file, `justz init --variant rich` (0.6.0 or newer) writes the justfile, the modules and a registry that already passes `justz check` and `justz fmt --check`; `--dry-run` lists the files first.
 It never overwrites.
+The label it gives a module is the module's key with a capital letter, a placeholder: `justz check` (0.12.0 or newer) warns about each one (`registry-label`) until you write what the group holds.
 
 To start from an existing justfile instead of a blank file, `justz generate --stdout` prints a registry-shaped starting point from the justfile's own `[doc]` and `[arg]` attributes.
 Review it, then add `detail`, `tags`, `exits`, `env` and `seeAlso`: those are what `native` cannot hold.
@@ -242,6 +243,7 @@ _default:
 | `example-*` | The example rules above, on group `examples` and on each command `example`; `example-flag-unknown` is always a warning |
 | `example-boolean-value` (0.11.0 or newer) | An example gives a value with `=` to a flag whose row declares none, such as `-tail=200` for `[-tail]` (a warning). Drop the value, or declare it in the row |
 | `registry-tiers` (0.11.0 or newer) | A group is in no tier and so hidden from the summary, a tier names a group that does not exist, or a group is in two tiers (warnings) |
+| `registry-label` (0.12.0 or newer) | The `label` of a group other than `core` is missing, empty or equal to its key whatever the case (a warning). Write what the group holds; there is no opt-out |
 
 Wire `justz check` and `justz fmt --check` into `check` and `ci`, then add a deliberately undocumented recipe and confirm both fail.
 

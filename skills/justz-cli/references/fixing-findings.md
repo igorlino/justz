@@ -31,6 +31,7 @@ The JSON keeps it on every finding.
 | --- | --- |
 | `registry-desc-diverges` | The justfile `[doc]` and the registry `desc` must be the same text. The finding has a `paste` field: the exact `[doc(...)]` line for the justfile. Paste it yourself. |
 | `registry-unsorted` | Run `justz fmt`. |
+| `registry-label` | A warning. The `label` of the group is missing or only repeats its key, and the summary shows it as the description of the group. Write what the group holds in 60 characters or fewer. It has no opt-out. |
 | `registry-desc-long` | A warning. Shorten `desc` to a one-line summary equal to the `[doc]`, and move the rest to `detail`. With the generated overlay, shorten the `[doc]` and run `justz generate`. |
 
 The list of rules is in `justz check --help`.

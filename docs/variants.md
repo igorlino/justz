@@ -64,7 +64,7 @@ How an agent reads them: [For agents](for-agents.md).
 | You have | Do this |
 | --- | --- |
 | An agent | Install the `justfile-authoring` skill and ask the agent to document the justfile. It reads the recipes and writes the registry, on a new project or an existing one. See [For agents](for-agents.md). |
-| No agent, and no justfile | `justz init` writes a justfile and a registry that pass `justz check`. The registry lists only `help` and `check`; you add every other command by hand. |
+| No agent, and no justfile | `justz init` writes a justfile and a registry that pass `justz check`. The registry lists only `help` and `check`; you add every other command by hand, and write the label of each group. |
 | No agent, and a `native` justfile | Follow the steps below. |
 
 ### From `native` to `rich`, by hand

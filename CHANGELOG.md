@@ -6,7 +6,17 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- `justz check` warns about a group whose `label` is missing, empty or equal to its key (`registry-label`): the summary shows the label as the description of the group.
+  It reads a registry, not a local overlay, and leaves `core` alone.
+  A registry that was clean can now show this warning, and `justz check --strict` then exits 1: write what the group holds in its `label`.
+  There is no opt-out, and `--rule` is not one, since it only filters what is shown.
+
 ### Changed
+
+- A `rich` project written by `justz init` with `--module` has one `registry-label` warning per module, because each label is the module's name until you write it.
+  It still has no errors.
 
 - `justz generate`, and `justz help` and shell completion in a `native` project, take the label of a group from the doc of its module (the `[doc]` of the `mod` statement, or the comment above it) when that is one line of 60 characters or fewer.
   Before, the label was the module's name.
