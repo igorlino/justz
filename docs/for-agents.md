@@ -10,7 +10,17 @@ Two skills ship in this repository:
 - `justz-cli`: how an agent runs and troubleshoots `justz`.
 - `justfile-authoring`: how to design a discoverable, well-documented justfile, built on `justz`.
 
-Claude Code:
+Any agent the [skills CLI](https://github.com/vercel-labs/skills) supports (Claude Code, Codex, Cursor, Copilot, Antigravity and others):
+
+```sh
+npx skills add igorlino/justz        # for this project
+npx skills add igorlino/justz -g     # for every project on this machine
+```
+
+It needs Node.js, and it asks which skills and which agents to install for.
+Start a new agent session afterwards: a session that was open does not load a skill installed after it started.
+
+Claude Code, as a plugin, typed in a session:
 
 ```sh
 /plugin marketplace add igorlino/justz
@@ -21,16 +31,6 @@ From Claude Code 2.1.275, `/plugin install justz --marketplace igorlino/justz` d
 The skills then appear as `/justz:justz-cli` and `/justz:justfile-authoring`.
 The plugin needs no Node.js and installs both skills; run `/reload-plugins` if they are not listed.
 A third-party marketplace does not auto-update by default: run `/plugin marketplace update justz`.
-
-Any other agent (Codex, Copilot, Antigravity and others):
-
-```sh
-npx skills add igorlino/justz        # for this project
-npx skills add igorlino/justz -g     # for every project on this machine
-```
-
-It needs Node.js, and it asks which skills and which agents to install for.
-Start a new agent session afterwards: a session that was open does not load a skill installed after it started.
 
 The skills never install `justz`.
 They check for it and tell you how to install it.

@@ -64,16 +64,11 @@ brew install just igorlino/tap/justz    # more options: docs/installation.md
 
 ### Give your project a justfile, with an agent
 
-Add the two skills.
-In Claude Code:
-
-```text
-/plugin marketplace add igorlino/justz
-/plugin install justz@justz
+```sh
+npx skills add igorlino/justz -g    # the two skills, for any agent
 ```
 
-In any other agent, run `npx skills add igorlino/justz -g` and start a new session.
-Then ask, in your project:
+Start a new agent session in your project and ask:
 
 ```text
 Use the justfile-authoring skill to set up a justfile for this repo.
@@ -82,6 +77,8 @@ Use the justfile-authoring skill to set up a justfile for this repo.
 It reads the repository, proposes the recipes worth having, and asks once before it writes anything.
 When it is done, `jzh` shows the result.
 What it asks, and what to answer: [Getting started](docs/getting-started.md#4-document-your-commands).
+
+Alternative, in Claude Code: `/plugin marketplace add igorlino/justz`, then `/plugin install justz@justz`.
 
 ### Use a project that has one
 

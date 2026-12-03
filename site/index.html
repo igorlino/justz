@@ -48,9 +48,9 @@
     <h1>Your justfile,<br><span class="grad">discoverable and honest.</span></h1>
     <p class="lede"><code>justz</code> shows a project's commands as a grouped, searchable reference, and fails CI when the docs and the recipes drift apart. You keep your justfile.</p>
 
-    <div class="install" data-copy="brew install igorlino/tap/justz">
+    <div class="install" data-copy="brew install just igorlino/tap/justz">
       <span class="prompt">$</span>
-      <code>brew install igorlino/tap/justz</code>
+      <code>brew install just igorlino/tap/justz</code>
       <button type="button" aria-label="Copy install command">Copy</button>
     </div>
     <p class="sub"><a href="https://github.com/igorlino/justz/blob/main/docs/installation.md">Other install methods</a> · <a href="https://github.com/igorlino/justz/releases/latest">Latest release</a> · needs <code>just</code> 1.37.0 or newer</p>
@@ -88,16 +88,19 @@
 
   <section id="start" class="reveal">
     <h2>Quickstart</h2>
-    <ol class="steps">
-      <li><code>brew install just igorlino/tap/justz</code><span>more options: <a href="https://github.com/igorlino/justz/blob/main/docs/installation.md">Installation</a></span></li>
-    </ol>
+    <div class="install" data-copy="brew install just igorlino/tap/justz">
+      <span class="prompt">$</span>
+      <code>brew install just igorlino/tap/justz</code>
+      <button type="button" aria-label="Copy the command that installs just and justz">Copy</button>
+    </div>
+    <p class="sub"><a href="https://github.com/igorlino/justz/blob/main/docs/installation.md">Other install methods</a></p>
     <h3>Give your project a justfile, with an agent</h3>
     <ol class="steps">
-      <li><code>/plugin marketplace add igorlino/justz</code><span>in Claude Code: add the two skills</span></li>
-      <li><code>/plugin install justz@justz</code><span>any other agent: <code>npx skills add igorlino/justz -g</code>, then start a new session</span></li>
-      <li><span>ask, in your project:</span><code>Use the justfile-authoring skill to set up a justfile for this repo.</code></li>
+      <li><code>npx skills add igorlino/justz -g</code><span>the two skills, for any agent</span></li>
+      <li><code>Use the justfile-authoring skill to set up a justfile for this repo.</code><span>ask your agent, in a new session in your project</span></li>
     </ol>
     <p class="note">It reads the repository, proposes the recipes worth having, and asks once before it writes anything. When it is done, <code>jzh</code> shows the result. What it asks, and what to answer: <a href="https://github.com/igorlino/justz/blob/main/docs/getting-started.md#4-document-your-commands">Getting started</a>.</p>
+    <p class="sub">Alternative, in Claude Code: <code>/plugin marketplace add igorlino/justz</code>, then <code>/plugin install justz@justz</code>.</p>
     <h3>Use a project that has one</h3>
     <ol class="steps">
       <li><code>justz setup</code><span>check this machine; adds <code>jz</code> and <code>jzh</code></span></li>
@@ -151,7 +154,7 @@
           <code>npx skills add igorlino/justz -g</code>
           <button type="button" aria-label="Copy the command that installs the skills">Copy</button>
         </div>
-        <p class="sub"><a href="https://github.com/igorlino/justz/blob/main/docs/for-agents.md">Claude Code plugin, the JSON contract and the workflow</a> · <a href="https://github.com/igorlino/justz/blob/main/llms.txt">llms.txt</a></p>
+        <p class="sub">Alternative, in Claude Code: <code>/plugin marketplace add igorlino/justz</code>, then <code>/plugin install justz@justz</code>. <a href="https://github.com/igorlino/justz/blob/main/docs/for-agents.md">The JSON contract and the workflow</a> · <a href="https://github.com/igorlino/justz/blob/main/llms.txt">llms.txt</a></p>
       </div>
     </div>
   </section>

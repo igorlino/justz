@@ -47,18 +47,8 @@ What each rule means: [Checks and lint rules](checks.md).
 ### With an agent
 
 The `justfile-authoring` skill writes the justfile and its documentation for you, on a project that has no justfile or on one that has grown.
-Install the two skills once.
-
-In Claude Code, as a plugin, typed in a session:
-
-```text
-/plugin marketplace add igorlino/justz
-/plugin install justz@justz
-```
-
-It needs no Node.js, it installs both skills without a question, and it is active in the session you typed it in; run `/reload-plugins` if the skills are not listed.
-
-In any other agent, with the [skills CLI](https://github.com/vercel-labs/skills), which needs Node.js:
+Install the two skills once, with the [skills CLI](https://github.com/vercel-labs/skills).
+It works for every agent it supports, such as Claude Code, Codex and Cursor, and it needs Node.js:
 
 ```sh
 npx skills add igorlino/justz -g
@@ -66,6 +56,15 @@ npx skills add igorlino/justz -g
 
 It asks which skills and which agents: choose both skills.
 Then start a new agent session, because a session that was open does not load a skill installed after it started.
+
+Alternative, in Claude Code: install them as a plugin from the marketplace of this repository, typed in a session.
+
+```text
+/plugin marketplace add igorlino/justz
+/plugin install justz@justz
+```
+
+It needs no Node.js and no new session.
 More on both ways: [For agents](for-agents.md).
 
 Then ask, in the project:
