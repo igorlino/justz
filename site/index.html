@@ -88,22 +88,25 @@
 
   <section id="start" class="reveal">
     <h2>Quickstart</h2>
-    <h3>Give your project a justfile, with an agent</h3>
     <ol class="steps">
       <li><code>brew install just igorlino/tap/justz</code><span>more options: <a href="https://github.com/igorlino/justz/blob/main/docs/installation.md">Installation</a></span></li>
-      <li><code>npx skills add igorlino/justz -g</code><span>the two agent skills</span></li>
-      <li><code>Use the justfile-authoring skill to set up a justfile for this repo.</code><span>ask your agent, in the project</span></li>
     </ol>
-    <p class="note">It reads the repository, proposes the recipes worth having, and asks one question before it writes anything. What it asks, and what to answer: <a href="https://github.com/igorlino/justz/blob/main/docs/getting-started.md#4-document-your-commands">Getting started</a>.</p>
+    <h3>Give your project a justfile, with an agent</h3>
+    <ol class="steps">
+      <li><code>/plugin marketplace add igorlino/justz</code><span>in Claude Code: add the two skills</span></li>
+      <li><code>/plugin install justz@justz</code><span>any other agent: <code>npx skills add igorlino/justz -g</code>, then start a new session</span></li>
+      <li><span>ask, in your project:</span><code>Use the justfile-authoring skill to set up a justfile for this repo.</code></li>
+    </ol>
+    <p class="note">It reads the repository, proposes the recipes worth having, and asks once before it writes anything. When it is done, <code>jzh</code> shows the result. What it asks, and what to answer: <a href="https://github.com/igorlino/justz/blob/main/docs/getting-started.md#4-document-your-commands">Getting started</a>.</p>
     <h3>Use a project that has one</h3>
     <ol class="steps">
       <li><code>justz setup</code><span>check this machine; adds <code>jz</code> and <code>jzh</code></span></li>
       <li><code>jzh</code><span>in your project: what can it do?</span></li>
-      <li><code>jzh &lt;command&gt;</code><span>one command: what it does and how to call it</span></li>
+      <li><code>jzh &lt;command&gt;</code><span>one command, and how to call it</span></li>
       <li><code>jz &lt;command&gt;</code><span>run it</span></li>
-      <li><code>justz check</code><span>is it documented, and does the doc still match?</span></li>
+      <li><code>justz check</code><span>does the documentation still match?</span></li>
     </ol>
-    <p class="note">Without an agent, <code>justz init</code> scaffolds a new project, and you add the commands by hand. Where the documentation lives, and what that needs: <a href="https://github.com/igorlino/justz/blob/main/docs/variants.md">Variants</a>.</p>
+    <p class="note">Without an agent, <code>justz init</code> scaffolds a new project. Where the documentation lives, and what that needs: <a href="https://github.com/igorlino/justz/blob/main/docs/variants.md">Variants</a>.</p>
   </section>
 
   <section id="type" class="reveal">

@@ -58,37 +58,43 @@ The help you read and the tab completion come from the same data, and `justz che
 
 ## Quickstart
 
-You need [`just`](https://github.com/casey/just) 1.37.0 or newer.
+```sh
+brew install just igorlino/tap/justz    # more options: docs/installation.md
+```
 
 ### Give your project a justfile, with an agent
 
-```sh
-brew install just igorlino/tap/justz    # more options: docs/installation.md
-npx skills add igorlino/justz -g        # the two agent skills
+Add the two skills.
+In Claude Code:
+
+```text
+/plugin marketplace add igorlino/justz
+/plugin install justz@justz
 ```
 
-Open your agent in the project and ask:
+In any other agent, run `npx skills add igorlino/justz -g` and start a new session.
+Then ask, in your project:
 
 ```text
 Use the justfile-authoring skill to set up a justfile for this repo.
 ```
 
-It reads the repository, proposes the recipes worth having, and asks one question before it writes anything.
+It reads the repository, proposes the recipes worth having, and asks once before it writes anything.
+When it is done, `jzh` shows the result.
 What it asks, and what to answer: [Getting started](docs/getting-started.md#4-document-your-commands).
 
 ### Use a project that has one
 
 ```sh
 justz setup                         # check this machine; adds jz and jzh
-
 cd your-project
 jzh                                 # what can this project do?
-jzh <command>                       # one command: what it does and how to call it
+jzh <command>                       # one command, and how to call it
 jz <command>                        # run it
-justz check                         # is it documented, and does the doc still match?
+justz check                         # does the documentation still match?
 ```
 
-Without an agent, `justz init` scaffolds a new project, and you add the commands by hand.
+Without an agent, `justz init` scaffolds a new project.
 Where the documentation lives, and what that needs: [Variants](docs/variants.md).
 
 ## How you type it

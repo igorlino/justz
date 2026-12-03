@@ -14,11 +14,12 @@ Claude Code:
 
 ```sh
 /plugin marketplace add igorlino/justz
-/plugin install justz --marketplace igorlino/justz
+/plugin install justz@justz
 ```
 
-The one-step install needs Claude Code 2.1.275 or later; on older versions use `/plugin install justz@justz`.
-The skills then appear as `/justz:justz-cli`.
+From Claude Code 2.1.275, `/plugin install justz --marketplace igorlino/justz` does both in one step.
+The skills then appear as `/justz:justz-cli` and `/justz:justfile-authoring`.
+The plugin needs no Node.js and installs both skills; run `/reload-plugins` if they are not listed.
 A third-party marketplace does not auto-update by default: run `/plugin marketplace update justz`.
 
 Any other agent (Codex, Copilot, Antigravity and others):
@@ -27,6 +28,9 @@ Any other agent (Codex, Copilot, Antigravity and others):
 npx skills add igorlino/justz        # for this project
 npx skills add igorlino/justz -g     # for every project on this machine
 ```
+
+It needs Node.js, and it asks which skills and which agents to install for.
+Start a new agent session afterwards: a session that was open does not load a skill installed after it started.
 
 The skills never install `justz`.
 They check for it and tell you how to install it.
