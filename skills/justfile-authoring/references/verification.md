@@ -114,6 +114,9 @@ A guard nobody has seen fail is a guard nobody can trust.
 2. Run `justz check`, or `just check` in `native` under the dispatch rule: it must exit 1 and name the recipe.
 3. Remove the recipe and run it again.
 
+Add the recipe at the end of the file and delete those lines to undo it.
+Make no backup copy: a copy outside the repository is a file the user did not ask for, and one inside it can be committed.
+
 ## The project's tests
 
 A test may pin a label or a `desc`, so the suite is worth running after a change of wording.
