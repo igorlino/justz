@@ -283,7 +283,7 @@ func Expanded(proj *Project, o Options) string {
 				p.fullRow(c.Name, c.Desc, c.Example)
 			}
 			for _, c := range g.Commands {
-				p.fullRow(g.Key+" "+c.Name, c.Desc, c.Example)
+				p.fullRow(g.CommandPath(c.Name), c.Desc, c.Example)
 			}
 			p.b.WriteByte('\n')
 		}

@@ -28,9 +28,22 @@ There is no fallback script.
 A committed registry wins over a personal `.just-local-rich.json`.
 
 A justfile that already exists does not have to move its recipes into modules to be grouped.
-A module is a group you run as `just <ns> <cmd>`; a `[group('…')]` on a root recipe is only a heading in the listing (0.12.0 or newer: `justz help` shows it for the core commands of a registry too).
-When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root, give each a `[group]`, and list them under `core` in the registry: their names stay, and the listing is still grouped.
+A module is a group you run as `just <ns> <cmd>`.
+A root group (0.12.0 or newer) is a group of root recipes, run as `just <cmd>`: the justfile gives each recipe a `[group('<key>')]`, and the registry lists them in a group with `"root": true` and a label.
+
+```json
+"quality": {
+  "label": "Lint, scan and test the Go code",
+  "root": true,
+  "commands": { "lint": { "desc": "…" }, "test": { "desc": "…" } }
+}
+```
+
+When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root and group them with root groups: their names stay, and the help shows each group as one line with its label, with a view of its own.
 Move recipes into a module only for a new family of commands, or when the user accepts the renames.
+Every recipe whose `[group]` is a root group is listed in that group and not in `core`; `justz check` reports any disagreement (`registry-root-group`).
+A `[group]` with no root group is shown as a plain heading over the core commands.
+On 0.11.0 or older, list them under `core`.
 
 Nothing here is vendored.
 There is no `help.sh` to copy, keep identical across repos, or update: upgrading `justz` upgrades every repo.
@@ -303,6 +316,7 @@ Keep it in a public project, where most contributors will not install `justz`.
 | `example-*` | The example rules above, on group `examples` and on each command `example`; `example-flag-unknown` is always a warning |
 | `example-boolean-value` (0.11.0 or newer) | An example gives a value with `=` to a flag whose row declares none, such as `-tail=200` for `[-tail]` (a warning). Drop the value, or declare it in the row |
 | `registry-tiers` (0.11.0 or newer) | A group is in no tier and so hidden from the summary, a tier names a group that does not exist, or a group is in two tiers (warnings) |
+| `registry-root-group` (0.12.0 or newer) | A root group disagrees with the justfile: an entry whose recipe has another `[group]` (an error) or none (a warning), a recipe of a root group left in `core`, a recipe listed twice, or a root group named like a module (errors), a recipe or an alias (a warning) |
 | `registry-label` (0.12.0 or newer) | The `label` of a group other than `core` is missing, empty or equal to its key whatever the case (a warning). Write what the group holds; there is no opt-out |
 
 Wire `justz check` and `justz fmt --check` into `check` and `ci`, then add a deliberately undocumented recipe and confirm both fail.

@@ -50,6 +50,9 @@ In `rich` and `local-rich`, `justz help` reads them with `just --dump`; when `ju
 A heading only sorts the text listing: the command still runs as `just <name>`, and the zoom, `jz` and completion find it by its name.
 The JSON does not carry it.
 
+A registry can make a `[group]` a full group, with a label and a view of its own, without moving its recipes into a module: a [root group](registry.md#root-groups).
+A recipe of a root group is listed there, and not under a heading.
+
 ## How `native` is rendered from the dump
 
 | Shown | Comes from |

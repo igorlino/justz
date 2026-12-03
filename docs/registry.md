@@ -72,12 +72,39 @@ Reading `config/commands.json` directly is not part of the contract: its layout 
 
 ## Group fields
 
-`label` (listing heading), `title`, `desc`, `commands`, `examples` (`cmd` and `desc` pairs) and `seeAlso` (other groups, by name).
+`label` (listing heading), `title`, `desc`, `root` (a [root group](#root-groups)), `commands`, `examples` (`cmd` and `desc` pairs) and `seeAlso` (other groups, by name).
 
 | Field | Where it is shown |
 | --- | --- |
 | `label` | Next to the group's key in the summary, and in the heading of the group view. It is what readers see as the description of the group |
 | `desc` | Only in the JSON of the group view (`justz help <group> -j`). No text view shows it |
+
+## Root groups
+
+A group is a module, run as `just <group> <command>`, unless it has `"root": true`.
+A root group holds root recipes that the justfile groups with `[group('<key>')]`, and its commands run by their own name: `just coverage`.
+It lets a flat justfile be grouped in the help without moving its recipes into modules, which would rename them and break the CI jobs, hooks and habits that call them.
+
+```json
+"quality": {
+  "label": "Coverage, dependencies and test cleanup",
+  "root": true,
+  "commands": { "coverage": { "desc": "Open the HTML coverage report" } }
+}
+```
+
+| Where | A module | A root group |
+| --- | --- | --- |
+| In the justfile | `mod quality 'just/quality.just'` | `[group('quality')]` on each root recipe |
+| How a command runs | `just quality coverage` | `just coverage` |
+| In the summary | Under Commands, one line with its label | Under Groups, one line with its label |
+| `justz help quality` | The group | The group; its usage line is `just <command>` |
+| A command's path in the JSON | `quality coverage` | `coverage` |
+| `jz quality` | Runs `just quality`, which lists the module | Shows the group |
+
+Labels, examples, footers, `seeAlso` and tiers work as for any group; a `seeAlso` key is still `quality.coverage`.
+`justz check` keeps a root group and the `[group]` of its recipes in agreement (`registry-root-group`).
+A `[group]` that no root group declares stays a heading over the core commands in the summary.
 
 ## Where an example is shown
 

@@ -62,9 +62,12 @@ type Example struct {
 }
 
 // Group is a namespace of commands. The group "core" holds the commands that
-// run without a group name.
+// run without a group name, and so does a root group: its commands are root
+// recipes grouped with [group] in the justfile. Any other group is a module.
 type Group struct {
-	Key      string
+	Key string
+	// Root is true for a root group: its commands run as just <command>.
+	Root     bool
 	Label    string
 	Title    string
 	Desc     string
@@ -92,6 +95,20 @@ type Project struct {
 	Core    *Group // nil when the registry has no core group
 	Groups  []*Group
 	Tiers   []Tier
+}
+
+// Bare reports whether the commands of the group run with no group word: the
+// core group and the root groups.
+func (g *Group) Bare() bool { return g.Key == "core" || g.Root }
+
+// CommandPath is how a command of the group is typed after the command prefix:
+// its name alone in the core group and a root group, else the group key and
+// the name.
+func (g *Group) CommandPath(name string) string {
+	if g.Bare() {
+		return name
+	}
+	return g.Key + " " + name
 }
 
 // Group returns the non-core group with this key, or nil.
@@ -129,6 +146,7 @@ func FromRegistry(doc *orderedjson.Value, fallbackName string) (*Project, error)
 			continue
 		}
 		g := readGroup(m.Key, m.Val)
+		g.Root = registry.IsRootGroup(m.Key, m.Val)
 		if m.Key == "core" {
 			p.Core = g
 		} else {
@@ -258,15 +276,25 @@ func readTiers(doc *orderedjson.Value, p *Project) []Tier {
 	if len(tiers) > 0 {
 		return tiers
 	}
-	keys := make([]string, 0, len(p.Groups))
+	// Without tiers: the root groups, whose commands run bare, then the
+	// modules, which a bare call lists.
+	var roots, modules []string
 	for _, g := range p.Groups {
-		keys = append(keys, g.Key)
+		if g.Root {
+			roots = append(roots, g.Key)
+		} else {
+			modules = append(modules, g.Key)
+		}
 	}
-	sort.Strings(keys)
-	if len(keys) == 0 {
-		return nil
+	sort.Strings(roots)
+	sort.Strings(modules)
+	if len(roots) > 0 {
+		tiers = append(tiers, Tier{Label: "Groups", Hint: "commands run without the group name", Groups: roots})
 	}
-	return []Tier{{Label: "Commands", Hint: "run without args to see sub-commands", Groups: keys}}
+	if len(modules) > 0 {
+		tiers = append(tiers, Tier{Label: "Commands", Hint: "run without args to see sub-commands", Groups: modules})
+	}
+	return tiers
 }
 
 // firstString returns the first of the named string fields that is set.

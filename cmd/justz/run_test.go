@@ -517,3 +517,29 @@ func TestShortcutHelpWithoutARegistry(t *testing.T) {
 		t.Errorf("quiet: exit %d, stderr %q", code, r.errOut.String())
 	}
 }
+
+// A root group's commands run by their own name, and a bare root group shows
+// the group, as a module's default recipe lists the module.
+func TestShortcutRunsARootGroup(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, ".git"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(dir, "justfile"), "default:\n")
+	writeFile(t, filepath.Join(dir, "config", "commands.json"), `{"groups":{
+	  "core":{"label":"Core","commands":{"build":{"desc":"Build it"}}},
+	  "quality":{"label":"Coverage and dependencies","root":true,"commands":{"coverage":{"desc":"Coverage report"}}}}}`)
+	t.Chdir(dir)
+	jf := filepath.Join(dir, "justfile")
+
+	r := newRuntimeEnv("build", "coverage")
+	if code := run([]string{"--local", "jz", "coverage", "--html"}, r.env); code != 0 || len(r.calls) != 1 || strings.Join(r.calls[0], "|") != strings.Join([]string{"--justfile", jf, "coverage", "--html"}, "|") {
+		t.Errorf("exit %d, calls %v, stderr %q", code, r.calls, r.errOut.String())
+	}
+
+	r = newRuntimeEnv("build", "coverage")
+	code := run([]string{"--local", "jz", "quality"}, r.env)
+	if code != 0 || len(r.calls) != 0 || !strings.Contains(r.out.String(), "quality · Coverage and dependencies") || !strings.Contains(r.out.String(), "Usage: just <command>") {
+		t.Errorf("exit %d, calls %v, stdout %q, stderr %q", code, r.calls, r.out.String(), r.errOut.String())
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/textsafe"
 )
 
@@ -25,6 +26,8 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		if g.Val == nil || g.Val.Kind != orderedjson.Object {
 			continue
 		}
+		// The commands of core and of a root group run as just <command>.
+		bareGroup := g.Key == "core" || registry.IsRootGroup(g.Key, g.Val)
 		var cmds []registryEntry
 		for _, e := range registryEntries(reg) {
 			if e.Group == g.Key && !e.Extra {
@@ -41,7 +44,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		for _, c := range cmds {
 			if c.Example != "" {
 				path := c.Key
-				if g.Key != "core" {
+				if !bareGroup {
 					path = g.Key + " " + c.Key
 				}
 				found = append(found, example{Text: expandExample(c.Example, path), Raw: c.Example, Subject: g.Key + "." + c.Key})
@@ -72,7 +75,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 		}
 
 		prefix := `^just +`
-		if g.Key != "core" {
+		if !bareGroup {
 			prefix += regexp.QuoteMeta(g.Key) + ` +`
 		}
 		bare := regexp.MustCompile(prefix + `([A-Za-z0-9_-]+) *$`)
@@ -96,7 +99,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 
 		for _, c := range cmds {
 			path := c.Key
-			if g.Key != "core" {
+			if !bareGroup {
 				path = g.Key + " " + c.Key
 			}
 			onCmd := regexp.MustCompile(`^just +` + regexp.QuoteMeta(path) + `\b`)

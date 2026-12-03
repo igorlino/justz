@@ -244,10 +244,7 @@ func (proj *Project) commandPath(key string) (string, bool) {
 		for _, list := range [][]Command{g.Commands, g.Extra} {
 			for _, c := range list {
 				if g.Key+"."+c.Name == key {
-					if g.Key == "core" {
-						return c.Name, true
-					}
-					return g.Key + " " + c.Name, true
+					return g.CommandPath(c.Name), true
 				}
 			}
 		}
@@ -264,6 +261,9 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	p.b.WriteByte('\n')
 
 	usage := fmt.Sprintf("%s %s <command>", proj.CLI, g.Key)
+	if g.Root {
+		usage = fmt.Sprintf("%s <command>", proj.CLI)
+	}
 	for _, c := range g.Commands {
 		if len(c.Args) > 0 {
 			usage += " [options]"
@@ -360,10 +360,7 @@ func commandExamples(proj *Project, g *Group, c *Command, path string) []Example
 func CommandView(proj *Project, g *Group, c *Command, o Options) string {
 	p := newPrinter(o)
 	w := o.viewWidth()
-	path := c.Name
-	if g.Key != "core" {
-		path = g.Key + " " + c.Name
-	}
+	path := g.CommandPath(c.Name)
 	inv := proj.CLI + " " + path
 
 	p.b.WriteByte('\n')

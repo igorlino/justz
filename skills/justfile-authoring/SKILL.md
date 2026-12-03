@@ -91,7 +91,7 @@ Then ask **one batched question set** covering the variant and everything else t
 | Decision | Why it cannot be inferred | Default to recommend |
 | --- | --- | --- |
 | `rich` or `native`: can every machine that renders the help install `justz`? | Only the team knows its machines and its CI | `rich`. `native` when the answer is no, with what it gives up (`references/choosing-a-variant.md`) |
-| Namespace taxonomy: group names and which recipe goes where | Highest-impact naming decision; a wrong guess costs a follow-up change | Your proposed 3 to 5 groups, derived from the actual recipes. In an existing justfile, a recipe that CI, hooks or scripts call keeps its name: group it with `[group]` at the root, not by moving it into a module (`references/variant-rich.md`) |
+| Namespace taxonomy: group names and which recipe goes where | Highest-impact naming decision; a wrong guess costs a follow-up change | Your proposed 3 to 5 groups, derived from the actual recipes. In an existing justfile, a recipe that CI, hooks or scripts call keeps its name: group it with `[group]` and a root group, not by moving it into a module (`references/variant-rich.md`) |
 | Which recipes keep their bare top-level name | Renaming a daily command breaks muscle memory | Keep the 3 to 5 most-run recipes top-level under `core` |
 | Migration for commands that move | Hard break or deprecation shims is a team cost decision | Move nothing that a caller uses; document any other move in the README; add alias shims only on request |
 | Bugs found while reading the repository | Fixing silently hides them; leaving them silently preserves them | Fix them in the same change, in whatever file they are, and list each fix in the plan of edits |

@@ -45,6 +45,7 @@ const (
 	RuleExampleBoolValue   = "example-boolean-value"
 	RuleTiers              = "registry-tiers"
 	RuleRegistryLabel      = "registry-label"
+	RuleRootGroup          = "registry-root-group"
 	RuleVolatileText       = "volatile-text"
 	RuleSeeAlso            = "registry-see-also"
 	RuleExits              = "registry-exits"
@@ -66,7 +67,7 @@ var Rules = []string{
 	RuleUnsorted, RuleExampleBare, RuleExampleSingle, RuleExampleLongFlag, RuleExampleEnumUnset,
 	RuleExampleFlagUnknown, RuleVolatileText, RuleDetailFlagNoRow, RuleDocMultiline, RuleSeeAlso, RuleExits, RuleEnv, RuleTags, RuleTagsConfirm,
 	RuleDetailLong, RuleDetailNoParagraphs, RuleDetailRestatesDesc, RuleDetailEnvNoRow,
-	RuleExampleBoolValue, RuleTiers, RuleRegistryLabel,
+	RuleExampleBoolValue, RuleTiers, RuleRegistryLabel, RuleRootGroup,
 }
 
 // MaxDescLength is the length above which a registry description is a warning.
@@ -114,8 +115,9 @@ func (r Result) Count(s Severity) int {
 }
 
 type dump struct {
-	Recipes map[string]recipe `json:"recipes"`
-	Modules map[string]dump   `json:"modules"`
+	Recipes map[string]recipe          `json:"recipes"`
+	Modules map[string]dump            `json:"modules"`
+	Aliases map[string]json.RawMessage `json:"aliases"`
 }
 
 type recipe struct {
@@ -169,6 +171,7 @@ func Run(in Input) (Result, error) {
 		res.Findings = append(res.Findings, shapeRules(in.Registry)...)
 		res.Findings = append(res.Findings, exampleRules(in.Registry)...)
 		res.Findings = append(res.Findings, tiersRules(in.Registry)...)
+		res.Findings = append(res.Findings, rootGroupRules(in.Registry, d, items)...)
 		// A local overlay is derived from the justfile, so its labels are fixed
 		// there and not in the file; the rule is for a registry a team writes.
 		if in.Variant == "rich" {
@@ -270,6 +273,25 @@ func hasAttribute(r recipe, name string) bool {
 
 func hasGroup(r recipe) bool { return hasAttribute(r, "group") }
 
+// groupsOf lists the values of a recipe's [group] attributes; a recipe can have
+// several.
+func groupsOf(r recipe) []string {
+	var out []string
+	for _, raw := range r.Attributes {
+		var obj map[string]json.RawMessage
+		if json.Unmarshal(raw, &obj) != nil {
+			continue
+		}
+		if v, ok := obj["group"]; ok {
+			var name string
+			if json.Unmarshal(v, &name) == nil {
+				out = append(out, name)
+			}
+		}
+	}
+	return out
+}
+
 // interpolatedVariadic returns the name of a variadic (* or +) parameter that
 // the recipe body interpolates, or "".
 func interpolatedVariadic(r recipe) string {
@@ -309,6 +331,7 @@ func interpolatedVariadic(r recipe) string {
 // registryEntry is one command of the registry.
 type registryEntry struct {
 	Group, Key string
+	Root       bool // the entry is in a root group: a root recipe that runs bare
 	Desc       string
 	HasDesc    bool
 	DescUnsafe bool     // the description has control characters the terminal-safe text replaced
@@ -346,7 +369,7 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 				continue
 			}
 			for _, c := range cmds.Obj {
-				e := registryEntry{Group: textsafe.Line(g.Key), Key: textsafe.Line(c.Key), Extra: kind == "extra"}
+				e := registryEntry{Group: textsafe.Line(g.Key), Key: textsafe.Line(c.Key), Extra: kind == "extra", Root: registry.IsRootGroup(g.Key, g.Val)}
 				if d := c.Val.Get("desc"); d != nil && d.Kind == orderedjson.String {
 					e.Desc, e.HasDesc = textsafe.Line(d.Str), true
 					e.DescUnsafe = e.Desc != d.Str
@@ -422,7 +445,7 @@ func registryRules(in Input, items []item) []Finding {
 
 	byPath := map[string]registryEntry{}
 	for _, e := range entries {
-		byPath[pathOf(e.Group, e.Key)] = e
+		byPath[e.path()] = e
 	}
 	for _, it := range items {
 		if it.nested() {
@@ -462,7 +485,7 @@ func registryRules(in Input, items []item) []Finding {
 		if strings.ContainsAny(e.Key, " <>[]*+") {
 			out = append(out, Finding{Rule: RuleKeySignature, Severity: Error, Subject: subject, Message: "the key carries an argument signature, not a bare recipe name", Fix: "use the recipe name as the key and put the arguments in args"})
 		}
-		if !e.Extra && !recipePaths[pathOf(e.Group, e.Key)] && e.Key != "default" {
+		if !e.Extra && !recipePaths[e.path()] && e.Key != "default" {
 			out = append(out, Finding{Rule: RuleRegistryStale, Severity: Error, Subject: subject, Message: "in the registry, but the justfile has no such recipe", Fix: "remove the entry, or restore the recipe"})
 		}
 		if n := utf8.RuneCountInString(e.Desc); n > MaxDescLength {
@@ -480,6 +503,15 @@ func registryRules(in Input, items []item) []Finding {
 		out = append(out, f)
 	}
 	return out
+}
+
+// path is how the entry's recipe is run, after just: the key alone for core
+// and a root group.
+func (e registryEntry) path() string {
+	if e.Root {
+		return e.Key
+	}
+	return pathOf(e.Group, e.Key)
 }
 
 func pathOf(group, key string) string {

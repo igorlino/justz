@@ -89,13 +89,15 @@ Do not scrape the text tables, and do not read `commands.json` or `just --list` 
 
 | Field | Meaning |
 | --- | --- |
-| `path` | What a zoom takes and what `just` runs: `build`, or `tool clean`. |
+| `path` | What a zoom takes and what `just` runs: `build`, or `tool clean`. A command of a root group has its name alone: `coverage`. |
 | `extra` | `true` for an entry that is documented but does not run as `just <path>`. Left out otherwise. |
 | `desc` | The one-line description. Empty when the recipe has none. |
 | `hasDetail` | The zoom has a `detail`. |
 | `tags` | What the command claims to touch. Left out when it declares none. |
 
 Use it to find the commands tagged `destructive` or `production` before you choose one.
+
+In the overview and in a group's node, `root: true` marks a [root group](registry.md#root-groups): its commands run as `just <command>`, and its node's `invoke` is the prefix alone.
 The zoom has the rest: `detail`, `args`, `exits` and `env`.
 
 ## What the JSON cannot tell you

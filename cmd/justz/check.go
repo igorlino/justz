@@ -20,7 +20,7 @@ It reads the justfile through just --dump and, when there is one, the registry
   example-bare-command, example-single-flag, example-long-flag,
   example-enum-missing, example-flag-unknown (a warning),
   example-boolean-value, registry-tiers, registry-label (warnings),
-  registry-exits,
+  registry-root-group, registry-exits,
   registry-env, registry-tags (a warning), volatile-text and
   detail-flag-no-row, detail-env-no-row, detail-long, detail-no-paragraphs, detail-restates-desc,
   tags-confirm (advice, warnings), default-public (a public default recipe: a warning,
@@ -65,6 +65,11 @@ a command's own examples. registry-label finds a group, other than core, whose l
 or equal to its key whatever the case: the summary shows the label as the
 description of the group. It reads a registry (commands.json), not a local
 overlay, and has no opt-out: write what the group holds.
+registry-root-group finds a root group (a group with "root": true, whose
+commands are root recipes with that [group]) that disagrees with the justfile:
+an entry whose recipe has another [group] or none, a recipe of a root group
+left in core, a recipe listed twice, or a root group named like a module, a
+recipe or an alias.
 
 Exit codes: 0 no errors, 1 errors (or warnings with --strict), 2 usage error.
 `

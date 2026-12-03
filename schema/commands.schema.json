@@ -74,6 +74,7 @@
       "type": "object",
       "properties": {
         "label": { "type": "string", "description": "What the group holds, in one short line. The summary shows it next to the key, and the group view in its heading." },
+        "root": { "type": "boolean", "description": "True for a root group: its commands are root recipes with [group('<key>')] in the justfile, and run as just <command>, with no group word. Left out or false, the group is a module." },
         "title": { "type": "string" },
         "desc": { "type": "string", "description": "What the group is for. Shown only in the JSON of the group view; text views show label." },
         "footer": { "type": "string", "description": "Prose shown under the examples." },

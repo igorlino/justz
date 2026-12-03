@@ -8,6 +8,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Added
 
+- Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
+  It has a label, shows as one line in the summary and has its own view, like a module, but its commands run by their own name, `just coverage`.
+  A flat justfile can be grouped in the help without renaming its recipes.
+  `justz check` keeps the registry and the `[group]`s in agreement (`registry-root-group`), and `jz <group>` shows the group.
+  The JSON of a group node and of the overview gains `root`.
 - A command can have its own `examples` in the registry, a list of `cmd` and `desc` pairs like a group's.
   Only the view of the command shows them (`justz help <group> <command>`), so a command with many ways to call it no longer fills the view of its group.
   `justz fmt` sorts the list, and `justz check` reads it with the example rules.

@@ -44,6 +44,7 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | `registry-unsorted` | the registry is not in canonical order (run `justz fmt`) |
 | `registry-see-also` | `seeAlso` names a command that does not exist, or lists one twice |
 | `registry-exits`, `registry-env` | an `exits` or `env` entry is malformed (an error) or questionable (a warning) |
+| `registry-root-group` | a root group and the justfile disagree. Errors: an entry's recipe has another `[group]`; a recipe whose `[group]` is a root group is left in `core`; a root recipe is listed in two groups; a root group has the name of a module. Warnings: an entry's recipe has no `[group]`; a root group has the name of a recipe or an alias; a root group has no command. See [root groups](registry.md#root-groups) |
 | `example-bare-command` | an example is the bare command, with no flags or arguments, so it shows nothing |
 | `example-single-flag` | an example only passes one boolean flag, which the argument rows already show |
 | `example-long-flag` | an example uses a long flag that has a short alias |

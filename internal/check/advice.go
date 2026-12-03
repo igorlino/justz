@@ -109,7 +109,7 @@ func adviceRules(entries []registryEntry, items []item) []Finding {
 	var out []Finding
 	for _, e := range entries {
 		ignored := map[string]bool{}
-		if it, ok := byPath[pathOf(e.Group, e.Key)]; ok && !e.Extra {
+		if it, ok := byPath[e.path()]; ok && !e.Extra {
 			ignored = ignoredCheckRules(it.R)
 		}
 		subject := fmt.Sprintf("%s.%s", e.Group, e.Key)

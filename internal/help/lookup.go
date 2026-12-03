@@ -6,6 +6,7 @@ import "strings"
 // (including the core group and documented extras).
 type Row struct {
 	IsGroup bool
+	Root    bool // the row is in a root group, so a command runs bare
 	Group   string
 	Command string // empty for a group
 	Desc    string
@@ -17,7 +18,7 @@ func (r Row) Path() string {
 	switch {
 	case r.IsGroup:
 		return r.Group
-	case r.Group == "core":
+	case r.Group == "core" || r.Root:
 		return r.Command
 	}
 	return r.Group + " " + r.Command
@@ -36,11 +37,11 @@ const (
 func (p *Project) Rows() []Row {
 	var out []Row
 	for _, g := range p.Groups {
-		out = append(out, Row{IsGroup: true, Group: g.Key, Desc: g.Label})
+		out = append(out, Row{IsGroup: true, Root: g.Root, Group: g.Key, Desc: g.Label})
 	}
 	add := func(g *Group) {
 		for _, c := range append(append([]Command{}, g.Extra...), g.Commands...) {
-			out = append(out, Row{Group: g.Key, Command: c.Name, Desc: c.Desc})
+			out = append(out, Row{Root: g.Root, Group: g.Key, Command: c.Name, Desc: c.Desc})
 		}
 	}
 	if p.Core != nil {

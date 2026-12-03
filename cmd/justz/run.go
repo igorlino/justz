@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/resolve"
 	"github.com/igorlino/justz/internal/shim"
 )
@@ -93,6 +94,13 @@ func execShim(label, justfile string, soft bool, rest []string, e env) int {
 					fmt.Fprintf(e.stderr, "%s: %s %s\n", label, m.Group, m.Command)
 				}
 				justArgs = append([]string{"--justfile", justfile, m.Group, m.Command}, rest[1:]...)
+			case resolve.None:
+				// A root group is not something just runs: its commands run by
+				// their own name. A bare call shows the group, as a module's
+				// default recipe lists the module.
+				if res.Reason == resolve.ReasonGroup && len(rest) == 1 && registry.IsRootGroup(rest[0], proj.Registry.Get("groups").Get(rest[0])) {
+					return runHelpAt(filepath.Dir(justfile), label, rest, e)
+				}
 			case resolve.Ambiguous:
 				fmt.Fprintf(e.stderr, "%s: %q is ambiguous. It could be:\n", label, rest[0])
 				for _, m := range res.Matches {

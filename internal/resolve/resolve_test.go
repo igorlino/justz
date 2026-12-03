@@ -6,7 +6,7 @@ import (
 	"github.com/igorlino/justz/internal/orderedjson"
 )
 
-const registry = `{
+const testRegistry = `{
   "groups": {
     "core": { "commands": { "ci": {}, "build": {} } },
     "demo": { "commands": { "greet": {}, "scan": {}, "only-demo": {} }, "extra": { "hidden": {} } },
@@ -18,7 +18,7 @@ const registry = `{
 
 func doc(t *testing.T) *orderedjson.Value {
 	t.Helper()
-	v, err := orderedjson.Parse([]byte(registry))
+	v, err := orderedjson.Parse([]byte(testRegistry))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,5 +81,26 @@ func TestExactWithoutGroups(t *testing.T) {
 		if got := Exact(v, nil, "x"); got.Kind != None || got.Reason != ReasonUnknown {
 			t.Errorf("Exact on %s = %+v, want an unknown None", in, got)
 		}
+	}
+}
+
+// A command of a root group is a root recipe: it runs by its own name, like a
+// core command, and its group is never put in front of it.
+func TestRootGroupCommandsRunBare(t *testing.T) {
+	d, err := orderedjson.Parse([]byte(`{"groups":{
+	  "core":{"commands":{"build":{}}},
+	  "quality":{"root":true,"commands":{"coverage":{}}},
+	  "tool":{"commands":{"coverage":{},"git":{}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Exact(d, nil, "coverage"); r.Kind != None || r.Reason != ReasonCore {
+		t.Errorf("coverage = %+v, want none, core", r)
+	}
+	if r := Exact(d, nil, "quality"); r.Kind != None || r.Reason != ReasonGroup {
+		t.Errorf("quality = %+v, want none, group", r)
+	}
+	if r := Exact(d, nil, "git"); r.Kind != Found || r.Matches[0].Group != "tool" {
+		t.Errorf("git = %+v", r)
 	}
 }

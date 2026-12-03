@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/textsafe"
 )
 
@@ -222,7 +223,7 @@ func qualified(prefix, name string) string {
 }
 
 // coverage compares registry entries with public recipes. Registry group "core"
-// stands for the root recipes, any other group for a module.
+// and the root groups stand for the root recipes, any other group for a module.
 func coverage(reg *orderedjson.Value, public map[string]bool) *Coverage {
 	listed := map[string]bool{}
 	if groups := reg.Get("groups"); groups != nil && groups.Kind == orderedjson.Object {
@@ -232,7 +233,7 @@ func coverage(reg *orderedjson.Value, public map[string]bool) *Coverage {
 			}
 			if cmds := g.Val.Get("commands"); cmds != nil && cmds.Kind == orderedjson.Object {
 				for _, c := range cmds.Obj {
-					if g.Key == "core" {
+					if g.Key == "core" || registry.IsRootGroup(g.Key, g.Val) {
 						listed[c.Key] = true
 					} else {
 						listed[g.Key+" "+c.Key] = true

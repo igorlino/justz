@@ -10,6 +10,7 @@ import (
 	"sort"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/textsafe"
 )
 
@@ -78,7 +79,9 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 		if g.Key != "core" && !textsafe.IsName(g.Key) {
 			continue
 		}
-		if g.Key == "core" {
+		// The commands of core and of a root group are root recipes: they run
+		// by their own name, with no group word.
+		if g.Key == "core" || registry.IsRootGroup(g.Key, g.Val) {
 			if has(g.Val.Get("commands"), name) {
 				return Result{Kind: None, Reason: ReasonCore}
 			}

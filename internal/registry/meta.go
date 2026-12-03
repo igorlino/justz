@@ -24,3 +24,15 @@ func CLIName(path string) (string, error) {
 	}
 	return cli.Str, nil
 }
+
+// IsRootGroup reports whether a group of the registry is a root group: its
+// commands are root recipes of the justfile, grouped with [group], and run as
+// just <command>, with no group word. The core group is not one: its commands
+// also run bare, but it is the group of the recipes that have no other.
+func IsRootGroup(key string, group *orderedjson.Value) bool {
+	if key == "core" || group == nil || group.Kind != orderedjson.Object {
+		return false
+	}
+	r := group.Get("root")
+	return r != nil && r.Kind == orderedjson.Bool && r.Bool
+}

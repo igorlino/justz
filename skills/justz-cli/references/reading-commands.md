@@ -6,6 +6,8 @@
 2. `justz help <group>` shows the commands of one group.
 3. `justz help [group] <command>` shows one command, examples first, then options and details.
    It lists more examples than the view of the group: the command's own are shown only here (0.12.0 or newer).
+   A group listed under **Groups** is a root group (0.12.0 or newer): its commands run by their own name, `just coverage`, not `just quality coverage`.
+   Its zoom and its JSON say so (`Usage: just <command>`, `root: true`).
 4. Run it with `just <group> <command> ...`, or with the shim, for example `tz <group> <command>`.
    Pass flags directly; do not insert `--`.
 

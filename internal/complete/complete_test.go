@@ -294,3 +294,42 @@ func TestFlagNames(t *testing.T) {
 		t.Error("takesValue is wrong")
 	}
 }
+
+// A root group's commands run by their own name, so a run completes them in
+// place of the group; the help completes the group, which it can zoom into.
+func TestRootGroupCompletion(t *testing.T) {
+	doc, err := orderedjson.Parse([]byte(`{"groups":{
+	  "core":{"commands":{"build":{"desc":"Build it"}}},
+	  "quality":{"label":"Coverage and dependencies","root":true,"commands":{
+	    "coverage":{"desc":"Coverage report","args":[{"name":"-o, --open","desc":"Open it"}]},"deps":{"desc":"List deps"}}},
+	  "tool":{"label":"Tooling","commands":{"clean":{"desc":"Clean"}}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proj, err := help.FromRegistry(doc, "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := Env{Project: func() *help.Project { return proj }}
+
+	r := Shim(false, []string{""}, e)
+	if got := values(r); got != "build coverage deps tool" {
+		t.Errorf("run top level = %q", got)
+	}
+	if desc(r, "coverage") != "quality: Coverage report" {
+		t.Errorf("descriptions: %+v", r.Candidates)
+	}
+	if got := values(Shim(false, []string{"coverage", "-"}, e)); !strings.Contains(got, "-o") {
+		t.Errorf("options of a root-group command = %q", got)
+	}
+	if got := values(Shim(false, []string{"quality", ""}, e)); got != "" {
+		t.Errorf("a root group is not run, so it completes nothing: %q", got)
+	}
+
+	if got := values(Shim(true, []string{""}, e)); got != "build quality tool" {
+		t.Errorf("help top level = %q", got)
+	}
+	if got := values(Shim(true, []string{"quality", ""}, e)); got != "coverage deps" {
+		t.Errorf("help of the root group = %q", got)
+	}
+}
