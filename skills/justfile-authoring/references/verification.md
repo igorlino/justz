@@ -58,7 +58,10 @@ Recommend a yes for the recipes that prove the justfile works and can do no harm
 
 | Recommend running | Do not recommend |
 | --- | --- |
-| A recipe that is offline, needs no port and no credential, and changes nothing outside the repository: the unit tests, a lint, a format check, `doctor` | A recipe that downloads, installs, binds a port, starts a server, publishes, deploys, or writes outside the repository |
+| A recipe that needs no network, no port and no credential, and changes no file that git tracks: the unit tests, a lint or format in its check mode, `doctor` | A recipe that downloads, installs, binds a port, starts a server, publishes, deploys, or rewrites files, such as a linter configured to fix |
+
+Check "needs no network" before you claim it: a package manager downloads on its first run (`go test` fetches modules, `npm test` may need `npm ci` first) unless the dependencies are already on the machine, and a linter can be configured to fix files (`fix: true`).
+When you cannot tell, do not recommend it.
 
 A justfile whose recipes nobody ran is unproven: say so in the report for every recipe you did not run, and report "works" only for the ones you did.
 When the user's prompt said to take the defaults and no question was asked, they never saw that list: stay at inspection.

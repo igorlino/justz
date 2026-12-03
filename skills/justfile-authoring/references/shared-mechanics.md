@@ -184,6 +184,12 @@ Common locations:
 - `AGENTS.md` (or equivalent agent instructions file)
 - Any skill checklists under `.agents/skills/*/SKILL.md`
 
+Then add a concise `## Running Tasks (just)` contract to `AGENTS.md`:
+
+- **Discover from the CLI, never from `scripts/*/*.sh`**: `just` (summary), `just <ns>` (a namespace), and `justz help [group] <cmd>` (`rich`) or `just --explain <ns>::<cmd>` (`native`).
+- **Pass flags directly, without `--`**: `just <ns> <cmd> -f val`.
+- **Single-quote free-text arguments** containing `!`, `$`, `*` or spaces, so interactive Zsh history expansion and globbing never fail.
+
 ## Avoid these mistakes
 
 ### Arguments and examples

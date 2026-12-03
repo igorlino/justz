@@ -91,14 +91,14 @@ Then ask **one batched question set** covering the variant and everything else t
 | Decision | Why it cannot be inferred | Default to recommend |
 | --- | --- | --- |
 | `rich` or `native`: can every machine that renders the help install `justz`? | Only the team knows its machines and its CI | `rich`. `native` when the answer is no, with what it gives up (`references/choosing-a-variant.md`) |
-| Namespace taxonomy: group names and which recipe goes where | Highest-impact naming decision; a wrong guess costs a follow-up change | Your proposed 3 to 5 groups, derived from the actual recipes |
+| Namespace taxonomy: group names and which recipe goes where | Highest-impact naming decision; a wrong guess costs a follow-up change | Your proposed 3 to 5 groups, derived from the actual recipes. In an existing justfile, a recipe that CI, hooks or scripts call keeps its name: group it with `[group]` at the root, not by moving it into a module (`references/variant-rich.md`) |
 | Which recipes keep their bare top-level name | Renaming a daily command breaks muscle memory | Keep the 3 to 5 most-run recipes top-level under `core` |
-| Migration for commands that move | Hard break or deprecation shims is a team cost decision | Document the moves in the README; add alias shims only on request |
+| Migration for commands that move | Hard break or deprecation shims is a team cost decision | Move nothing that a caller uses; document any other move in the README; add alias shims only on request |
 | Bugs found while reading the repository | Fixing silently hides them; leaving them silently preserves them | Fix them in the same change, in whatever file they are, and list each fix in the plan of edits |
 | Whether the check runs in CI | Depends on a CI system that may not exist | Wire it into `check`/`ci`; add a CI job only on request |
 | Recipes to add | Only the team knows which it wants | The proposals classed local; never the privileged or unknown ones |
 | Plan of edits | Writing is the user's call | Every file to create, change or move: `justz init --dry-run` for a new project, your own list otherwise |
-| What verification may run | A recipe or a test is the project's code | Inspection, plus the recipes you name that are offline and change nothing outside the repository, such as the unit tests (step 5) |
+| What verification may run | A recipe or a test is the project's code | Inspection, plus the recipes you name that need no network and change no tracked file, such as the unit tests (step 5) |
 
 Ask before any file is created or moved.
 Script extraction is not on this list: it is a correctness default.
@@ -140,11 +140,7 @@ Search the repository for documentation or agent instructions that still name ra
 Record **which shape the repo uses and why**, in one or two lines in `AGENTS.md`.
 Without it the next agent re-litigates the choice.
 
-For agent-facing instructions in `AGENTS.md`, include a concise `## Running Tasks (just)` contract:
-
-- **Discover from the CLI, never from `scripts/*/*.sh`**: `just` (summary), `just <ns>` (a namespace), and `justz help [group] <cmd>` (`rich`) or `just --explain <ns>::<cmd>` (`native`).
-- **Pass flags directly, without `--`**: `just <ns> <cmd> -f val`.
-- **Single-quote free-text arguments** containing `!`, `$`, `*` or spaces, so interactive Zsh history expansion and globbing never fail.
+Add the `## Running Tasks (just)` contract of `references/shared-mechanics.md` to `AGENTS.md`.
 
 ### 5. Verify
 
