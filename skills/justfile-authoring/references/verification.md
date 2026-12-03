@@ -1,0 +1,103 @@
+# Verifying without running the project
+
+Verifying a justfile's documentation is reading, and reading must not run the project.
+A recipe can deploy, delete, spend money or read a credential, and so can a line of the justfile that is not in any recipe.
+This page says which commands only inspect, which ones run something, and when each is allowed.
+
+## What `just` runs before any recipe
+
+A backtick assignment (``x := `command` ``) is a command.
+`just` runs it whenever it runs a recipe, whether or not the recipe uses the variable.
+
+Tested on `just` 1.59.0, with an assignment that leaves a marker file:
+
+| Command | The backtick ran |
+| --- | --- |
+| `just --list`, `just --summary`, `just --show <recipe>`, `just --dump` | No |
+| `just --dry-run <recipe>` | No |
+| `just -c <command>` | Only when the assignment is exported (`export x := …`, or `set export`) |
+| Bare `just`, or any recipe, even one that does not use the variable | Yes |
+| `just --evaluate` | Yes |
+
+Older versions of `just` are not tested, and neither is a `dotenv-command` setting: treat both as "it runs".
+
+## Three classes of command
+
+| Class | Commands | When |
+| --- | --- | --- |
+| Inspection | `just --list`, `just --summary`, `just --show`, `just --dump`; `justz help`, `justz check`, `justz lint`, `justz fmt --check`, `justz assess` | Always. `justz` reads the justfile through `just --dump` and runs no recipe |
+| Dispatch | Bare `just`, `just <ns>`, `just help`, `just check` | Only after the checks below, or with the user's yes |
+| Execution | Any other recipe, an example, `just --dry-run`, `just --evaluate`, the project's test suite | Only with the user's yes, and after reading the recipe and the script it calls |
+
+Before a dispatch command, read the whole justfile and every file it imports or loads as a module, and confirm all of these:
+
+- No backtick assignment, no `shell()` call and no dotenv command at file scope.
+- Every module has a `_default` first, so `just <ns>` lists the module and does not run its first recipe.
+- The recipe the command runs only lists or checks: its body calls `just --list`, `justz help` or `justz check`, and has no dependency that does more.
+
+In a project you scaffolded in this session you wrote those files, so the checks are quick.
+In an existing project, when one of them fails, use the inspection command that gives the same answer, or ask.
+
+| Instead of | Use |
+| --- | --- |
+| Bare `just`, `just <ns>` | `justz help`, `justz help <ns>`, or `just --list`, `just --list <ns>` |
+| `just check` in a `rich` project | `justz check` and `justz fmt --check` |
+| `just -c pwd`, to find the justfile root | The directory of the `source` field of `just --dump --dump-format json`, or of the `justfile` field of `justz assess --json`. Both follow `just`'s own lookup from a subdirectory |
+
+Two things are never a reason to run a command:
+
+- **A tag.**
+  `read-only` is a claim by whoever wrote the registry, and may be one you wrote a minute ago.
+- **"It writes nothing in the working tree."**
+  A network call or a credential lookup writes nothing.
+
+Ask for the yes once, in the batched question of step 2, and say what you would run.
+Approval to add a recipe is not permission to run it.
+
+## What to verify, by variant
+
+Both variants:
+
+```bash
+just --list --list-submodules    # the justfile and every module load; no orphaned recipe bodies, no `default` row
+bash -n scripts/**/*.sh          # every script parses
+shellcheck -S warning -x scripts/**/*.sh
+```
+
+`rich`:
+
+```bash
+justz help                       # the summary
+justz help <ns>                  # one group
+justz help <ns> <cmd>            # one command
+justz check                      # documentation and registry
+justz fmt --check                # the registry is in canonical order
+justz lint                       # advice on recipes
+```
+
+`native`, where `justz` may not be installed:
+
+```bash
+just --unsorted --summary        # source order, private recipes absent
+just --list <ns>                 # one namespace
+just --show <ns>::<recipe>       # the recipe and its doc
+```
+
+Then the dispatch commands, when the checks above allow them: bare `just`, `just <ns>`, `just help`, and `just check` in `native`.
+From a subdirectory, the same inspection commands must give the same output: `just` finds the justfile by walking up.
+
+Whether a declared option parses (`just <ns> <cmd> --flag`) and an undeclared one is rejected is execution: it runs the recipe.
+Compare the example with the recipe's parameters in the dump instead, and run it only with a yes.
+
+## See the guard fail
+
+A guard nobody has seen fail is a guard nobody can trust.
+
+1. Add a recipe with no doc and, in `rich`, no registry entry.
+2. Run `justz check`, or `just check` in `native` under the dispatch rule: it must exit 1 and name the recipe.
+3. Remove the recipe and run it again.
+
+## The project's tests
+
+A test may pin a label or a `desc`, so the suite is worth running after a change of wording.
+It is execution: search the tests for `commands.json`, `just --list` and `justz help` to see what they assert, and run them with the user's yes.

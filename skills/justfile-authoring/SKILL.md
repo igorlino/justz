@@ -122,26 +122,22 @@ For agent-facing instructions in `AGENTS.md`, include a concise `## Running Task
 
 ### 5. Verify
 
-Find the justfile root with `just -c pwd`, not a hand-written parent walk: it follows `just`'s own lookup rules.
+Verify by inspecting, not by running the project: `references/verification.md` has the commands for each variant.
 
-```bash
-just                         # compact listing
-just <ns>                    # one namespace
-just <ns> <cmd>              # runs
-just check                   # the documentation check (justz check in rich, the inline guard in native)
-just --list                  # no orphaned recipe bodies, no `default` row
-bash -n scripts/**/*.sh      # every script parses
-shellcheck -S warning -x scripts/**/*.sh
-(cd any/subdir && just <ns> <cmd>)   # repo-root paths still resolve
-```
+| Class | Commands | When |
+| --- | --- | --- |
+| Inspection | `just --list`, `just --dump`, `justz help`, `check`, `lint`, `fmt --check`, `assess` | Always |
+| Dispatch | Bare `just`, `just <ns>`, `just check` | They run a recipe, and `just` then runs every backtick assignment: only after the checks in that reference |
+| Execution | Any other recipe, an example, the project's tests | Only with the user's yes |
+
+A `read-only` tag is never a reason to run a command.
+Find the justfile root from the `source` field of `just --dump --dump-format json`, not with `just -c pwd`.
 
 Run `justz lint` (0.6.0 or newer): it points at long recipe bodies, secret-like parameters, secrets interpolated into a command line, and modules with no shell.
 Fix each one, or silence a wrong finding on one recipe with `[metadata('justz-ignore', '<rule>')]`; never to make the run pass.
 In `rich` repos also run `justz check` and `justz fmt --check`.
 Then add a deliberately undocumented recipe, confirm the check fails, and remove it.
 A guard nobody has seen fail is a guard nobody can trust.
-
-Then run the project's tests that read `commands.json` or the `just` listing, or the full suite: a test may pin a label or a `desc`.
 
 ## References
 
@@ -154,6 +150,7 @@ Then run the project's tests that read `commands.json` or the `just` listing, or
 | Shared mechanics | [references/shared-mechanics.md](references/shared-mechanics.md) | `mod` layout, argument shape, script extraction, `doctor` |
 | Migration | [references/migration.md](references/migration.md) | A legacy `help.sh` repo, or moving between shapes |
 | Reviewing a registry | [references/reviewing-a-registry.md](references/reviewing-a-registry.md) | A registry passes the checks, and you are asked whether it is true |
+| Verification | [references/verification.md](references/verification.md) | Step 5: what may run, and the commands for each variant |
 | Recipe patterns | [references/recipe-patterns.md](references/recipe-patterns.md) | Variadics, private recipes, environment overrides, validation |
 | Credentials in recipes | [references/credentials-in-recipes.md](references/credentials-in-recipes.md) | 1Password tokens, file-scope anti-patterns, safe resolution |
 | Antipatterns | [references/antipatterns.md](references/antipatterns.md) | Mistakes found in real justfiles and how to fix them |
@@ -253,7 +250,8 @@ Both shapes:
 - [ ] `bash -n` and `shellcheck -S warning -x` pass for every script under `scripts/`
 - [ ] `doctor` checks every required tool
 - [ ] README and `AGENTS.md` updated, including which shape the repo uses and why
-- [ ] `just`, `just <ns>`, `just <ns> <cmd>` verified, including from a subdirectory
+- [ ] The listing, each namespace and each command verified with inspection commands, including from a subdirectory
+- [ ] No recipe, example or test ran without the user's yes
 
 `native` adds:
 

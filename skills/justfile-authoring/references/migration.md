@@ -11,7 +11,7 @@ Do this as one reviewed change:
 1. **Install `justz`** (see the `justz-cli` skill) and check `justz --version` is 0.5.1 or newer.
    Stop with install advice if it is missing.
 2. **Record the failing tests before starting.**
-   Run the project's tests and keep the list of what already fails, so every later failure has a baseline and none is blamed on the migration.
+   Run the project's tests, with the user's yes, and keep the list of what already fails, so every later failure has a baseline and none is blamed on the migration.
    Most of the work in a large repo is in the tests and guard scripts around the justfile, not in the justfile.
 3. **Run `justz check` and `justz fmt --check` on the untouched repo first.**
    They show what the old guard missed (descriptions that diverge, entries with no recipe) so the migration commit does not hide them.
@@ -44,6 +44,7 @@ Do this as one reviewed change:
     Keep the old text only as a source of facts.
 11. **If bodies move to `scripts/`, prove the move.**
     Compare `just --dry-run <recipe>` before and after, with each exported variable replaced by its value: the two must be the same command.
+    `--dry-run` is execution under `references/verification.md`: get the user's yes for the list of recipes first.
     After you re-point a test or a guard at the new place, delete the line it tests and check that it fails.
     A test that cannot fail is not a test.
 12. **Update docs.**
@@ -53,9 +54,10 @@ Do this as one reviewed change:
     Removing the old runtime guard also removes its coverage in CI and in commits, so add `justz check` back: a pre-commit hook (`justz-check` from the `igorlino/justz` repository, or the plain `scripts/pre-commit-hook.sh`) and a GitHub Actions job that installs a pinned `justz`.
     The snippets are in `docs/hooks-and-ci.md` of the `justz` repository.
     A hook must fail, not skip, when `justz` is missing; `JUSTZ_HOOK_SKIP_MISSING=1` is the explicit, loud opt-out.
-14. **Verify** `just`, `just help`, `just <ns>` for every module, `justz help <group> <cmd>`, `justz shim doctor`, and that completion works in a fresh shell.
-    Run the tests again and compare with the baseline from step 2.
-    Then add an undocumented recipe, confirm `just check` fails, and remove it.
+14. **Verify** `justz help`, `justz help <group>` for every module, `justz help <group> <cmd>`, `justz shim doctor`, and that completion works in a fresh shell.
+    Bare `just`, `just help` and `just <ns>` run a recipe: use them under the dispatch rule of `references/verification.md`.
+    Run the tests again, under the same yes, and compare with the baseline from step 2.
+    Then add an undocumented recipe, confirm `justz check` fails, and remove it.
 
 Withdrawn advice from older versions: "do not run `just --help`, read `commands.json`."
 `just --list --list-submodules` and `just --dump --dump-format json` cannot be stale; prefer them for discovery in any repo.
@@ -84,7 +86,7 @@ jq '[.groups[].examples // [] | length] | add' config/commands.json
    Record the shape and the reason.
 
 Expect roughly a 55% line reduction in the command surface.
-Confirm `just`, `just help`, `just <ns>`, every parameterised recipe under `just -n`, and the guard all still behave before committing.
+Confirm the listing, every namespace and the guard still behave before committing, with the commands and the rules of `references/verification.md`; `just -n` on a parameterised recipe is execution and needs the user's yes.
 
 ## Converting `native` → `rich`
 

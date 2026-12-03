@@ -17,10 +17,12 @@ Use this procedure when asked to review, audit or improve a `commands.json` that
    A command's `example` holds one command; the others belong in an `examples` list, the group's or the command's own (0.12.0 or newer), each with a `desc`, where each one is checked.
    On 0.11.0 or older, when the group has examples for a command, its zoom hides the `example`: check that it appears among them.
    An example that puts `--` before the flags fails unless the recipe drops it, since `just` forwards it.
-   `just --dry-run <ns> <cmd> <args>` checks the arity of an example, but it still evaluates backtick assignments, so skip it in a justfile where those run commands.
+   Check the arity of an example against the recipe's parameters in `just --dump --dump-format json`.
+   `just --dry-run <ns> <cmd> <args>` checks it too, but it is execution: `references/verification.md` says when that is allowed.
 4. **Check the flags of a wrapper against the tool it wraps.**
    Read the wrapped tool's `--help` and compare its flags with the argument rows and the examples.
-   Where it is safe (a `read-only` command), run one documented example: a flag the rows do not declare can still be wrong, such as `-tail=200` passed through a catch-all row to a Go boolean flag.
+   A flag the rows do not declare can still be wrong, such as `-tail=200` passed through a catch-all row to a Go boolean flag.
+   Running a documented example would show it, and it is execution: ask first, and never take a `read-only` tag as the permission (`references/verification.md`).
 5. **Check each tag against the script, starting with what costs most.**
    Commands that place real orders, delete data, deploy or spend come first.
    Untagged is unknown, not safe; use the vocabulary in `variant-rich.md` and say `read-only` only after reading the script.
@@ -33,5 +35,5 @@ Use this procedure when asked to review, audit or improve a `commands.json` that
 ## After the edit
 
 1. Run `justz fmt`, then `justz check` and `justz lint`.
-2. Run the tests found in step 2, or the full suite when unsure.
+2. Run the tests found in step 2, or the full suite when unsure, with the user's yes: the suite is the project's code.
 3. Say in the commit why a guard was overridden, when one was.

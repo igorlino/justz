@@ -220,16 +220,25 @@ It stays optional here: `native` must work with only `just`, so do not make `che
 
 ## 8. Verify
 
+Inspection first; these run no recipe:
+
+```bash
+just --unsorted --summary              # source order, private recipes absent
+just --unsorted --list                 # compact listing, groups in source order
+just --unsorted --list <ns>            # one namespace
+just --show <ns>::<recipe>             # the recipe and its doc
+```
+
+These run a recipe, and `just` then runs every backtick assignment of the justfile, so use them under the dispatch rule of `references/verification.md`:
+
 ```bash
 just                                   # compact listing, groups in source order
 just help                              # every namespace expanded
 just <ns>                              # one namespace
 just explain <ns>::<recipe>            # full doc text
-just <ns> <cmd> --flag                 # declared options parse
-just <ns> <cmd> --nope                 # undeclared option is rejected
 just check                             # inline doc/group check passes
-just --unsorted --summary              # source order, private recipes absent
 ```
 
+Whether a declared option parses (`just <ns> <cmd> --flag`) and an undeclared one is rejected (`just <ns> <cmd> --nope`) is execution: it runs the recipe, so it needs the user's yes.
+
 Add a deliberately undocumented recipe and confirm `just check` fails, then remove it.
-A guard nobody has seen fail is a guard nobody can trust.
