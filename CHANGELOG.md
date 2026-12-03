@@ -11,6 +11,10 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - A command can have its own `examples` in the registry, a list of `cmd` and `desc` pairs like a group's.
   Only the view of the command shows them (`justz help <group> <command>`), so a command with many ways to call it no longer fills the view of its group.
   `justz fmt` sorts the list, and `justz check` reads it with the example rules.
+- The `justfile-authoring` skill proposes the recipes a repository should have, from its package scripts, CI, README and recent commits, each with its exact invocation and its evidence.
+  A recipe that publishes, deploys or needs a credential is listed and never added by default.
+- The `justfile-authoring` skill writes a label for every group and an example for every command that takes a value, then reviews its own text and reports the result as a newcomer, an agent and a daily user would read it.
+  It says where each example goes: one on the command, a short list on the group, the rest in the command's own `examples`.
 - `justz check` warns about a group whose `label` is missing, empty or equal to its key (`registry-label`): the summary shows the label as the description of the group.
   It reads a registry, not a local overlay, and leaves `core` alone.
   A registry that was clean can now show this warning, and `justz check --strict` then exits 1: write what the group holds in its `label`.
@@ -18,6 +22,9 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Changed
 
+- The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
+  It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
+- The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.
 - The view of a command shows its `example` first, then its own `examples`, then the examples of the group that mention it, each command line once.
   Before, the `example` was hidden as soon as a group example mentioned the command.
   The `examples` array of `justz help <group> <command> -j` follows the same list.

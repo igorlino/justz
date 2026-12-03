@@ -32,6 +32,46 @@ Use this procedure when asked to review, audit or improve a `commands.json` that
 7. **Report before changing what is the team's to decide.**
    Rank the findings by cost, fix the mechanical ones, and preview a taxonomy change (tiers, labels, renames) before writing it.
 
+## Self-review of what you just wrote
+
+At the end of an authoring task, before you report it done, review your own text.
+It always runs, it needs no question, and it uses inspection commands only (`references/verification.md`).
+
+| Check | How | When it cannot be shown |
+| --- | --- | --- |
+| Each example fits the recipe | Compare it with the parameters in `just --dump --dump-format json` and with the `args` rows | |
+| Each example fits what the script parses | Read the script's own flag parsing, and what it forwards to a wrapped tool | Mark the example "unverified" and say why |
+| Each example shows a use | A real value, several flags together, a passthrough or an environment override | |
+| Each example is in the right place | Read the view of each group and the zoom of each command you changed (`justz help <ns>`, `justz help <ns> <cmd>`) | |
+| No example repeats another | Two that differ by one value become one | |
+| No group example runs past one line | Move it to the command's own `examples` | |
+| Each group label says what the group holds | Against the commands of the group, and the label rules of `references/variant-rich.md` | |
+| Each tag matches the script | Read the script; untagged is unknown | Leave it untagged |
+
+A static review cannot prove that an example works: a tool version or a missing prerequisite can still break it.
+Report "fits the signature", not "works".
+
+Fix what you find in the text you wrote: labels, examples, descriptions, argument rows and tags.
+Then run the checks of the variant again (`justz fmt`, `justz check` and `justz lint` in `rich`; a `native` repo has no registry to format and may have no `justz`), and print what you changed.
+
+Do not change tiers, group names, or which recipe is in which group.
+Those are the team's command surface: report them in the three-lens review.
+
+## The three-lens review
+
+After the self-review of a new setup, read the result as three readers and report what each would trip on.
+It runs by default, it only reports, and it changes nothing: a rename, a tier or a new grouping needs the user's yes, with the concrete change shown first.
+
+| Lens | Questions |
+| --- | --- |
+| A newcomer | Can they pick the right command from the first screen (`justz help`)? Is every group visible in the summary? Is there a `doctor` or `setup` recipe? |
+| An agent | Do the commands that change things carry tags? Are the exit codes a caller acts on documented? Does `AGENTS.md` have the task contract? |
+| A daily user | Is the top-level set short? Are short aliases, completion and a shim in place? |
+| All three | Does a group have so many commands that its view runs to several screens, or families of commands that mirror another group? Report it, and ask whether a split helps |
+
+Print the findings ranked by cost, each with the change you would make.
+Print "nothing found" for a lens with no finding; do not invent one.
+
 ## After the edit
 
 1. Run `justz fmt`, then `justz check` and `justz lint`.

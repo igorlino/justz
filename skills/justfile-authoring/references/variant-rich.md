@@ -147,7 +147,8 @@ For each recipe write a description that says what it does, not just which tool 
 
 - Write the short form first and the value placeholder once, at the end: `-s, --surface <name>`.
 
-- Add an `example` string (prefixed with `… `) for parameterised commands, using short flags.
+- Add an `example` string (prefixed with `… `) for every command that takes a value, using short flags.
+  How many examples to write, and in which field, is in [Where examples go](#where-examples-go).
 
 - Every group-level `examples` entry must add information the argument rows do not: a value-taking flag (especially enum `values`), several flags together, passthrough arguments, or an environment override.
   Never a bare command, and never a single boolean flag that an argument row already shows.
@@ -174,6 +175,56 @@ The label it gives a module is the module's key with a capital letter, a placeho
 
 To start from an existing justfile instead of a blank file, `justz generate --stdout` prints a registry-shaped starting point from the justfile's own `[doc]` and `[arg]` attributes.
 Review it, then add `detail`, `tags`, `exits`, `env` and `seeAlso`: those are what `native` cannot hold.
+
+## Group labels
+
+The summary prints a group's `label` next to its key: it is the description of the group, and the only one a reader sees.
+A group's `desc` is shown only in the JSON, so do not put the description there.
+
+| Rule | Example |
+| --- | --- |
+| Say what the group holds, in 60 characters or fewer | `db`: Database: migrations, seeds and backups |
+| Recommended pattern: the topic, a colon, then what you can do | `gateway`: API gateway: start, stop, status, logs |
+| A plain noun phrase is fine for a small group | `order`: Open orders: list and cancel |
+| Put a fact that would make someone hesitate in the label | `trade`: Place orders (real on a live account) |
+| Derive it from the commands in the group, not from its name | Bad: `Tool commands` |
+| Never only the key, or its plural | Bad: `Db`, `Tools` |
+| Not a sentence of prose, and no trailing period | Bad: Commands for managing the database schema and running migrations |
+
+The limit is in characters, not in words: good labels run from three to about ten words.
+`justz check` (0.12.0 or newer) warns only about a label that is missing or equal to its key (`registry-label`); whether a label is useful is yours to judge.
+`justz init` writes the key with a capital letter as a placeholder: replace it when the group gets its first command.
+
+## Where examples go
+
+An example shows a use, not a parameter: the argument rows already document each flag.
+The aim is that a reader sees the meaningful uses of a command and of a group; the numbers below are guidance, and `justz` enforces none of them.
+
+| Field | How many | What goes in it | Shown in |
+| --- | --- | --- | --- |
+| The command's `example` | One, for every command that takes a value | The most common real call, with real values, combining the parameters a user would combine | The listings in wide mode; first in the zoom of the command |
+| The group's `examples` | At most one per command, about one per family of commands, and about twelve at most, so the list fits one screen | What a newcomer needs first, and the calls that chain commands into a workflow | The view of the group; the zoom of each command they mention |
+| The command's own `examples` (0.12.0 or newer) | None for most commands; one per distinct mode for the others | The modes of a command with many parameters: dry-run and apply, one target and all, an enum value that changes what the command does | Only the zoom of the command |
+
+A family is a set of commands that share a prefix, such as `alert-create`, `alert-modify` and `alert-pause`.
+A small group has few families, so its list is short; a group whose real uses need fifteen examples has fifteen.
+
+- Never one example per flag, and never a second example that differs from the first by one value.
+- A group example fits one line, about 80 characters.
+  A longer one, such as a call with a JSON payload, goes in the command's own `examples`: the view of a group aligns every description after its longest command.
+- A second example of the same command goes in the command's own list, not in the group's.
+- A command whose main input is a variadic, or whose script parses its own flags, still gets its `example`, although no `args` row may show the input.
+- When a real parameter has no `args` row, write the row first, then the example.
+- To find the commands that need their own `examples`, start from the ones `justz assess --json` counts in `manyOptions`, then read each for distinct modes.
+  A command with many flags and one way to call it gets its one `example` and nothing more.
+- On 0.11.0 or older, keep to the first two rows and say which further examples you left out.
+
+What you do depends on the task:
+
+| Task | Do |
+| --- | --- |
+| A new setup | Write all of it, for every command you document |
+| A review or an improvement of an existing registry | Report how many commands take a value and have no example, and which group examples belong in a command's own list. Propose the changes, most valuable first, and write them on a yes: a large registry can lack dozens, and a repository can limit the size of a diff |
 
 ## 2. Wire the root `justfile`
 
@@ -282,7 +333,7 @@ Save it with `justz schema > commands.schema.json` and point the editor at it, o
       }
     },
     "<ns>": {                        // a module: run as `just <ns> <sub>`
-      "label": "Human-readable label",
+      "label": "Topic: what you can do, 60 characters or fewer",
       "commands": { "<sub-command>": { "desc": "…", "args": [] } },
       "extra": { "<special-cmd>": { "desc": "…" } },     // entries that do not follow `just <ns> <sub>`
       "examples": [ { "cmd": "just <ns> <sub> -x val", "desc": "what this does" } ],
@@ -332,3 +383,31 @@ Run the command again after adding or removing a shim so the new names are inclu
 
 Smoke-test completion in a pseudo-terminal after changing it: unit tests that stub the shell's completion function cannot see wiring faults.
 Include an empty-word case (`tz git` followed by a space, as well as `tz git -`), because zsh hides option candidates until a `-` is typed.
+
+## Avoid these mistakes
+
+- Do not leave `commands.json` unsorted.
+  Run `justz fmt` after every edit; `justz check` rejects an unsorted registry.
+- Do not vendor, copy or hand-edit a help script.
+  `justz` renders the help; the registry carries `name`, `tagline` and `cli` if the defaults need overriding.
+- Do not add a per-recipe `-h`/`--help`.
+  `just <ns>` and `justz help <ns> <cmd>` already render it.
+- Do not render examples or footers with `printf` inside a recipe.
+  A repo that wants structured examples wants `rich`.
+- Do not tell agents to avoid `just --list` or `just --dump`.
+  They cannot be stale; a registry can.
+- Do not commit `.just-local-rich.json`, and do not scaffold it as part of the step 2 question.
+  It is personal; `justz generate` refuses to write it where git tracks it.
+
+## Checklist
+
+In addition to the checklist of `SKILL.md`:
+
+- [ ] `justz --version` is 0.5.1 or newer and the `help`, `check` recipes call it
+- [ ] `justz fmt` run, and `justz fmt --check` plus `justz check` wired into `check`/`ci` and passing
+- [ ] No `args` entry is a single catch-all placeholder; short aliases written `-x, --long <value>`
+- [ ] Every bounded-value argument has `values` and an example that shows it
+- [ ] `"cli"` set to the shim name if the project is wrapped by a shim
+- [ ] Shim registered with `justz shim add` and completion installed with `justz completions`, if the team wants them
+- [ ] Every group label is 60 characters or fewer and says what the group holds; `justz check` shows no `registry-label` warning on a group that has commands
+- [ ] No group lists two examples of one command, or one that runs past a line; the other examples are in the commands' own `examples`

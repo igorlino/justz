@@ -38,6 +38,9 @@ Print a short assessment — facts, not prose — before proposing anything:
 
 `justz assess --json` reports these numbers exactly, with its own recommendation and the reason.
 
+A repository with no justfile has nothing to count, and `justz assess` exits 1 there.
+Print the assessment with `just               absent`, the tools and scripts the repository has, and the recipes worth adding (`references/proposing-recipes.md`), then recommend a variant in the same way.
+
 ## The one question
 
 Can every teammate, and every CI job that renders the help, install `justz`?

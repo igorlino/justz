@@ -34,6 +34,8 @@ build:
   An **ungrouped** `mod` is listed above every group heading, so group them if placement matters.
 
   `justz help` and `justz generate` (0.12.0 or newer) show that doc as the label of the module's group when it is one line of 60 characters or fewer.
+  Write it as a label: the topic, a colon, then what you can do, derived from the recipes of the module and never only its name.
+  Use one line: for a block of comment lines `just` keeps only the last.
 
 ## 2. Ordering: `--unsorted` is mandatory
 
@@ -179,6 +181,10 @@ Module recipe paths use `::` — `local::ui`, not `local ui`.
 
 ## 6. Examples and cross-references stay data
 
+Write one example for every recipe that takes a value: the most common real call, with real values.
+An example shows a use, not a parameter, so do not add one per flag.
+`native` has no list of examples for a group and none for a command beyond these lines: a project that needs several per command, or a short curated list per namespace, wants the `rich` variant.
+
 Put them in the multiline `[doc]` behind a prefix, one per line (always prefer short flag aliases in examples):
 
 ```text
@@ -242,3 +248,14 @@ just check                             # inline doc/group check passes
 Whether a declared option parses (`just <ns> <cmd> --flag`) and an undeclared one is rejected (`just <ns> <cmd> --nope`) is execution: it runs the recipe, so it needs the user's yes.
 
 Add a deliberately undocumented recipe and confirm `just check` fails, then remove it.
+
+## Checklist
+
+In addition to the checklist of `SKILL.md`:
+
+- [ ] `--unsorted` passed by the listing recipes, so source order survives
+- [ ] `[arg(…, help='…')]` for every meaningful option, short form first where one exists
+- [ ] `set unstable` + `set lists` scoped to only the modules that need boolean flags, with a comment saying why
+- [ ] Mapped dependencies re-checked in any module using `set lists` (list values interpolate by concatenation)
+- [ ] An `explain` recipe if any recipe uses a multiline `[doc]`
+- [ ] Every `mod` has a one-line doc of 60 characters or fewer that says what the namespace holds

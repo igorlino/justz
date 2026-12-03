@@ -183,3 +183,32 @@ Common locations:
 - `README.md`
 - `AGENTS.md` (or equivalent agent instructions file)
 - Any skill checklists under `.agents/skills/*/SKILL.md`
+
+## Avoid these mistakes
+
+### Arguments and examples
+
+- Do not declare a positional parameter ahead of a variadic; it swallows the first forwarded argument.
+  Make it a flag.
+- Do not author flags without short single-letter aliases (`-x, --long`) unless the flag name is already two letters (`--id`, `--ci`, `--ui`) or there is a collision.
+  Ask before aliasing a two-letter parameter.
+- Do not use long flags in examples when short aliases exist.
+- Do not write redundant examples: a bare command, or a single boolean flag the argument rows already show.
+  `justz check` reports both.
+  An example that sets an environment variable (`NAME=value just ...` or `env NAME=value just ...`) is exempt, since the rows do not show the environment.
+- When an `args` entry takes a bounded set of values, declare `"values": [...]` (it drives shell completion and renders as `(a|b|c)`) and show it in at least one group example.
+- Do not interpolate a variadic (`for x in {{ args }}`) when the recipe parses or forwards it.
+  Use `set positional-arguments` and iterate `"$@"`.
+- Do not let a recipe consume the flags of a single tool it wraps.
+  Detect and forward them so the tool keeps its own flag namespace.
+
+### Recipes and modules
+
+- Do not create a public `default` recipe: it appears as a row in every listing.
+  Use `_default`, first in the file.
+- Do not leave multi-line shell in a recipe body.
+  Extract it to `scripts/<ns>/<cmd>.sh` so it can be parsed, linted and run without `just`.
+- Do not leave an orphaned indented block after a `#!/usr/bin/env bash` recipe: `just` silently absorbs it into the preceding recipe.
+  Cross-check `just --list`.
+- Do not leave a module that has line-by-line recipes without a `set shell`: it runs them with `sh -cu` and no `pipefail`, whatever the root chose.
+  Import the shared settings file (`justz init` writes `just/preamble.just`) or set the shell in the module.

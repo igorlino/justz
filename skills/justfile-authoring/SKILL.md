@@ -4,9 +4,11 @@ description: >
   Teaches agents how to make a project's command surface discoverable and
   honest: grouped, documented `just` recipes, an optional `commands.json`
   registry rendered and checked by the `justz` CLI, and recipes that handle
-  credentials safely (1Password, no secrets on command lines). Use when setting
-  up, improving, migrating or reviewing a justfile's help, groups, arguments and
-  documentation, or when a recipe needs a credential. Needs `justz` for the
+  credentials safely (1Password, no secrets on command lines). It also proposes
+  the recipes a repository should have, from its scripts, CI and history. Use
+  when creating, setting up, improving, migrating or reviewing a justfile: its
+  recipes, help, groups, arguments, examples and documentation, or when a recipe
+  needs a credential. Needs `justz` for the
   `rich` and `local-rich` variants. Do not use for plain just syntax questions
   (use `just --man`), for running a project's existing recipes, or for running
   the `justz` binary itself (use `justz-cli`).
@@ -14,8 +16,8 @@ metadata:
   author: igorlino
   domain: dx
   tags: "justfile, just, task-runner, developer-experience, credentials"
-  version: "1.9.0"
-  requires: "justz-cli; justz 0.5.1 or newer for the rich and local-rich variants; 0.6.0 or newer for init, lint and schema; 0.7.0 or newer for detail; 0.8.0 or newer for exits, env, tags, hasDetail and seeAlso; 0.11.0 or newer for the registry-tiers and example-boolean-value checks"
+  version: "1.10.0"
+  requires: "justz-cli; justz 0.5.1 or newer for the rich and local-rich variants; 0.6.0 or newer for init, lint and schema; 0.7.0 or newer for detail; 0.8.0 or newer for exits, env, tags, hasDetail and seeAlso; 0.11.0 or newer for the registry-tiers and example-boolean-value checks; 0.12.0 or newer for the registry-label check, labels from module docs and a command's own examples"
 ---
 
 # Justfile Authoring
@@ -37,6 +39,8 @@ For that, run `just --man` or read the manual; `references/just-gotchas.md` list
   Never install it yourself, and never fall back to a hand-written help script.
 - `justz init`, `justz lint` and `justz schema` need 0.6.0 or newer.
   On an older `justz`, scaffold by hand from the references and skip the lint step, and say so.
+- The `registry-label` check, labels from module docs and a command's own `examples` need 0.12.0 or newer.
+  On an older `justz`, say which are missing and still write the labels and examples.
 
 ## The three shapes
 
@@ -56,6 +60,8 @@ Do not scaffold either shape before completing steps 1 and 2.
 
 ### 1. Assess the repo, and print the assessment
 
+A repository with no justfile is an empty inventory, not an error: `justz assess` exits 1 there, so go straight to the recipes worth adding.
+
 Read before writing anything:
 
 - The justfile and `just/*.just`: every recipe, its parameters, and what it runs underneath.
@@ -73,6 +79,8 @@ Format and the rule for the recommendation: `references/choosing-a-variant.md`.
 If a help system already exists, list what is *wrong* with it: a description that diverges between `commands.json` and `[doc]`, a guard that cannot fail, a public `default` recipe appearing as a row.
 `justz check` reports most of these.
 
+Then find the recipes worth adding, without asking, unless the user limited the task: read the package scripts, CI, README and the last 200 commits, and print a table of proposals, each with its exact invocation and its evidence (`references/proposing-recipes.md`).
+
 ### 2. Recommend a variant, then ask once
 
 State the recommendation with its one-line reason and the one-line trade-off of each option, then point to `references/choosing-a-variant.md`.
@@ -88,13 +96,22 @@ Then ask **one batched question set** covering the variant and everything else t
 | Migration for commands that move | Hard break or deprecation shims is a team cost decision | Document the moves in the README; add alias shims only on request |
 | Latent bugs found while porting | Fixing silently hides them; porting silently preserves them | List them, fix them in the same change, call them out |
 | Whether the check runs in CI | Depends on a CI system that may not exist | Wire it into `check`/`ci`; add a CI job only on request |
+| Recipes to add | Only the team knows which it wants | The proposals classed local; never the privileged or unknown ones |
+| Plan of edits | Writing is the user's call | Every file to create, change or move: `justz init --dry-run` for a new project, your own list otherwise |
+| What verification may run | A recipe or a test is the project's code | Inspection only (step 5) |
 
 Ask before any file is created or moved.
 Script extraction is not on this list: it is a correctness default.
 
+- Skip a row the user's prompt already answered, and say which answer you took from it.
+- The answer approves what the chosen options showed, and what follows directly from the user's own answer.
+  Ask before any other edit.
+- With no answer, the plan stays pending: write nothing.
+  Take the defaults only when the prompt said to, list the ones you took, and keep verification at inspection.
+
 ### 3. Scaffold
 
-For a new project, `justz init` (0.6.0 or newer) writes the layout once the user has answered step 2: `justz init --dry-run --variant rich|native [--name NAME] [--module NAME]...` shows the files (always pass `--variant`: `justz` 0.8.1 and older default to `native`): show that list to the user and get their go before `justz init` writes them.
+For a new project, `justz init` (0.6.0 or newer) writes the layout once the user has answered step 2: `justz init --dry-run --variant rich|native [--name NAME] [--module NAME]...` shows the files (always pass `--variant`: `justz` 0.8.1 and older default to `native`), and that list is the plan of edits of step 2.
 It writes a root `justfile`, a shared `just/preamble.just` that every file imports for its settings, one module per group and, for `rich`, a sorted `config/commands.json`.
 It never overwrites, so it is for a directory with no justfile; for an existing repo, build by hand from the references below and use `justz assess` and `justz generate`.
 Edit what it wrote rather than keeping its placeholders.
@@ -106,6 +123,14 @@ Read `references/shared-mechanics.md` (`mod` layout, argument shape, `set positi
   The registry plus three recipes (`_default`, `help`, `check`) that call `justz`.
   No vendored scripts.
 - **`local-rich`**: `references/variant-local-rich.md`.
+
+Write the labels and the examples before you check anything, since no check asks for them:
+
+- A label for every group that has commands: what it holds, in 60 characters or fewer, never only its key.
+- An example for every command that takes a value: a real use, not one per flag.
+
+The rules, and where each example goes, are in `references/variant-rich.md` ("Group labels", "Where examples go").
+In a review of an existing registry, report what is missing and propose it; do not write dozens of examples unasked.
 
 ### 4. Update the docs the team and agents actually read
 
@@ -137,7 +162,18 @@ Run `justz lint` (0.6.0 or newer): it points at long recipe bodies, secret-like 
 Fix each one, or silence a wrong finding on one recipe with `[metadata('justz-ignore', '<rule>')]`; never to make the run pass.
 In `rich` repos also run `justz check` and `justz fmt --check`.
 Then add a deliberately undocumented recipe, confirm the check fails, and remove it.
-A guard nobody has seen fail is a guard nobody can trust.
+
+### 6. Review what you wrote
+
+Always, without asking, with inspection commands only: follow "Self-review of what you just wrote" in `references/reviewing-a-registry.md`.
+It checks each example, label and tag against the recipe and its script.
+Fix your own text, run the checks again, and print what you changed.
+Do not change tiers, group names or which recipe is in which group.
+
+### 7. Report as three readers
+
+At the end of a new setup, run "The three-lens review" of the same reference: a newcomer, an agent and a daily user.
+It only reports: a rename, a tier or a new grouping needs the user's yes.
 
 ## References
 
@@ -147,9 +183,10 @@ A guard nobody has seen fail is a guard nobody can trust.
 | `native` mechanics | [references/variant-native.md](references/variant-native.md) | Scaffolding the justfile-only shape |
 | `rich` mechanics | [references/variant-rich.md](references/variant-rich.md) | Scaffolding or maintaining a `commands.json` registry with `justz`, including its JSON Schema |
 | `local-rich` overlay | [references/variant-local-rich.md](references/variant-local-rich.md) | One developer wants richer help and completion on a `native` repo |
+| Proposing recipes | [references/proposing-recipes.md](references/proposing-recipes.md) | Step 1: finding the recipes a repository should have |
 | Shared mechanics | [references/shared-mechanics.md](references/shared-mechanics.md) | `mod` layout, argument shape, script extraction, `doctor` |
 | Migration | [references/migration.md](references/migration.md) | A legacy `help.sh` repo, or moving between shapes |
-| Reviewing a registry | [references/reviewing-a-registry.md](references/reviewing-a-registry.md) | A registry passes the checks, and you are asked whether it is true |
+| Reviewing a registry | [references/reviewing-a-registry.md](references/reviewing-a-registry.md) | Steps 6 and 7, and a registry that passes the checks when you are asked whether it is true |
 | Verification | [references/verification.md](references/verification.md) | Step 5: what may run, and the commands for each variant |
 | Recipe patterns | [references/recipe-patterns.md](references/recipe-patterns.md) | Variadics, private recipes, environment overrides, validation |
 | Credentials in recipes | [references/credentials-in-recipes.md](references/credentials-in-recipes.md) | 1Password tokens, file-scope anti-patterns, safe resolution |
@@ -166,6 +203,8 @@ A guard nobody has seen fail is a guard nobody can trust.
   One line per option plus a pointer.
 - Do not assume a tech stack: derive the tool list, description language and groupings from the repo's content.
 - Do not decide the namespace taxonomy, the top-level command set or the migration strategy on the user's behalf.
+  A default counts as the user's decision only when they answered, or when their prompt said to use the defaults.
+- Do not run a recipe, an example or the project's tests to verify your work without the user's yes (`references/verification.md`).
 - Do not silently fix, or silently carry over, bugs found while porting.
   Surface them and let the user choose.
 - Before any edit the user has not explicitly requested (a taxonomy, a migration, a `local-rich` improvement pass), preview the concrete plan, recommend one option, then ask.
@@ -177,51 +216,17 @@ A guard nobody has seen fail is a guard nobody can trust.
   In `rich`, keep `desc` to one line of 120 characters or fewer and move the facts that do not fit to `detail` (0.7.0 or newer), never the steps of a script (see `references/variant-rich.md` for what goes in each); in `native` there is no such field, so keep the `[doc]` to one line and put the rest in `#` comments above the recipe (`references/variant-native.md`, section 5).
 - Do not write a description that names the tool instead of the effect.
   `Type-check then bundle → dist/static/` beats `Build the project`.
+- Do not leave a group label that only repeats its key, or says nothing about the commands in the group.
+  The summary shows it as the description of the group.
 - Do not duplicate a description.
   In `rich`, `commands.json` is authoritative and any `[doc]` must match it exactly (`justz check` enforces this); in `native`, `[doc]` is the only copy.
   Duplication produced a 20-of-32 divergence in the field.
 
-### Arguments and examples
+### Arguments, recipes and the registry
 
-- Do not declare a positional parameter ahead of a variadic; it swallows the first forwarded argument.
-  Make it a flag.
-- Do not author flags without short single-letter aliases (`-x, --long`) unless the flag name is already two letters (`--id`, `--ci`, `--ui`) or there is a collision.
-  Ask before aliasing a two-letter parameter.
-- Do not use long flags in examples when short aliases exist.
-- Do not write redundant examples: a bare command, or a single boolean flag the argument rows already show.
-  `justz check` reports both.
-  An example that sets an environment variable (`NAME=value just ...` or `env NAME=value just ...`) is exempt, since the rows do not show the environment.
-- When an `args` entry takes a bounded set of values, declare `"values": [...]` (it drives shell completion and renders as `(a|b|c)`) and show it in at least one group example.
-- Do not interpolate a variadic (`for x in {{ args }}`) when the recipe parses or forwards it.
-  Use `set positional-arguments` and iterate `"$@"`.
-- Do not let a recipe consume the flags of a single tool it wraps.
-  Detect and forward them so the tool keeps its own flag namespace.
-
-### Recipes and modules
-
-- Do not create a public `default` recipe: it appears as a row in every listing.
-  Use `_default`, first in the file.
-- Do not leave multi-line shell in a recipe body.
-  Extract it to `scripts/<ns>/<cmd>.sh` so it can be parsed, linted and run without `just`.
-- Do not leave an orphaned indented block after a `#!/usr/bin/env bash` recipe: `just` silently absorbs it into the preceding recipe.
-  Cross-check `just --list`.
-- Do not leave a module that has line-by-line recipes without a `set shell`: it runs them with `sh -cu` and no `pipefail`, whatever the root chose.
-  Import the shared settings file (`justz init` writes `just/preamble.just`) or set the shell in the module.
-
-### Help and registry
-
-- Do not leave `commands.json` unsorted.
-  Run `justz fmt` after every edit; `justz check` rejects an unsorted registry.
-- Do not vendor, copy or hand-edit a help script.
-  `justz` renders the help; the registry carries `name`, `tagline` and `cli` if the defaults need overriding.
-- Do not add a per-recipe `-h`/`--help`.
-  `just <ns>` and `justz help <ns> <cmd>` already render it.
-- Do not render examples or footers with `printf` inside a recipe.
-  A repo that wants structured examples wants `rich`.
-- Do not tell agents to avoid `just --list` or `just --dump`.
-  They cannot be stale; a registry can.
-- Do not commit `.just-local-rich.json`, and do not scaffold it as part of the step 2 question.
-  It is personal; `justz generate` refuses to write it where git tracks it.
+- Do not write an example per flag: an example shows a real use, and the argument rows show the flags.
+- The mistakes with arguments and examples, and with recipes and modules, are in `references/shared-mechanics.md` ("Avoid these mistakes"); every shape reads that file in step 3.
+- The mistakes with the help and the registry are in `references/variant-rich.md` ("Avoid these mistakes").
 
 ### Secrets
 
@@ -252,20 +257,9 @@ Both shapes:
 - [ ] README and `AGENTS.md` updated, including which shape the repo uses and why
 - [ ] The listing, each namespace and each command verified with inspection commands, including from a subdirectory
 - [ ] No recipe, example or test ran without the user's yes
+- [ ] Recipes worth adding proposed with their evidence, and only the approved ones added
+- [ ] Every group has a label that says what it holds
+- [ ] Every command that takes a value has an example, or is listed as lacking one
+- [ ] Self-review done and its changes printed; the three-lens review reported
 
-`native` adds:
-
-- [ ] `--unsorted` passed by the listing recipes, so source order survives
-- [ ] `[arg(…, help='…')]` for every meaningful option, short form first where one exists
-- [ ] `set unstable` + `set lists` scoped to only the modules that need boolean flags, with a comment saying why
-- [ ] Mapped dependencies re-checked in any module using `set lists` (list values interpolate by concatenation)
-- [ ] An `explain` recipe if any recipe uses a multiline `[doc]`
-
-`rich` adds:
-
-- [ ] `justz --version` is 0.5.1 or newer and the `help`, `check` recipes call it
-- [ ] `justz fmt` run, and `justz fmt --check` plus `justz check` wired into `check`/`ci` and passing
-- [ ] No `args` entry is a single catch-all placeholder; short aliases written `-x, --long <value>`
-- [ ] Every bounded-value argument has `values` and an example that shows it
-- [ ] `"cli"` set to the shim name if the project is wrapped by a shim
-- [ ] Shim registered with `justz shim add` and completion installed with `justz completions`, if the team wants them
+Each shape adds its own lines: the checklist at the end of `references/variant-native.md` or `references/variant-rich.md`.
