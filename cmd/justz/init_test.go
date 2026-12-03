@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -272,6 +273,9 @@ func TestInitNameHintOnlyForAName(t *testing.T) {
 // A bare just in a rich scaffold lists the recipes when justz is not
 // installed, at the root and in a module, instead of failing.
 func TestInitRichListsWithoutJustzWithRealJust(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("builds a Unix PATH with symlinks, and bash on a Windows runner can be the WSL launcher with no distribution")
+	}
 	justBin, err := exec.LookPath("just")
 	if err != nil {
 		t.Skip("just is not installed")
