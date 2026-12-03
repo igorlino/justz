@@ -158,7 +158,7 @@
     "envVar": {
       "type": "object",
       "properties": {
-        "name": { "type": "string", "description": "The variable name, such as STORAGE_HOST (upper case letters, digits and underscores)." },
+        "name": { "type": "string", "description": "The variable name as the command reads it, such as STORAGE_HOST (letters, digits and underscores, not starting with a digit)." },
         "desc": { "type": "string", "description": "What the variable does." },
         "required": { "type": "boolean", "description": "True when the command fails or is wrong without the variable." },
         "default": { "type": "string", "description": "The value used when the variable is not set, as text. It is shown, not parsed." }

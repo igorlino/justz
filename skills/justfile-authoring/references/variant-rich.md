@@ -106,7 +106,7 @@ For each recipe write a description that says what it does, not just which tool 
 
 - Document the environment variables a command reads in `env`, not in prose: an array of rows like `args`, each with `name` (the variable, such as `STORAGE_HOST`), `desc`, and optionally `required` (a boolean) and `default` (text, shown and not parsed).
   A flag goes in `args`; a variable that is set around the command goes in `env`; do not list one in both.
-  `justz fmt` sorts the rows by name, the zoom shows an **Environment** section after Options and **Exit codes**, and `justz check` reports a row without a name or with a duplicate name (an error) and a name that is not upper case letters, digits and underscores (a warning), `registry-env`.
+  `justz fmt` sorts the rows by name, the zoom shows an **Environment** section after Options and **Exit codes**, and `justz check` reports a row without a name or with a duplicate name (an error) and a name that is not a shell variable name (a warning), `registry-env`.
   It cannot tell whether the command reads the variable, since a script the recipe runs reads its own, so check each row against the script.
 
 - Declare what a command touches in `tags`, an array of free strings (the zoom shows a **Tags** line under the description, before the examples; `justz fmt` sorts them A to Z).
@@ -326,7 +326,7 @@ Keep it in a public project, where most contributors will not install `justz`.
 | `registry-desc-diverges` | `[doc]` and `desc` differ. The finding prints the exact `[doc(...)]` line to paste (single quotes, or double quotes with `\"` and `\\` when the text has a single quote) and carries it in the `paste` field of the JSON; there is none for a blank description or one with control characters; `justz` never edits the justfile |
 | `registry-shape` | A registry field has the wrong type (`args` as a string, `examples` not an array, a row that is not an object). `justz` reads such a field as absent, so the finding names the command key and the field; unknown fields are allowed, and `justz schema` describes the same shape |
 | `registry-key-signature` | A key carries an argument signature instead of a bare recipe name |
-| `registry-env` | An `env` row has no name, or its name repeats (an error); a name that is not upper case letters, digits and underscores (a warning) |
+| `registry-env` | An `env` row has no name, or its name repeats (an error); a name that is not a shell variable name, such as `--flag` (a warning) |
 | `registry-tags` | A command's `tags` has `read-only` together with `destructive`, `spends` or `production`, or repeats a tag (warnings); a tag outside the recommended list is not reported |
 | `tags-confirm` | The recipe has `[confirm]` and `tags` lacks `asks-first`, or `tags` has `asks-first` and the recipe has no `[confirm]` (a warning; not applied to `extra` entries). Silence with `[metadata('justz-ignore', 'tags-confirm')]` when the script asks by itself |
 | `registry-exits` | A key of a command's `exits` is not an integer from 0 to 255 in decimal (an error), or its meaning is blank (a warning) |

@@ -67,6 +67,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 - `justz check` and `justz lint` run from a subdirectory with a justfile of its own, such as a module's `backend/justfile`, read the justfile the registry documents, next to it.
   Before, they checked the nearest justfile against the whole registry and reported every command of the other modules as stale.
+- `justz check` accepts an `env` name in lower or mixed case, such as `BOOTC_variant` or `http_proxy` (`registry-env`): the warning is now for a name that is not a shell variable name, such as `--flag`.
+  Before, it wanted upper case only, and `check --strict` failed on a project's real variable names.
 - `justz lint` no longer reports a variable named `pwd` alone as a secret (`secret-interpolated`): ``pwd := `pwd` `` is the working directory.
   `DB_PWD` and `mysqlPwd` still count.
 
