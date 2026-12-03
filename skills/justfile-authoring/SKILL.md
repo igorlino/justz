@@ -101,7 +101,8 @@ Then ask **one batched question set** covering the variant and everything else t
 | What verification may run | A recipe or a test is the project's code | Inspection, plus the recipes you name that need no network and change no tracked file, such as the unit tests (step 5) |
 
 Ask before any file is created or moved.
-Script extraction is not on this list: it is a correctness default.
+Script extraction is not on this list in a new justfile: it is a correctness default.
+In an existing one, it is a row of the plan of edits (`references/shared-mechanics.md`).
 
 - Give each row exactly one default, so that "defaults" is a complete answer.
 - Skip a row the user's prompt already answered, and say which answer you took from it.

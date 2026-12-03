@@ -96,6 +96,10 @@ Three details that matter:
 - **`"$@"` is every recipe argument, not just the variadic.**
   A recipe declared `deploy env *rest:` sees `$1` as `env`, so `shift` past the named parameters before iterating, or you will treat them as forwarded input.
 - It is module-scoped, so adding it affects every recipe in that file.
+- **Not with a `windows-shell` of PowerShell or `cmd`.**
+  `"$@"` is a POSIX shell word, so a justfile that sets `set windows-shell := ["powershell.exe", …]` and forwards with `"$@"` breaks every forwarding recipe on Windows.
+  Before you add `set positional-arguments` to an existing justfile, look for `windows-shell` and `[windows]` recipes.
+  If there are any, leave the forwarding recipes as they are, or move their bodies to a `#!/usr/bin/env bash` recipe or a script, and say so.
 
 **`mod` behaviour that will surprise you** (verified on just 1.58.0; `justfile_directory()`, `source_directory()` and `[no-cd]` re-checked on 1.59.0):
 
@@ -114,6 +118,10 @@ Inline bodies cannot be syntax-checked, linted, unit-tested, or run without `jus
 
 **Extract** when a body has a `#!/usr/bin/env bash` shebang, shell control flow, more than one statement, or non-trivial quoting.
 **Keep inline** when it is a single tool invocation — `npm run build`, `{{py}} -m pytest "$@"`.
+
+In a justfile you write, extract by default.
+In a justfile that exists and works, moving its bodies is a large diff that the maintainers did not ask for and must review line by line.
+There, propose it as a row of the plan of edits, with the recipes it would touch, and default to extracting only the bodies you change anyway, such as a bug fix.
 
 ```just
 set positional-arguments

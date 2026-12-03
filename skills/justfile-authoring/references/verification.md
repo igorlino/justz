@@ -21,6 +21,10 @@ Tested on `just` 1.59.0, with an assignment that leaves a marker file:
 
 Older versions of `just` are not tested, and neither is a `dotenv-command` setting: treat both as "it runs".
 
+Other task runners have the same trap.
+`make -n` prints the commands of a target without running them, but `make` still expands every `$(shell …)` of the Makefile to read it, and runs the recipes of targets that remake an included file.
+Read a Makefile as text; treat `make -n` and `make -p` as execution.
+
 ## Three classes of command
 
 | Class | Commands | When |

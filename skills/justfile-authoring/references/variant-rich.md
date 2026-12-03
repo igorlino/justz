@@ -187,6 +187,15 @@ For each recipe write a description that says what it does, not just which tool 
   It writes the canonical order: groups (`core` first, then A to Z), commands A to Z, arguments (positional first, then flags A to Z), `env` rows by name, examples by `cmd`, `tags`, `seeAlso` and `tiers[].groups` A to Z.
   `justz fmt --check` writes nothing and exits `1` when the file is not formatted.
 
+- Check that the repository's own tools leave the registry alone, before you report the work done:
+
+  | Tool | Check | What goes wrong | Fix |
+  | --- | --- | --- | --- |
+  | Git | `git check-ignore -v config/commands.json` prints nothing | A rule such as `*.json` keeps the registry out of every commit, and nobody notices until another clone has no help | Add `!config/commands.json` after that rule in `.gitignore` |
+  | A formatter that runs on the whole repository, such as `prettier .` | Its config or ignore file names the registry | Prettier formats short arrays on one line, `justz fmt` does not, so the format check in CI fails on the registry | Add `config/commands.json` to `.prettierignore`, or the formatter's own ignore list: `justz fmt` owns the file |
+
+  Both are edits outside the justfile, so list them in the plan of edits.
+
 To start a new project instead of one file, `justz init --variant rich` (0.6.0 or newer) writes the justfile, the modules and a registry that already passes `justz check` and `justz fmt --check`; `--dry-run` lists the files first.
 It never overwrites.
 The label it gives a module is the module's key with a capital letter, a placeholder: `justz check` (0.12.0 or newer) warns about each one (`registry-label`) until you write what the group holds.
