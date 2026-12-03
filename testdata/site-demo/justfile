@@ -21,7 +21,7 @@ test pattern='' watch='false':
     @echo test {{ pattern }} {{ watch }}
 
 [doc('Deploy to an environment')]
-[group('deploy')]
+[group('core')]
 [arg('env', help='Target environment')]
 deploy env:
     @echo deploy {{ env }}

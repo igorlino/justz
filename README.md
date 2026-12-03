@@ -11,10 +11,8 @@ $ jz
 
   Core
     build               # Compile the project
-    test                # Run the test suite
-
-  deploy
     deploy              # Deploy to an environment
+    test                # Run the test suite
 
   Commands  (run without args to see sub-commands)
     tool                # Maintenance: clean build output and caches
