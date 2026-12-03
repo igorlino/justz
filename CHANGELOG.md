@@ -25,6 +25,9 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
   It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
 - The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.
+- In a `rich` or `local-rich` project, `justz help` lists the core commands under the `[group]` of their recipe, as it already did in a `native` project, so a flat justfile that groups its recipes no longer shows them in one long list.
+  It reads the headings with `just --dump`; a `[group('core')]` stays under Core.
+  The JSON of the expanded overview and of a command's zoom carries it as `heading`.
 - The view of a command shows its `example`, its own `examples` and the examples of the group that mention it as one list, sorted by command line, each command line once.
   Before, the `example` was hidden as soon as a group example mentioned the command; a command whose `example` is also a group example looks as it did.
   The `examples` array of `justz help <group> <command> -j` follows the same list.

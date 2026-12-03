@@ -27,6 +27,11 @@ There is no fallback script.
 `justz fmt` is the exception: it looks only in the current directory, or takes a path argument or `JUSTZ_CONFIG`, so run it from the project root.
 A committed registry wins over a personal `.just-local-rich.json`.
 
+A justfile that already exists does not have to move its recipes into modules to be grouped.
+A module is a group you run as `just <ns> <cmd>`; a `[group('…')]` on a root recipe is only a heading in the listing (0.12.0 or newer: `justz help` shows it for the core commands of a registry too).
+When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root, give each a `[group]`, and list them under `core` in the registry: their names stay, and the listing is still grouped.
+Move recipes into a module only for a new family of commands, or when the user accepts the renames.
+
 Nothing here is vendored.
 There is no `help.sh` to copy, keep identical across repos, or update: upgrading `justz` upgrades every repo.
 

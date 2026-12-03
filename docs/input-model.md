@@ -37,6 +37,19 @@ Decided in this order, first match wins:
 
 `justz doctor` will report the variant it found and the files it used.
 
+## Headings of core commands
+
+The summary and the full reference split the core commands under headings taken from the `[group]` attribute of each root recipe, in every variant.
+In `rich` and `local-rich`, `justz help` reads them with `just --dump`; when `just` cannot read the justfile, the help is shown without them.
+
+| `[group]` of the recipe | Listed under |
+| --- | --- |
+| None, or `core` in any case, in `rich` and `local-rich` | Core |
+| Any other name | That name, after Core, in alphabetical order |
+
+A heading only sorts the listing: the command still runs as `just <name>`, and the zoom, `jz` and completion find it by its name.
+The JSON carries it as `heading`.
+
 ## How `native` is rendered from the dump
 
 | Shown | Comes from |

@@ -24,7 +24,10 @@ type OverviewNode struct {
 // InventoryItem is one command of the expanded overview. Path is what a zoom
 // takes: a core command is its name alone.
 type InventoryItem struct {
-	Path      string   `json:"path"`
+	Path string `json:"path"`
+	// Heading is the display heading of a core command, from the [group]
+	// attribute of its recipe; empty for a command under Core.
+	Heading   string   `json:"heading,omitempty"`
 	Desc      string   `json:"desc"`
 	HasDetail bool     `json:"hasDetail"`
 	Tags      []string `json:"tags,omitempty"`
@@ -76,8 +79,11 @@ type ArgNode struct {
 
 // CommandNode describes one command.
 type CommandNode struct {
-	Path     string        `json:"path"`
-	Invoke   string        `json:"invoke"`
+	Path   string `json:"path"`
+	Invoke string `json:"invoke"`
+	// Heading is the display heading of a core command, from the [group]
+	// attribute of its recipe; empty for a command under Core.
+	Heading  string        `json:"heading,omitempty"`
 	Desc     string        `json:"desc"`
 	Detail   string        `json:"detail,omitempty"`
 	SeeAlso  []string      `json:"seeAlso,omitempty"`
@@ -112,7 +118,7 @@ func InventoryJSON(proj *Project) OverviewNode {
 	add := func(prefix string, g *Group) {
 		var items []InventoryItem
 		item := func(c Command, extra bool) {
-			items = append(items, InventoryItem{Path: prefix + c.Name, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
+			items = append(items, InventoryItem{Path: prefix + c.Name, Heading: c.Heading, Desc: c.Desc, HasDetail: strings.TrimSpace(c.Detail) != "", Tags: c.Tags, Extra: extra})
 		}
 		for _, c := range g.Commands {
 			item(c, false)
@@ -158,7 +164,7 @@ func CommandJSON(proj *Project, g *Group, c *Command) CommandNode {
 		path = g.Key + " " + c.Name
 	}
 	n := CommandNode{
-		Path: path, Invoke: proj.CLI + " " + path, Desc: c.Desc, Detail: c.Detail,
+		Path: path, Invoke: proj.CLI + " " + path, Heading: c.Heading, Desc: c.Desc, Detail: c.Detail,
 		Args: []ArgNode{}, Examples: []ExampleNode{},
 	}
 	n.SeeAlso = seeAlsoKeys(g, c)

@@ -2,7 +2,7 @@
 window.JUSTZ_DEMOS = [
   {
     "cmd": "jz",
-    "out": "\n  demo\n\n  Core\n    build               # Compile the project\n    deploy              # Deploy to an environment\n    test                # Run the test suite\n\n  Commands  (run without args to see sub-commands)\n    tool                # Maintenance: clean build output and caches\n\n  Run justz help --expanded for the full command reference."
+    "out": "\n  demo\n\n  Core\n    build               # Compile the project\n    test                # Run the test suite\n\n  deploy\n    deploy              # Deploy to an environment\n\n  Commands  (run without args to see sub-commands)\n    tool                # Maintenance: clean build output and caches\n\n  Run justz help --expanded for the full command reference."
   },
   {
     "cmd": "jzh clean",

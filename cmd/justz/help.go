@@ -22,7 +22,9 @@ Show the commands of the current project. They are read from its command
 registry (commands.json), else from the personal overlay
 (.just-local-rich.json), else from the justfile itself.
 
-  (no words)         A compact summary: core commands, then each group
+  (no words)         A compact summary: core commands, then each group. Core
+                     commands are listed under the [group] of their recipe,
+                     read through just --dump
   --expanded         The full reference: every group with its commands
   <group>            One group: its usage, commands, and the examples of the
                      group
@@ -139,16 +141,22 @@ func loadHelpProject(e env, cwd string) (*help.Project, error) {
 		return nil, fmt.Errorf("%s is not valid JSON: %v", path, err)
 	}
 	proj, err := help.FromRegistry(doc, filepath.Base(projectRootOf(path)))
-	if err != nil || !fromOverlay {
+	if err != nil {
 		return proj, err
 	}
-	// The overlay is a copy of what the justfile says, so the justfile decides
-	// whether a group lists itself when run with no command.
+	// The justfile gives the core commands their [group] headings. Without
+	// just, or with a justfile just cannot read, the help is shown without
+	// them.
 	var dump string
 	if justfile, ferr := shim.FindJustfile(cwd); ferr == nil {
 		dump, _ = e.runCmd("just", "--justfile", justfile, "--dump", "--dump-format", "json")
 	}
-	proj.CheckDispatchers([]byte(dump))
+	proj.ApplyHeadings([]byte(dump))
+	if fromOverlay {
+		// The overlay is a copy of what the justfile says, so the justfile
+		// decides whether a group lists itself when run with no command.
+		proj.CheckDispatchers([]byte(dump))
+	}
 	return proj, nil
 }
 
