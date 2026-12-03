@@ -67,6 +67,8 @@ There is no `help.sh` to copy, keep identical across repos, or update: upgrading
 
 Add `-j` (or `--json`) for machine-readable output (a command's zoom carries `detail`, `exits`, `env`, `tags` (left out when empty) and `seeAlso`, and a group's listing carries `hasDetail` per command; listings and the array printed for an ambiguous name do not), `-b` to browse with `fzf` (or a numbered menu).
 
+One exact word that is a top-level command opens that command, also when a group has a command of the same name: `justz help test` is the core `test`, and `justz help docs test` the other (0.12.0 or newer).
+
 The text `justz` itself prints from a registry or a justfile is made safe for a terminal (0.7.0 or newer).
 The output of `just` and of the recipes passes through unchanged.
 
