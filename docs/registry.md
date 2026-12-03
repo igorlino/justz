@@ -85,12 +85,13 @@ A registry has three places for an example.
 
 | Field | Holds | Shown in |
 | --- | --- | --- |
-| `example` of a command | One line, the most common call | The listings in wide mode, and first in the view of the command |
+| `example` of a command | One line, the most common call | The listings in wide mode, and the view of the command |
 | `examples` of a group (`cmd` and `desc` pairs) | The few calls a reader of the group needs first | The view of the group, and the view of each command they mention |
-| `examples` of a command (`cmd` and `desc` pairs) | The other ways to call one command, such as its modes | Only the view of the command (`justz help <group> <command>`), after its `example` |
+| `examples` of a command (`cmd` and `desc` pairs) | The other ways to call one command, such as its modes | Only the view of the command (`justz help <group> <command>`) |
 
 The view of a group never shows a command's own `examples`: that is what keeps it short for a command with many parameters.
-The view of a command lists a command line once; when a group example repeats the command's `example`, its `desc` is shown with it.
+The view of a command shows the three as one list, sorted by command line, so the shortest call of a kind comes first.
+It lists a command line once; when a group example repeats the command's `example`, its `desc` is shown with it.
 `justz check` reads all three with the same rules.
 
 Top level: `cli` (the shim name), `name` (the help heading) and `tiers` (which groups are listed under a labeled heading, with a `hint`).

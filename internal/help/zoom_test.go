@@ -137,8 +137,9 @@ func TestWithCLI(t *testing.T) {
 	}
 }
 
-// The zoom of a command lists its one-line example, then its own examples,
-// then the examples of the group that mention it, each command line once.
+// The zoom of a command lists its one-line example, its own examples and the
+// examples of the group that mention it as one list, sorted by command line,
+// each command line once.
 func TestCommandExamplesOrderAndDuplicates(t *testing.T) {
 	p := load(t, `{"cli":"dm","groups":{
 		"build":{"label":"B","commands":{
@@ -151,10 +152,10 @@ func TestCommandExamplesOrderAndDuplicates(t *testing.T) {
 	g := p.Group("build")
 	got := commandExamples(p, g, g.FindCommand("docker"), "build docker")
 	want := []Example{
-		{Cmd: "dm build docker --push", Desc: "build and push"},             // the example field; its description comes from the group example that repeats it
-		{Cmd: "dm build docker --dry-run", Desc: "see what would be built"}, // its own examples, in the order of the registry, which fmt sorts
-		{Cmd: "dm build docker --tag v2 --push", Desc: "a tagged push"},
-		{Cmd: "dm build docker", Desc: "plain"},
+		{Cmd: "dm build docker", Desc: "plain"},                             // from the group: the shortest call comes first
+		{Cmd: "dm build docker --dry-run", Desc: "see what would be built"}, // its own; the group example that repeats it is dropped
+		{Cmd: "dm build docker --push", Desc: "build and push"},             // the example field, with the description of the group example that repeats it
+		{Cmd: "dm build docker --tag v2 --push", Desc: "a tagged push"},     // its own
 	}
 	if len(got) != len(want) {
 		t.Fatalf("examples = %+v, want %+v", got, want)
@@ -195,7 +196,7 @@ func TestGroupViewLeavesOutACommandsOwnExamples(t *testing.T) {
 	if !strings.Contains(zoom, "just build docker --tag v2 --push") || !strings.Contains(zoom, "a tagged push") || !strings.Contains(zoom, "just build docker --push") {
 		t.Errorf("command view:\n%s", zoom)
 	}
-	if j := CommandJSON(p, g, c); len(j.Examples) != 2 || j.Examples[0].Cmd != "just build docker --tag v2 --push" || j.Examples[1].Cmd != "just build docker --push" {
+	if j := CommandJSON(p, g, c); len(j.Examples) != 2 || j.Examples[0].Cmd != "just build docker --push" || j.Examples[1].Cmd != "just build docker --tag v2 --push" {
 		t.Errorf("command JSON examples = %+v", j.Examples)
 	}
 }

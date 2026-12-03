@@ -58,6 +58,7 @@ A committed `commands.json` always wins over the overlay.
 - Hand-added `"values": [...]` lists are **kept** when you regenerate, so enum completion survives.
 - Multi-line `[doc]` text is cut to its first line.
 - `generate` never writes a `detail`, and a hand-added one is **lost** when you regenerate, unlike `values`.
+- The same holds for an `examples` list, of a group or of a command: `generate` writes only the `example` line of a recipe's doc, and a list added by hand is **lost** when you regenerate.
   Long text for a native justfile belongs in `#` comments above the recipe.
 
 ## Assess before treating the generated file as done

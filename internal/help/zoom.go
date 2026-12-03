@@ -312,12 +312,12 @@ func GroupView(proj *Project, g *Group, o Options) string {
 	return p.b.String()
 }
 
-// commandExamples are the examples shown in the zoom of a command, in this
-// order: the command's one-line example, the command's own examples, then the
-// examples of the group that mention the command, sorted. "just" is replaced
-// by the command prefix. A command line is listed once: when a later entry
-// repeats an earlier one, only its description is kept, if the earlier had
-// none.
+// commandExamples are the examples shown in the zoom of a command: its
+// one-line example, its own examples, and the examples of the group that
+// mention it. "just" is replaced by the command prefix. They are one list,
+// sorted by command line, so the shortest call of a kind comes first and the
+// order does not depend on which field holds an example. A command line is
+// listed once; it keeps the first description any of its entries has.
 func commandExamples(proj *Project, g *Group, c *Command, path string) []Example {
 	var out []Example
 	at := map[string]int{}
@@ -346,16 +346,12 @@ func commandExamples(proj *Project, g *Group, c *Command, path string) []Example
 	for _, e := range c.Examples {
 		add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
 	}
-	var fromGroup []Example
 	for _, e := range g.Examples {
 		if strings.Contains(e.Cmd, "just "+path+" ") || strings.HasSuffix(e.Cmd, "just "+path) {
-			fromGroup = append(fromGroup, Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
+			add(Example{Cmd: withCLI(proj.CLI, e.Cmd), Desc: e.Desc})
 		}
 	}
-	sort.SliceStable(fromGroup, func(i, j int) bool { return fromGroup[i].Cmd < fromGroup[j].Cmd })
-	for _, e := range fromGroup {
-		add(e)
-	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Cmd < out[j].Cmd })
 	return out
 }
 

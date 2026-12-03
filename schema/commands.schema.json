@@ -107,7 +107,7 @@
         "example": { "type": "string", "description": "A usage example, prefixed with the ellipsis mark. It is the one line the listings show." },
         "examples": {
           "type": "array",
-          "description": "The command's own worked examples. Only the zoom (justz help <group> <command>) shows them, after example and before the examples of the group that mention the command; the view of the group never does. Use it for the modes of a command with many parameters.",
+          "description": "The command's own worked examples. Only the zoom (justz help <group> <command>) shows them, in one list with example and the examples of the group that mention the command, sorted by command line; the view of the group never does. Use it for the modes of a command with many parameters.",
           "items": { "$ref": "#/definitions/example" }
         },
         "exits": {

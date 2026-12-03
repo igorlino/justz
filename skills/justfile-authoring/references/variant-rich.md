@@ -162,7 +162,7 @@ For each recipe write a description that says what it does, not just which tool 
 
 - A command's `example` holds one command: the one-line sample of the listings.
   Put any others in an `examples` list, each with a `desc`, where each one is checked: the group's, or the command's own (0.12.0 or newer).
-  The view of a group shows only the group's list; the zoom of a command shows its `example`, then its own `examples`, then the group examples that mention it, each command line once.
+  The view of a group shows only the group's list; the zoom of a command shows its `example`, its own `examples` and the group examples that mention it as one list, sorted by command line, each command line once.
   On 0.11.0 or older the command's own list is not shown, and the zoom hides the `example` once a group example mentions the command.
 
 - Run **`justz fmt`** after every edit.
@@ -202,7 +202,7 @@ The aim is that a reader sees the meaningful uses of a command and of a group; t
 
 | Field | How many | What goes in it | Shown in |
 | --- | --- | --- | --- |
-| The command's `example` | One, for every command that takes a value | The most common real call, with real values, combining the parameters a user would combine | The listings in wide mode; first in the zoom of the command |
+| The command's `example` | One, for every command that takes a value | The most common real call, with real values, combining the parameters a user would combine | The listings in wide mode; the zoom of the command |
 | The group's `examples` | At most one per command, about one per family of commands, and about twelve at most, so the list fits one screen | What a newcomer needs first, and the calls that chain commands into a workflow | The view of the group; the zoom of each command they mention |
 | The command's own `examples` (0.12.0 or newer) | None for most commands; one per distinct mode for the others | The modes of a command with many parameters: dry-run and apply, one target and all, an enum value that changes what the command does | Only the zoom of the command |
 

@@ -25,8 +25,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
   It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.
 - The `justfile-authoring` skill asks once: the recipes to add and the list of files to create are part of its one batched question, and it skips what your prompt already answered.
-- The view of a command shows its `example` first, then its own `examples`, then the examples of the group that mention it, each command line once.
-  Before, the `example` was hidden as soon as a group example mentioned the command.
+- The view of a command shows its `example`, its own `examples` and the examples of the group that mention it as one list, sorted by command line, each command line once.
+  Before, the `example` was hidden as soon as a group example mentioned the command; a command whose `example` is also a group example looks as it did.
   The `examples` array of `justz help <group> <command> -j` follows the same list.
 - A `rich` project written by `justz init` with `--module` has one `registry-label` warning per module, because each label is the module's name until you write it.
   It still has no errors.

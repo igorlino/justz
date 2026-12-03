@@ -27,9 +27,9 @@ registry (commands.json), else from the personal overlay
   <group>            One group: its usage, commands, and the examples of the
                      group
   [group] <command>  One command: how to invoke it, examples, options, details.
-                     The examples are the command's example, then its own
-                     examples, then the examples of the group that mention it;
-                     a command line is listed once
+                     The examples are the command's example, its own examples
+                     and the examples of the group that mention it, as one
+                     list sorted by command line; each is listed once
   --wide, -w         Add example columns (on by default from 100 columns)
   --json, -j         Print the same information as JSON for tools and agents.
                      With --expanded and no words: every command of the

@@ -127,7 +127,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 						}
 					}
 					if !shown {
-						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example in %s.examples uses it", a.Name, strings.Join(a.Values, "|"), textsafe.Line(g.Key)), Fix: "add an example that passes the flag"})
+						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example of %s uses it", a.Name, strings.Join(a.Values, "|"), textsafe.Line(path)), Fix: "add an example that passes the flag, in the group's examples or in the command's own"})
 					}
 				}
 			}

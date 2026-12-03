@@ -47,7 +47,7 @@ An unknown rule name in `justz-ignore` is reported by `lint` as `ignore-unknown-
 | `example-bare-command` | an example is the bare command, with no flags or arguments, so it shows nothing |
 | `example-single-flag` | an example only passes one boolean flag, which the argument rows already show |
 | `example-long-flag` | an example uses a long flag that has a short alias |
-| `example-enum-missing` | an argument declares `values`, but no example in the group uses it |
+| `example-enum-missing` | an argument declares `values`, but no example of the command uses it, in the group's `examples`, its `example` or its own `examples` |
 
 The four `example-*` rules are warnings for the `core` group.
 Every `example-*` rule reads the `examples` of a group, the `example` of a command and a command's own `examples`; a finding on the last names `<group>.<command>.examples`.
