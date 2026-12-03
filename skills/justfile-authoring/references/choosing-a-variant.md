@@ -29,6 +29,7 @@ Print a short assessment — facts, not prose — before proposing anything:
   namespaces         1 (flat)
   flag surfaces      none
   cross-cutting      none
+  grouping           7 root recipes, no [group], CI calls just test → no groups
   just version       1.59 → [group], [arg], --explain available
 
   Recommendation: the `rich` variant, if every machine that renders the help can

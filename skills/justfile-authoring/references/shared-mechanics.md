@@ -3,6 +3,31 @@
 Applies to both variants.
 Read after `references/choosing-a-variant.md` and alongside the chosen variant's reference.
 
+## Choosing how to group
+
+Grouping is a means: a reader should find a command on the first screen, and nobody's command should break.
+Read four signals in step 1, and print them in the assessment:
+
+| Signal | How to read it |
+| --- | --- |
+| How many public root recipes there are | `just --dump`, or `justz assess` |
+| Whether the justfile already has modules or `[group]`s | `mod` lines and `[group('…')]` attributes |
+| Whether something calls a recipe by name | Search CI workflows, hooks (`.pre-commit-config.yaml`, `.husky/`), scripts, `package.json`, a Makefile and the docs for `just <name>` |
+| Whether names carry a prefix | Families such as `android_build`, `android_run`, `android_test` |
+
+Then propose one of these, with the reason in one line:
+
+| Situation | Propose | Why |
+| --- | --- | --- |
+| About ten public recipes or fewer | No groups: every recipe in Core | The summary fits one screen; a group would only add a word to remember |
+| A new justfile, or recipes that nothing calls by name yet | Modules, `just <ns> <cmd>`, the layout `justz init` writes | Each group gets its own file, its own listing and its own names; nothing breaks |
+| A flat justfile whose recipes CI, hooks, scripts or docs call by name | Keep every name. In `rich`, a root group per `[group]`; in `native`, `[group]` alone, which `just --list` and `justz help` show as headings | Renaming breaks the callers; root groups give the help a label and a view per group without renaming |
+| A flat justfile with prefixed families and no callers | Root groups by default; modules as the alternative, with the renames listed (`android_build` becomes `just android build`) | Modules give shorter names, but every rename costs habits; let the user choose |
+| A justfile that already has modules | Keep them; group its flat recipes as above | A module is already a group and a name |
+
+Mixing is fine: modules for families of commands, Core for the daily ones, root groups for flat recipes that must keep their names.
+Root groups exist only in `rich` (0.12.0 or newer); the mechanics are in `references/variant-rich.md`.
+
 ## Namespace submodules (`mod`)
 
 Use `just`'s native `mod` system: one `.just` file per namespace under a `just/` directory, linked from the root justfile.
