@@ -45,7 +45,7 @@ A larger demo is in `testdata/help-reference/demo/config/commands.json`.
 | `args` | Arguments and flags: `name`, `desc`, optional `type` and `values` (for an enum). | **Options** |
 | `exits` | Map from exit code to meaning. | **Exit codes**; `exits` in JSON |
 | `env` | Environment variables the command reads: `name`, `desc`, `required`, `default`. A flag goes in `args`, a variable in `env`. | **Environment**; `env` in JSON |
-| `tags` | Free words for what it touches: `read-only`, `idempotent`, `destructive`, `production`, `spends`, `asks-first`, `long-running`, `needs-terminal`. | **Tags** line; `tags` in JSON |
+| `tags` | Free words for what it touches: `read-only`, `idempotent`, `destructive`, `production`, `spends`, `asks-first`, `long-running`, `needs-terminal`, `writes-files`. | **Tags** line; `tags` in JSON |
 | `seeAlso` | Related commands by key (`group.command`). | **See also**; verified by `justz check` |
 
 A command with no `tags` is not declared safe.

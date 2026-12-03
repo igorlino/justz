@@ -8,6 +8,7 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Added
 
+- The recommended tags gain `writes-files`: the command changes tracked files that `git` can restore, such as a formatter or a version bump.
 - Root groups: a group of the registry with `"root": true` holds root recipes that the justfile groups with `[group('<key>')]`.
   It has a label, shows as one line in the summary and has its own view, like a module, but its commands run by their own name, `just coverage`.
   A flat justfile can be grouped in the help without renaming its recipes.

@@ -28,8 +28,14 @@ There is no fallback script.
 A committed registry wins over a personal `.just-local-rich.json`.
 
 A justfile that already exists does not have to move its recipes into modules to be grouped.
-A module is a group you run as `just <ns> <cmd>`.
-A root group (0.12.0 or newer) is a group of root recipes, run as `just <cmd>`: the justfile gives each recipe a `[group('<key>')]`, and the registry lists them in a group with `"root": true` and a label.
+When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root, and choose between two ways to group them:
+
+| Way | When | What it costs |
+| --- | --- | --- |
+| `[group]` headings: a `[group('…')]` on each recipe, the entries stay in `core` | The default, while the summary fits one screen (about 20 root recipes or fewer) and each group name says what it holds | Nothing in the registry; `just --list` and `justz help` both show the headings |
+| Root groups (0.12.0 or newer): the registry lists the recipes of each `[group]` in a group with `"root": true` and a label | Only when the summary runs past one screen, or a group name says little (`misc`, `fix`) | Each recipe is listed in its group in the registry as well as in its `[group]`; `justz check` keeps the two in step (`registry-root-group`) |
+
+A root group shows as one line with its label in the summary, and has a view of its own; its commands still run as `just <cmd>`:
 
 ```json
 "quality": {
@@ -39,17 +45,11 @@ A root group (0.12.0 or newer) is a group of root recipes, run as `just <cmd>`: 
 }
 ```
 
-When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root.
-Group them with `[group]` headings, or, when the summary runs past one screen or the group names say little, with root groups: their names stay, and the help shows each root group as one line with its label, with a view of its own.
 "Choosing how to group" in `references/shared-mechanics.md` says which, and when to offer modules as well.
 Move recipes into a module only for a new family of commands, or when the user accepts the renames.
-Every recipe whose `[group]` is a root group is listed in that group and not in `core`; `justz check` reports any disagreement (`registry-root-group`).
 A root group must not share its name with a recipe: `justz help android` would show the group, and the `android` recipe only as `justz help android android`.
 When a `[group]` has a recipe's name, propose a new group name in the plan of edits, such as `android-app` for `[group('android')]`: a `[group]` is only a heading, so renaming it breaks no caller.
-A root group must not share its name with a recipe: `justz help android` would show the group, and the `android` recipe only as `justz help android android`.
-When a `[group]` has a recipe's name, propose a new group name in the plan of edits, such as `android-app` for `[group('android')]`: a `[group]` is only a heading, so renaming it breaks no caller.
-A `[group]` with no root group is shown as a plain heading over the core commands.
-On 0.11.0 or older, list them under `core`.
+On 0.11.0 or older, keep them under `core` with `[group]` headings.
 
 Nothing here is vendored.
 There is no `help.sh` to copy, keep identical across repos, or update: upgrading `justz` upgrades every repo.
@@ -119,6 +119,7 @@ For each recipe write a description that says what it does, not just which tool 
   | `asks-first` | Stops to ask for a confirmation before it acts |
   | `long-running` | Takes minutes, not seconds |
   | `needs-terminal` | Needs an interactive terminal (a prompt, a pager, a login) |
+  | `writes-files` | Changes files that git tracks, such as a formatter, a code generator or a version bump; `git` can undo it. Use `destructive` when nothing can |
 
   **Absence never means safe.**
   A command with no `tags`, or without `read-only`, is unknown, not harmless: never read a missing tag as a permission, and never require `read-only` of every command.

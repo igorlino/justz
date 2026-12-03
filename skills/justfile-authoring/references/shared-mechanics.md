@@ -21,7 +21,7 @@ Then propose one of these as the default, with the reason in one line:
 | --- | --- | --- |
 | About ten public recipes or fewer | No groups: every recipe in Core | The summary fits one screen; a group would only add a word to remember |
 | A new justfile, or recipes that nothing calls by name yet | Modules, `just <ns> <cmd>`, the layout `justz init` writes | Each group gets its own file, its own listing and its own names; nothing breaks |
-| A flat justfile whose names are called, with a short list and clear group names such as `test`, `release`, `docs` | `[group]` headings: a `[group]` on each recipe, nothing else | Names stay, `just --list` and `justz help` both show the groups, and the registry does not change |
+| A flat justfile whose names are called, with a short list (about 20 root recipes or fewer) and clear group names such as `test`, `release`, `docs` | `[group]` headings: a `[group]` on each recipe, nothing else; the default | Names stay, `just --list` and `justz help` both show the groups, and the registry does not change |
 | A flat justfile whose names are called, whose summary runs past one screen or whose group names say little (`misc`, `fix`) | In `rich`, a root group per `[group]`, with a label; in `native`, `[group]` headings | Names stay, and each group gets a label, one line in the summary and a view of its own (`references/variant-rich.md`) |
 | A justfile that already has modules | Keep them; group its flat recipes as above | A module is already a group and a name |
 
