@@ -39,7 +39,9 @@ A root group (0.12.0 or newer) is a group of root recipes, run as `just <cmd>`: 
 }
 ```
 
-When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root and group them with root groups: their names stay, and the help shows each group as one line with its label, with a view of its own.
+When CI, hooks or habits call `just test` and `just lint`, keep those recipes at the root.
+Group them with `[group]` headings, or, when the summary runs past one screen or the group names say little, with root groups: their names stay, and the help shows each root group as one line with its label, with a view of its own.
+"Choosing how to group" in `references/shared-mechanics.md` says which, and when to offer modules as well.
 Move recipes into a module only for a new family of commands, or when the user accepts the renames.
 Every recipe whose `[group]` is a root group is listed in that group and not in `core`; `justz check` reports any disagreement (`registry-root-group`).
 A `[group]` with no root group is shown as a plain heading over the core commands.
