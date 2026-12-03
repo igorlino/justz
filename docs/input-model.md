@@ -42,9 +42,30 @@ Decided in this order, first match wins:
 | Shown | Comes from |
 | --- | --- |
 | Group heading | The recipe's `[group]` attribute |
+| Group label | The module's doc, see [The label of a group](#the-label-of-a-group) |
 | Description | The recipe's `[doc]`, first line |
 | Example | A `[doc]` line starting with `example:`, text before a `\|` is the command |
 | Arguments | The recipe's `[arg(..., help=...)]` attributes. A flag is `-s, --long`, a positional is its name |
+
+## The label of a group
+
+A top-level module is a group.
+`justz help` in a `native` project, shell completion and `justz generate` take its label from the module's doc: the `[doc('…')]` attribute of the `mod` statement, or the comment line above it.
+`just` resolves which of the two applies, and a bare `[doc]` suppresses both.
+
+| The module's doc | Label |
+| --- | --- |
+| One line of 60 characters or fewer, after trimming | The doc |
+| None, empty, more than one line, or longer | The module's name |
+
+This is a check of shape, not of meaning.
+
+- For a block of comment lines, `just` keeps only the last line, so that line becomes the label.
+  Write one line above a `mod`.
+- The doc of a `[private]` module is in the dump, and is used like any other.
+- An overlay already on disk keeps its labels until `justz generate` runs again.
+
+The rule is tested on dumps from `just` 1.37.0 and 1.59.0.
 
 ## What the old generator did, and what we do differently
 

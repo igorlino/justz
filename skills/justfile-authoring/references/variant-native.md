@@ -33,6 +33,8 @@ build:
 
   An **ungrouped** `mod` is listed above every group heading, so group them if placement matters.
 
+  `justz help` and `justz generate` (0.12.0 or newer) show that doc as the label of the module's group when it is one line of 60 characters or fewer.
+
 ## 2. Ordering: `--unsorted` is mandatory
 
 `just --list` sorts recipes *and* groups alphabetically.

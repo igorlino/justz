@@ -40,7 +40,7 @@ Run `justz --help` for the list and `justz <command> --help` for the full text o
 | --- | --- |
 | `justz init [dir]` | Scaffold a self-documenting justfile. `--variant rich\|native` (default `rich`), `--name`, `--module` (repeatable), `--dry-run`. Never overwrites; refuses and exits `1` if any file exists. |
 | `justz fmt [path]` | Sort the registry into its canonical order. `--check` writes nothing and exits `1` if unsorted. Looks in the current directory, or takes a path or `$JUSTZ_CONFIG`. |
-| `justz generate [path]` | Build the personal `.just-local-rich.json` from the justfile's `[doc]` and `[arg]` attributes. `--stdout` writes nothing. Refuses to write a file that git tracks. |
+| `justz generate [path]` | Build the personal `.just-local-rich.json` from the justfile's `[doc]` and `[arg]` attributes. A module's doc becomes the label of its group, see [input-model.md](input-model.md#the-label-of-a-group). `--stdout` writes nothing. Refuses to write a file that git tracks. |
 | `justz schema` | Print the JSON Schema of `commands.json`. |
 
 ## Shell and machine

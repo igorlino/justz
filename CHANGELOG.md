@@ -6,6 +6,12 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Changed
+
+- `justz generate`, and `justz help` and shell completion in a `native` project, take the label of a group from the doc of its module (the `[doc]` of the `mod` statement, or the comment above it) when that is one line of 60 characters or fewer.
+  Before, the label was the module's name.
+  An overlay on disk keeps its labels until `justz generate` runs again.
+
 ## 0.11.0 - 2026-11-23
 
 ### Added
