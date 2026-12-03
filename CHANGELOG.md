@@ -27,6 +27,9 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Changed
 
+- `justz fmt`, and the help that reads a registry, keep positional arguments in the order they are written, which is the order a caller types them.
+  Before, they were sorted A to Z, so `deploy <target> <env>` was documented as `<env> <target>`.
+  A registry that `justz fmt` already sorted keeps the wrong order: put its positional arguments back in calling order once.
 - `variadic-interpolation` can be silenced on one recipe with `[metadata('justz-ignore', 'variadic-interpolation')]`, for a recipe that keeps `{{ args }}` because the justfile's `windows-shell` is PowerShell or `cmd`, which cannot expand `"$@"`.
 - The `justfile-authoring` skill no longer runs a recipe, an example or the project's tests to verify its work without your yes.
   It verifies with commands that only inspect, since bare `just` and `just check` run every backtick assignment of a justfile.

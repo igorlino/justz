@@ -151,3 +151,19 @@ func TestCanonicalSortsACommandsOwnExamples(t *testing.T) {
 		t.Errorf("an extra's examples are not sorted by cmd:\n%s", out)
 	}
 }
+
+// The order of positional arguments is the order a caller types them, so it
+// is kept; only the flags are sorted.
+func TestCanonicalKeepsTheOrderOfPositionalArguments(t *testing.T) {
+	out := string(canonical(t, []byte(`{"groups":{"core":{"commands":{"deploy":{"desc":"d","args":[
+	  {"name":"-v, --verbose","desc":"v"},{"name":"<target>","desc":"t"},{"name":"<env>","desc":"e"},{"name":"*rest","desc":"r"},{"name":"-a","desc":"a"}]}}}}}`)))
+	var order []int
+	for _, n := range []string{`"<target>"`, `"<env>"`, `"*rest"`, `"-a"`, `"-v, --verbose"`} {
+		order = append(order, strings.Index(out, n))
+	}
+	for i := 1; i < len(order); i++ {
+		if order[i-1] < 0 || order[i-1] > order[i] {
+			t.Fatalf("arguments are not <target>, <env>, *rest, -a, -v:\n%s", out)
+		}
+	}
+}

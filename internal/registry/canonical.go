@@ -14,8 +14,8 @@ import (
 //
 //   - groups: "core" first, then the other keys A to Z
 //   - commands and extra in each group: keys A to Z
-//   - args of each command: positional arguments first, then flags, each
-//     ignoring case
+//   - args of each command: positional arguments first, in the order they
+//     are written, then flags A to Z, ignoring case
 //   - exits of a command: by numeric code, keys that are not codes last
 //   - env of a command: by name
 //   - tags of a command: A to Z
@@ -170,8 +170,10 @@ func sortValues(arr *orderedjson.Value) {
 	sort.SliceStable(arr.Arr, func(i, j int) bool { return compare(arr.Arr[i], arr.Arr[j]) < 0 })
 }
 
-// argKey builds the sort key of an argument from its name:
-// flags (starting with a dash) sort after positional arguments.
+// argKey builds the sort key of an argument from its name: positional
+// arguments first, in the order they are written, then flags A to Z. The order
+// of positional arguments is the order a caller types them, so it is never
+// sorted (the sort is stable, and they all share one key).
 func argKey(arg *orderedjson.Value) []string {
 	name := ""
 	if n := arg.Get("name"); n != nil && n.Kind == orderedjson.String {
@@ -181,8 +183,7 @@ func argKey(arg *orderedjson.Value) []string {
 		clean := strings.TrimLeft(name, "-")
 		return []string{"1", asciiLower(clean), clean, name}
 	}
-	stripped := strings.TrimLeft(name, "[]<*+")
-	return []string{"0", asciiLower(stripped), name}
+	return []string{"0"}
 }
 
 func lessKey(a, b []string) bool {

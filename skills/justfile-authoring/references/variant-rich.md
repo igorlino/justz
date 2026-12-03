@@ -190,7 +190,7 @@ For each recipe write a description that says what it does, not just which tool 
   On 0.11.0 or older the command's own list is not shown, and the zoom hides the `example` once a group example mentions the command.
 
 - Run **`justz fmt`** after every edit.
-  It writes the canonical order: groups (`core` first, then A to Z), commands A to Z, arguments (positional first, then flags A to Z), `env` rows by name, examples by `cmd`, `tags`, `seeAlso` and `tiers[].groups` A to Z.
+  It writes the canonical order: groups (`core` first, then A to Z), commands A to Z, arguments (positional first, in the order you wrote them, then flags A to Z), `env` rows by name, examples by `cmd`, `tags`, `seeAlso` and `tiers[].groups` A to Z.
   `justz fmt --check` writes nothing and exits `1` when the file is not formatted.
 
 - Check that the repository's own tools leave the registry alone, before you report the work done:
