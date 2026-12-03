@@ -89,5 +89,6 @@ An extra entry's examples are not checked.
 
 The secret rules read names only.
 They never read, print or store a value.
+A name that is `pwd` alone, as in ``pwd := `pwd` ``, is the working directory and is not secret-like; `DB_PWD` is.
 
 The authoritative list for your version is `justz check --help` and `justz lint --help`.
