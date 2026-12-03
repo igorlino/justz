@@ -47,8 +47,8 @@ In `rich` and `local-rich`, `justz help` reads them with `just --dump`; when `ju
 | None, or `core` in any case, in `rich` and `local-rich` | Core |
 | Any other name | That name, after Core, in alphabetical order |
 
-A heading only sorts the listing: the command still runs as `just <name>`, and the zoom, `jz` and completion find it by its name.
-The JSON carries it as `heading`.
+A heading only sorts the text listing: the command still runs as `just <name>`, and the zoom, `jz` and completion find it by its name.
+The JSON does not carry it.
 
 ## How `native` is rendered from the dump
 

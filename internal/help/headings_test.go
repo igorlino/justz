@@ -49,14 +49,9 @@ func TestApplyHeadingsGroupsTheCoreCommands(t *testing.T) {
 		t.Errorf("the expanded view has no heading:\n%s", e)
 	}
 
-	inv := InventoryJSON(p)
-	for _, it := range *inv.Commands {
-		if it.Path == "build" && it.Heading != "quality" || it.Path == "help" && it.Heading != "" {
-			t.Errorf("inventory item %+v", it)
-		}
-	}
-	if n := CommandJSON(p, p.Core, p.Core.FindCommand("test")); n.Heading != "tests" {
-		t.Errorf("command JSON heading = %q", n.Heading)
+	// The headings are a way to lay out the text. The JSON does not carry them.
+	if n := CommandJSON(p, p.Core, p.Core.FindCommand("test")); n.Path != "test" {
+		t.Errorf("command JSON path = %q", n.Path)
 	}
 }
 

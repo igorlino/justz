@@ -91,7 +91,6 @@ Do not scrape the text tables, and do not read `commands.json` or `just --list` 
 | --- | --- |
 | `path` | What a zoom takes and what `just` runs: `build`, or `tool clean`. |
 | `extra` | `true` for an entry that is documented but does not run as `just <path>`. Left out otherwise. |
-| `heading` | The display heading of a core command, from the `[group]` attribute of its recipe. Left out for a command listed under Core. It only sorts the listing: the command still runs as `just <path>`. |
 | `desc` | The one-line description. Empty when the recipe has none. |
 | `hasDetail` | The zoom has a `detail`. |
 | `tags` | What the command claims to touch. Left out when it declares none. |
