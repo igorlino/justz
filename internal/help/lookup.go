@@ -1,6 +1,7 @@
 package help
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/igorlino/justz/internal/registry"
@@ -130,6 +131,9 @@ func (p *Project) Lookup(terms ...string) (Outcome, []Row) {
 	case 1:
 		return Found, found
 	}
+	// Listed by what is typed, so the group of a module named core, whose key
+	// is mod:core, sorts as core.
+	sort.SliceStable(found, func(i, j int) bool { return found[i].Path() < found[j].Path() })
 	return Ambiguous, found
 }
 

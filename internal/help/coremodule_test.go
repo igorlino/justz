@@ -120,3 +120,21 @@ func TestViewsOfAModuleNamedCore(t *testing.T) {
 		t.Errorf("overview groups = %+v", inv.Groups)
 	}
 }
+
+// An ambiguous name is listed by path, so the module named core sorts as core
+// and not as its key, mod:core.
+func TestAmbiguousRowsSortByPath(t *testing.T) {
+	p := load(t, `{"cli":"just","groups":{
+	  "core":{"commands":{"ci":{"desc":"Pipeline"}}},
+	  "gateway":{"label":"Gateway","commands":{"test":{"desc":"Gateway tests"}}},
+	  "mod:core":{"label":"Engine","commands":{"test":{"desc":"Engine tests"}}},
+	  "alpha":{"label":"Alpha","commands":{"test":{"desc":"Alpha tests"}}}}}`)
+	got, rows := p.Lookup("test")
+	var paths []string
+	for _, r := range rows {
+		paths = append(paths, r.Path())
+	}
+	if got != Ambiguous || strings.Join(paths, "|") != "alpha test|core test|gateway test" {
+		t.Errorf("outcome %v, paths %v", got, paths)
+	}
+}
