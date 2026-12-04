@@ -461,7 +461,7 @@ func registryRules(in Input, items []item) []Finding {
 		e, ok := byPath[pathOf(it.Group, it.Name)]
 		subject := "just " + it.Path
 		if !ok {
-			out = append(out, Finding{Rule: RuleRegistryMissing, Severity: Error, Subject: subject, Message: "missing from the registry", Fix: missingFix(it.Group)})
+			out = append(out, Finding{Rule: RuleRegistryMissing, Severity: Error, Subject: subject, Message: "missing from the registry", Fix: missingFix(in.Variant, it.Group)})
 			continue
 		}
 		if it.R.Doc != nil && e.HasDesc && strings.TrimSpace(*it.R.Doc) != "" && strings.TrimSpace(textsafe.Line(docFor(in.Variant, *it.R.Doc))) != strings.TrimSpace(e.Desc) {
@@ -515,13 +515,17 @@ func registryRules(in Input, items []item) []Finding {
 	return out
 }
 
-// missingFix says where a recipe goes in the registry. The group of a module
-// named core has a key of its own, since "core" is the top-level commands.
-func missingFix(group string) string {
-	if group == registry.CoreModuleKey {
-		return fmt.Sprintf("add it to commands.json in the group %q, the key for a module named core (or regenerate the overlay with: justz generate)", registry.CoreModuleKey)
+// missingFix says how a recipe gets into the documentation. A local overlay is
+// written by justz generate; a registry is edited by hand, and the group of a
+// module named core has a key of its own, since "core" is the top-level commands.
+func missingFix(variant, group string) string {
+	if variant == "local-rich" {
+		return "regenerate the overlay with: justz generate"
 	}
-	return "add it to commands.json (or regenerate the overlay with: justz generate)"
+	if group == registry.CoreModuleKey {
+		return fmt.Sprintf("add it to commands.json in the group %q, the key for a module named core", registry.CoreModuleKey)
+	}
+	return "add it to commands.json"
 }
 
 // path is how the entry's recipe is run, after just: the key alone for core
