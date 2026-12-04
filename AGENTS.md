@@ -22,6 +22,8 @@ Read [docs/for-agents.md](docs/for-agents.md): the JSON contract, the exit codes
 | Format Go files | `just fmt` |
 | Lint the Markdown files | `just md-lint` |
 | Fix the Markdown files | `just md-fix` |
+| ShellCheck the shell scripts | `just sh-lint` |
+| Check the skill versions of a pending release | `just release-check` |
 | Trial the skills on public repositories | the `trial-run` skill in `.agents/skills/`, with `scripts/trial.sh` |
 
 Run `just ci` before you say a change is done.
@@ -55,6 +57,13 @@ Run `just ci` before you say a change is done.
   Wait for CI on the pull request.
   A test that needs a capability a system may lack (a working `bash`, symlinks, a Unix `PATH`) skips when it is missing and says why.
   On a Windows runner, the `bash` on `PATH` can be the WSL launcher with no distribution installed.
+- **Raise skill versions when you prepare a release, not in each pull request.**
+  The release PR moves the Unreleased entries of `CHANGELOG.md` under the new version.
+  It sets that version in `.claude-plugin/plugin.json` and in the `justz-cli` skill; `just test` fails when either differs from the latest release heading.
+  Claude Code skips a plugin update while the version in `plugin.json` is unchanged, so a forgotten bump leaves plugin users on the old skills.
+  It raises the `metadata.version` of any other skill whose files changed since the last tag; `just release-check` fails when one kept its version.
+- **Keep a `SKILL.md` frontmatter valid YAML**, with a quoted SemVer `metadata.version`.
+  `just test` parses it as an agent's loader does.
 - **Do not copy real output by hand.**
   Run the binary on a fixture in `testdata/` and paste what it prints.
 - `justz` never reads, stores or injects secrets, and never edits a user's justfile, PATH or shell startup files.

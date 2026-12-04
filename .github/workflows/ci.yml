@@ -22,6 +22,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # release-check compares with the last release tag
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -30,6 +32,9 @@ jobs:
         with:
           version: 0.3.5
           install-only: true
+      # The Ubuntu image ships ShellCheck; the macOS one does not.
+      - if: runner.os == 'macOS'
+        run: brew install shellcheck
       - run: just ci
 
   # Runs the shim collision checks with the real binary in a clean container.

@@ -28,6 +28,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # 0. A skill whose files changed since the last release needs a higher
+      # version. CI checks the pull request that prepared the release; this
+      # stops a tag pushed without one.
+      - run: sh scripts/release-check.sh
+
       # 1. Build everything and upload it to a draft release.
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
