@@ -22,6 +22,7 @@ Read [docs/for-agents.md](docs/for-agents.md): the JSON contract, the exit codes
 | Format Go files | `just fmt` |
 | Lint the Markdown files | `just md-lint` |
 | Fix the Markdown files | `just md-fix` |
+| Trial the skills on public repositories | the `trial-run` skill in `.claude/skills/`, with `scripts/trial.sh` |
 
 Run `just ci` before you say a change is done.
 
@@ -33,6 +34,7 @@ Run `just ci` before you say a change is done.
 | `internal/` | One package per feature: `help`, `check`, `lint`, `shim`, `registry`, `scaffold`... |
 | `schema/commands.schema.json` | The JSON Schema of the registry |
 | `skills/` | The `justz-cli` and `justfile-authoring` agent skills |
+| `.claude/skills/` | Skills for working on this repository. `metadata.internal: true` keeps them out of `npx skills add` |
 | `docs/` | User documentation. `docs/design/` holds design notes |
 | `testdata/` | Fixtures. `testdata/variants/` has one project per documentation variant, and `testdata/site-demo/` is the project of the website demo |
 
@@ -46,6 +48,12 @@ Run `just ci` before you say a change is done.
   `just test` fails when a command or rule is undocumented, or when the README or a `SKILL.md` grows past its budget.
 - **Rule ids, JSON fields and exit codes are a contract.**
   Add fields; do not rename or remove them.
+- **Prefer a `check` or `lint` rule that reads a fact `just --dump` or the registry states**: an attribute, a field, a parameter, an interpolation.
+  A rule that guesses what a recipe does from its shell text misses what the scripts it calls do, so it is at most a warning with a `justz-ignore` opt-out.
+  A rule id cannot be removed once released, so drop a doubtful rule before the release.
+- **`just ci` on Linux does not cover Windows or macOS.**
+  Wait for CI on the pull request.
+  A test that runs a shell, makes a symlink or builds a Unix `PATH` skips on Windows and says why: the `bash` a Windows runner finds can be the WSL launcher.
 - **Do not copy real output by hand.**
   Run the binary on a fixture in `testdata/` and paste what it prints.
 - `justz` never reads, stores or injects secrets, and never edits a user's justfile, PATH or shell startup files.
