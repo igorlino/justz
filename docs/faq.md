@@ -62,6 +62,16 @@ No. You keep your justfile.
 `justz` adds a layer around it.
 See [Ecosystem](ecosystem.md).
 
+## Why `just`, and not `make` or npm scripts?
+
+`just` is a command runner, `make` is a build system, and npm scripts cover only the JavaScript part of a repository.
+The comparison, and when to keep the tool you have: [Why just and justz](why.md).
+
+## Why add `justz` to `just`?
+
+For grouped help, a check that fails CI when the docs drift, and JSON for agents, once a project has more commands than one screen.
+See [Why just and justz](why.md#what-justz-adds-to-just).
+
 ## Does `justz` touch my secrets?
 
 No. It never reads, stores or injects credentials.

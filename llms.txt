@@ -7,6 +7,7 @@ Agents: start with "For agents". Every reporting command prints JSON with `--jso
 ## Docs
 
 - [For agents](https://raw.githubusercontent.com/igorlino/justz/main/docs/for-agents.md): the JSON contract, safety tags, and the workflow before running a project's command
+- [Why just and justz](https://raw.githubusercontent.com/igorlino/justz/main/docs/why.md): when to use them instead of `make`, npm scripts, a Taskfile or plain `just`, and what they cost
 - [Getting started](https://raw.githubusercontent.com/igorlino/justz/main/docs/getting-started.md): install, look at a project, check it, scaffold one
 - [Command reference](https://raw.githubusercontent.com/igorlino/justz/main/docs/commands.md): every command and flag
 - [Variants](https://raw.githubusercontent.com/igorlino/justz/main/docs/variants.md): `rich`, `native` and `local-rich`, what each gives and how to choose
