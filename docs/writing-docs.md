@@ -18,6 +18,7 @@ Other pages link to that page; they do not restate it.
 | An install method or a version requirement | [installation.md](installation.md) | |
 | A symptom and its fix | [faq.md](faq.md) | |
 | The pitch, the quickstart or the ways to type a command | the README, then the same section of `site/index.html` | let the website and the README disagree |
+| The banner at the top of the README | `scripts/banner.py`, then run it as its first lines say | edit `docs/assets/banner.svg` by hand |
 | An example shown in the website terminal | the list of runs in `scripts/sitedemo.go` or the project in `testdata/site-demo`, then `just site-demo` | edit `site/demo.js` by hand |
 | The one-sentence description of `justz` | the README, then the title, description and headline of `site/index.html`, and the first paragraph of `llms.txt` | |
 | A page for users added to `docs/` | the Documentation table of the README, the same list on the website, and `llms.txt` | |

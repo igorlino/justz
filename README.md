@@ -1,5 +1,7 @@
 # justz
 
+![justz](docs/assets/banner.svg)
+
 **Make a justfile discoverable and keep its documentation honest.**
 `justz` is a single-binary CLI that sits next to [`just`](https://github.com/casey/just): it shows a project's commands as a grouped, searchable reference, and it fails CI when the docs and the recipes drift apart.
 You keep your justfile.
@@ -166,7 +168,7 @@ Machine-readable index: [`llms.txt`](llms.txt).
 | [Command reference](docs/commands.md) | look up a command, flag, JSON output or exit code |
 | [Variants](docs/variants.md) | choose where the documentation lives: a registry, or the justfile alone |
 | [The command registry](docs/registry.md) | write `commands.json`: `detail`, `args`, `exits`, `env`, `tags`, `seeAlso` |
-| [Checks and lint rules](docs/checks.md) | understand a `check` or `lint` finding, or silence one |
+| [Checks and lint rules](docs/checks.md) | understand or silence a `check` or `lint` finding |
 | [Hooks and CI](docs/hooks-and-ci.md) | run `justz check` on commit and in GitHub Actions |
 | [Shims](docs/shims.md) | pin a short command such as `tz` to a project |
 | [For agents](docs/for-agents.md) | wire `justz` into an AI agent, or read the JSON contract |
