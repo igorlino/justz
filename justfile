@@ -126,6 +126,31 @@ banner-check:
 site-demo-check:
     @echo "site-demo-check: skipped on Windows"
 
-[doc('Everything CI runs: format check, Markdown lint, vet, test, build, install script, hook script')]
+[doc('Run ShellCheck on every shell script git tracks')]
 [group('check')]
-ci: fmt-check md-lint vet test build site-demo-check banner-check test-install test-hook
+[unix]
+sh-lint:
+    @command -v shellcheck >/dev/null || { echo "shellcheck not found: install it, see https://github.com/koalaman/shellcheck#installing" >&2; exit 1; }
+    git ls-files -z '*.sh' | xargs -0 shellcheck
+
+[doc('Run ShellCheck on every shell script (skipped on Windows)')]
+[group('check')]
+[windows]
+sh-lint:
+    @echo "sh-lint: skipped on Windows"
+
+[doc('Fail when a pending release keeps the version of a skill whose files changed (needs the release tags)')]
+[group('check')]
+[unix]
+release-check:
+    sh scripts/release-check.sh
+
+[doc('Fail when a pending release keeps the version of a changed skill (skipped on Windows)')]
+[group('check')]
+[windows]
+release-check:
+    @echo "release-check: skipped on Windows"
+
+[doc('Everything CI runs: format check, Markdown lint, ShellCheck, vet, test, build, install script, hook script, skill versions')]
+[group('check')]
+ci: fmt-check md-lint sh-lint vet test build site-demo-check banner-check test-install test-hook release-check
