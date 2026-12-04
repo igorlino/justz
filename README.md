@@ -1,6 +1,6 @@
 # justz
 
-![justz](docs/assets/banner.svg)
+![justz banner. A terminal runs justz help deploy, which shows the deploy command's description, its tags asks-first and production, an example and its env option. Then justz check reports no problems.](docs/assets/banner.svg)
 
 **Make a justfile discoverable and keep its documentation honest.**
 `justz` is a single-binary CLI that sits next to [`just`](https://github.com/casey/just): it shows a project's commands as a grouped, searchable reference, and it fails CI when the docs and the recipes drift apart.

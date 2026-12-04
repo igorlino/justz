@@ -1,0 +1,28 @@
+# The project of the README banner: docs/assets/banner.txt is real output of
+# justz here, and TestBannerTranscript fails when the two drift apart.
+# After a change, edit banner.txt and run scripts/banner.py.
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+mod tool 'tool.just'
+
+_default:
+    @justz help
+
+[doc('Compile the project')]
+[group('core')]
+build:
+    @echo build
+
+[doc('Run the test suite')]
+[group('core')]
+[arg('pattern', short='k', help='Filter tests by name pattern')]
+[arg('watch', long='watch', short='w', value='true', help='Re-run on file changes')]
+test pattern='' watch='false':
+    @echo test {{ pattern }} {{ watch }}
+
+[doc('Deploy to an environment')]
+[group('core')]
+[confirm('Deploy?')]
+[arg('env', help='Target environment')]
+deploy env:
+    @echo deploy {{ env }}

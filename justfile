@@ -108,6 +108,18 @@ site-demo-check: build
     go run scripts/sitedemo.go
     git diff --exit-code site/demo.js
 
+[doc('Fail when the terminal of the README banner is no longer real output')]
+[group('check')]
+[unix]
+banner-check: build
+    go run scripts/bannercheck.go
+
+[doc('Fail when the README banner is stale (skipped on Windows, where the binary is justz.exe)')]
+[group('check')]
+[windows]
+banner-check:
+    @echo "banner-check: skipped on Windows"
+
 [doc('Fail when site/demo.js is stale (skipped on Windows, where the binary is justz.exe)')]
 [group('check')]
 [windows]
@@ -116,4 +128,4 @@ site-demo-check:
 
 [doc('Everything CI runs: format check, Markdown lint, vet, test, build, install script, hook script')]
 [group('check')]
-ci: fmt-check md-lint vet test build site-demo-check test-install test-hook
+ci: fmt-check md-lint vet test build site-demo-check banner-check test-install test-hook

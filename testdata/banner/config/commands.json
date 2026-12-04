@@ -1,0 +1,62 @@
+{
+  "name": "demo",
+  "groups": {
+    "core": {
+      "label": "Core",
+      "commands": {
+        "build": {
+          "desc": "Compile the project"
+        },
+        "deploy": {
+          "desc": "Deploy to an environment",
+          "tags": [
+            "asks-first",
+            "production"
+          ],
+          "examples": [
+            {
+              "desc": "Release to production",
+              "cmd": "just deploy prod"
+            }
+          ],
+          "args": [
+            {
+              "name": "<env>",
+              "desc": "Target environment",
+              "values": [
+                "staging",
+                "prod"
+              ]
+            }
+          ]
+        },
+        "test": {
+          "desc": "Run the test suite",
+          "args": [
+            {
+              "name": "-k <pattern>",
+              "desc": "Filter tests by name pattern"
+            },
+            {
+              "name": "-w, --watch",
+              "desc": "Re-run on file changes"
+            }
+          ]
+        }
+      }
+    },
+    "tool": {
+      "label": "Maintenance: clean build output and caches",
+      "commands": {
+        "clean": {
+          "desc": "Remove build output and caches",
+          "detail": "Deletes the dist directory and the build cache. The next build starts from nothing.",
+          "tags": [
+            "destructive",
+            "idempotent"
+          ]
+        }
+      }
+    }
+  }
+}

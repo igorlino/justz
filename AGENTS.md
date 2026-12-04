@@ -36,7 +36,7 @@ Run `just ci` before you say a change is done.
 | `skills/` | The `justz-cli` and `justfile-authoring` agent skills |
 | `.agents/skills/` | Skills for working on this repository, for any agent; `.claude/skills` links to it for Claude Code (on Windows, only with git's `core.symlinks`). `metadata.internal: true` keeps them out of `npx skills add` |
 | `docs/` | User documentation. `docs/design/` holds design notes |
-| `testdata/` | Fixtures. `testdata/variants/` has one project per documentation variant, and `testdata/site-demo/` is the project of the website demo |
+| `testdata/` | Fixtures. `testdata/variants/` has one project per documentation variant, `testdata/site-demo/` is the project of the website demo, and `testdata/banner/` the one of the README banner |
 
 ## Rules
 

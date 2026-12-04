@@ -1,0 +1,14 @@
+$ justz help deploy
+
+  just deploy
+  ──
+  Deploy to an environment
+  Tags: asks-first, production
+  Examples
+    Release to production
+    $ just deploy prod
+  Options
+    <env>  Target environment (staging|prod)
+
+$ justz check
+ok: 4 public recipes checked (rich), no problems
