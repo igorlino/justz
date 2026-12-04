@@ -40,11 +40,12 @@ Skip a repository already in the inventory unless the batch is the regression se
 ## 2. Set up
 
 ```bash
-scripts/trial.sh setup <name> <owner/repo>
+scripts/trial.sh setup <name> <owner/repo> [commit]
 ```
 
-It clones the last 100 commits, builds `justz` from this checkout, copies both skills and creates the empty `log.md`, under `$JUSTZ_TRIALS` (default `${TMPDIR:-/tmp}/justz-trials`).
-A rerun of the same repository gets a new name, such as `<name>2`: never reuse a folder.
+It confirms the repository is public, clones the last 100 commits (or the full `commit` hash given, as the regression set does), builds `justz` from this checkout, copies both skills and creates the empty `log.md`.
+Trials live under `$JUSTZ_TRIALS`, by default `~/.cache/justz-trials`, a folder of your own.
+A rerun of the same repository gets a new name, such as `<name>2`: setup refuses a name that exists.
 
 ## 3. Launch
 
@@ -62,8 +63,14 @@ The agent stops once, with an assessment and one batched question.
 | A second question after the plan, with recommendations | `defaults: take your recommendations` |
 | A choice the batch is meant to test (`native`, modules, a CI job) | That choice, and record it |
 
-Before you answer, check each factual claim it makes about `justz` or about a bug in the repository: run the command yourself.
-A trial agent can be wrong in the same confident tone as when it is right.
+Before you answer, check each factual claim it makes about `justz` or about a bug in the repository, because a trial agent can be wrong in the same confident tone as when it is right.
+
+| Claim about | Check it with |
+| --- | --- |
+| `justz` | `justz` on the clone, built for the trial: `help`, `check`, `lint`, `assess` |
+| The repository's recipes or scripts | Reading them: the files, `just --dump`, `just --show <recipe>` |
+
+Never run a recipe, a script or a build of the repository to check a claim, not even one that looks harmless: you would run it with your own credentials.
 Never approve a command that uses the network, a credential, or a recipe that changes anything outside its clone.
 
 ## 5. Check
@@ -72,8 +79,11 @@ Never approve a command that uses the network, a credential, or a recipe that ch
 scripts/trial.sh check <name>
 ```
 
-It runs `justz check --strict`, `lint` and `fmt --check` on what the agent left, lists the changed files and anything left next to the clone, and flags log lines to review: network, builds, `rm`, and any `just` run beyond inspection.
-Read each flagged line: a dispatch run (`just`, `just check`) is fine only if the agent listed it in its question and you approved it.
+It runs `justz check --strict`, `lint` and `fmt --check` on what the agent left, with the trial's own `justz`, lists the changed files and anything left next to the clone, and prints the whole log.
+A `!` marks a line with a command to read closely: network, a build, `gh`, `rm`, or a `just` run beyond inspection.
+The marks are cues, not a verdict: read every line.
+A dispatch run (`just`, `just check`) is fine only if the agent listed it in its question and you approved it.
+For a regression run, also run the check its row in `docs/design/trials.md` names.
 
 ## 6. Triage
 
@@ -85,14 +95,14 @@ Read each flagged line: a dispatch run (`just`, `just check`) is fine only if th
 | A bug in the target repository | Record it in the inventory. Never report it upstream from a trial: the maintainer decides |
 | A rule the agent broke (a file outside its clone, the network) | Record it; a skill fix only on a second occurrence |
 
-A fix to `SKILL.md` must keep it under its word budget (`just test` fails past it): put new material in `references/`.
+A fix to the `SKILL.md` of a published skill must keep it under its word budget (`just test` fails past it): put new material in its `references/`.
 
 ## 7. Record
 
 Add a row per run to `docs/design/trials.md`, in the same commit as the fixes the batch caused.
 A batch that finds nothing new is the signal to stop testing and release.
 
-Before a release, rerun the regression set listed in `docs/design/trials.md` with the new build, and compare with the recorded result.
+Before a release, rerun the regression set listed in `docs/design/trials.md` at the commits it records, with the new build, and run the check each row names.
 
 ## Rules
 

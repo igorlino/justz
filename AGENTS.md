@@ -34,7 +34,7 @@ Run `just ci` before you say a change is done.
 | `internal/` | One package per feature: `help`, `check`, `lint`, `shim`, `registry`, `scaffold`... |
 | `schema/commands.schema.json` | The JSON Schema of the registry |
 | `skills/` | The `justz-cli` and `justfile-authoring` agent skills |
-| `.agents/skills/` | Skills for working on this repository, for any agent; `.claude/skills` links to it for Claude Code. `metadata.internal: true` keeps them out of `npx skills add` |
+| `.agents/skills/` | Skills for working on this repository, for any agent; `.claude/skills` links to it for Claude Code (on Windows, only with git's `core.symlinks`). `metadata.internal: true` keeps them out of `npx skills add` |
 | `docs/` | User documentation. `docs/design/` holds design notes |
 | `testdata/` | Fixtures. `testdata/variants/` has one project per documentation variant, and `testdata/site-demo/` is the project of the website demo |
 
@@ -48,12 +48,13 @@ Run `just ci` before you say a change is done.
   `just test` fails when a command or rule is undocumented, or when the README or a `SKILL.md` grows past its budget.
 - **Rule ids, JSON fields and exit codes are a contract.**
   Add fields; do not rename or remove them.
-- **Prefer a `check` or `lint` rule that reads a fact `just --dump` or the registry states**: an attribute, a field, a parameter, an interpolation.
-  A rule that guesses what a recipe does from its shell text misses what the scripts it calls do, so it is at most a warning with a `justz-ignore` opt-out.
+- **A new `check` or `lint` rule should read a fact `just --dump` or the registry states**: an attribute, a field, a parameter, an interpolation.
+  A new rule that guesses what a recipe does from its shell text misses what the scripts it calls do, so it is at most a warning with a `justz-ignore` opt-out.
   A rule id cannot be removed once released, so drop a doubtful rule before the release.
 - **`just ci` on Linux does not cover Windows or macOS.**
   Wait for CI on the pull request.
-  A test that runs a shell, makes a symlink or builds a Unix `PATH` skips on Windows and says why: the `bash` a Windows runner finds can be the WSL launcher.
+  A test that needs a capability a system may lack (a working `bash`, symlinks, a Unix `PATH`) skips when it is missing and says why.
+  On a Windows runner, the `bash` on `PATH` can be the WSL launcher with no distribution installed.
 - **Do not copy real output by hand.**
   Run the binary on a fixture in `testdata/` and paste what it prints.
 - `justz` never reads, stores or injects secrets, and never edits a user's justfile, PATH or shell startup files.
