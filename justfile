@@ -2,9 +2,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 version := `git describe --tags --always --dirty 2>/dev/null || echo dev`
 
-[doc('List recipes')]
-[group('core')]
-default:
+# A bare `just` lists the recipes. Private, so it is not a row of its own listing.
+_default:
     @just --list --unsorted
 
 [doc('Check formatting (fails on unformatted files)')]
