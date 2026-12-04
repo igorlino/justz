@@ -3,7 +3,7 @@
 The public repositories the `justfile-authoring` and `justz-cli` skills, and the `justz` binary built with them, were tried on, what each one exercised, and what it found.
 Read it before picking the next batch, and rerun the regression set before a release.
 
-How to run a trial: the `trial-run` skill in [`.claude/skills/trial-run/`](../../.claude/skills/trial-run/SKILL.md), with `scripts/trial.sh`.
+How to run a trial: the `trial-run` skill in [`.agents/skills/trial-run/`](../../.agents/skills/trial-run/SKILL.md), with `scripts/trial.sh`.
 
 ## How a trial works
 

@@ -22,7 +22,7 @@ Read [docs/for-agents.md](docs/for-agents.md): the JSON contract, the exit codes
 | Format Go files | `just fmt` |
 | Lint the Markdown files | `just md-lint` |
 | Fix the Markdown files | `just md-fix` |
-| Trial the skills on public repositories | the `trial-run` skill in `.claude/skills/`, with `scripts/trial.sh` |
+| Trial the skills on public repositories | the `trial-run` skill in `.agents/skills/`, with `scripts/trial.sh` |
 
 Run `just ci` before you say a change is done.
 
@@ -34,7 +34,7 @@ Run `just ci` before you say a change is done.
 | `internal/` | One package per feature: `help`, `check`, `lint`, `shim`, `registry`, `scaffold`... |
 | `schema/commands.schema.json` | The JSON Schema of the registry |
 | `skills/` | The `justz-cli` and `justfile-authoring` agent skills |
-| `.claude/skills/` | Skills for working on this repository. `metadata.internal: true` keeps them out of `npx skills add` |
+| `.agents/skills/` | Skills for working on this repository, for any agent; `.claude/skills` links to it for Claude Code. `metadata.internal: true` keeps them out of `npx skills add` |
 | `docs/` | User documentation. `docs/design/` holds design notes |
 | `testdata/` | Fixtures. `testdata/variants/` has one project per documentation variant, and `testdata/site-demo/` is the project of the website demo |
 

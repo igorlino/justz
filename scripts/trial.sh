@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets up and checks a trial of the justz skills on a public repository.
-# The procedure that uses it is the trial-run skill in .claude/skills/, and
+# The procedure that uses it is the trial-run skill in .agents/skills/, and
 # the repositories tried so far are listed in docs/design/trials.md.
 #
 #   scripts/trial.sh setup <name> <owner/repo>   clone it, build justz, copy the skills
