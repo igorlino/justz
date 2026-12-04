@@ -408,3 +408,23 @@ func TestVariadicInterpolationCanBeSilenced(t *testing.T) {
 		t.Errorf("findings = %v", rules(res))
 	}
 }
+
+func TestRegistryMissingFixFollowsTheVariant(t *testing.T) {
+	dump := dumpOf(t, map[string]any{"build": rc("Build", grp("core")), "lint": rc("Lint", grp("core"))}, nil)
+	reg := `{"groups":{"core":{"commands":{"build":{"desc":"Build"}}}}}`
+	for variant, want := range map[string]string{
+		"rich":       "add it to commands.json",
+		"local-rich": "regenerate the overlay with: justz generate",
+	} {
+		res := run(t, Input{Dump: dump, Variant: variant, Registry: parse(t, reg), RegistrySource: []byte(reg)})
+		var fix string
+		for _, f := range res.Findings {
+			if f.Rule == RuleRegistryMissing {
+				fix = f.Fix
+			}
+		}
+		if fix != want {
+			t.Errorf("%s: fix = %q, want %q", variant, fix, want)
+		}
+	}
+}

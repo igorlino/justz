@@ -6,6 +6,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Fixed
+
+- The fix printed for a recipe missing from the documentation (`registry-missing`) now fits the project: "add it to commands.json" with a registry, "regenerate the overlay with: justz generate" with a local overlay.
+  Before, both were printed in every project.
+
 ## 0.12.0 - 2026-12-04
 
 ### Added
