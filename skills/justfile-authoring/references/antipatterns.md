@@ -7,35 +7,35 @@ Each entry shows the problem, why it's wrong, and the fix.
 
 ## 1. File-Scope Credential Resolution
 
-**Found in:** ~30% of projects with 1Password
-
 **❌ The Mistake:**
 
 ```just
-registryToken := env('REGISTRY_TOKEN')
+registry_token := `op read --no-newline 'op://Vault/Registry/token'`
 
-helm env='sandbox':
-  REGISTRY_PASSWORD=$registryToken \
-  helmfile -f deploy/helmfile.yaml.gotmpl -e {{env}} template
+test:
+    cargo test
 ```
 
 **Why it's wrong:**
 
-- Token resolved on **every** `just` invocation (including `just help`)
-- If token comes from 1Password: biometric prompt on every command
-- Developers frustrated by 20s delays for commands they don't run
+- `just` runs a top-level backtick for every recipe it runs, including `test`, which never uses the token.
+- With a secret store that asks for approval, every recipe raises a prompt, and a recipe that needs no secret fails when nobody approves.
+- `just --list` does not run it (just 1.59.0), so the mistake hides until someone runs a recipe.
 
-**✅ Fix:**
+**✅ Fix:** read the secret inside the recipe that needs it, after checking the environment:
 
 ```just
 helm env='sandbox':
     #!/usr/bin/env bash
-    REGISTRY_TOKEN=$(OP_BIOMETRIC_UNLOCK_ENABLED=true op read 'op://...')
-    REGISTRY_PASSWORD="$REGISTRY_TOKEN" \
-    helmfile -f deploy/helmfile.yaml.gotmpl -e {{env}} template
+    set -euo pipefail
+    if [[ -z "${REGISTRY_TOKEN:-}" ]]; then
+        REGISTRY_TOKEN="$(op read --no-newline 'op://Vault/Registry/token')"
+    fi
+    [[ -n "$REGISTRY_TOKEN" ]] || { echo "REGISTRY_TOKEN is empty" >&2; exit 1; }
+    REGISTRY_PASSWORD="$REGISTRY_TOKEN" helmfile -f deploy/helmfile.yaml.gotmpl -e "{{ env }}" template
 ```
 
-See: [credentials-in-recipes.md](credentials-in-recipes.md) for full patterns.
+See [credentials-in-recipes.md](credentials-in-recipes.md) for `set lazy`, a helper for several secrets, `op run`, and keeping values out of command lines.
 
 ---
 
