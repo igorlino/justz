@@ -188,7 +188,7 @@ It only reports: a rename, a tier or a new grouping needs the user's yes.
 | Reviewing a registry | [references/reviewing-a-registry.md](references/reviewing-a-registry.md) | Steps 6 and 7, and a registry that passes the checks when you are asked whether it is true |
 | Verification | [references/verification.md](references/verification.md) | Step 5: what may run, and the commands for each variant |
 | Recipe patterns | [references/recipe-patterns.md](references/recipe-patterns.md) | Variadics, private recipes, environment overrides, validation |
-| Credentials in recipes | [references/credentials-in-recipes.md](references/credentials-in-recipes.md) | 1Password tokens, file-scope anti-patterns, safe resolution |
+| Credentials in recipes | [references/credentials-in-recipes.md](references/credentials-in-recipes.md) | Secrets in recipes, any secret store |
 | Antipatterns | [references/antipatterns.md](references/antipatterns.md) | Mistakes found in real justfiles and how to fix them |
 | `just` gotchas | [references/just-gotchas.md](references/just-gotchas.md) | Traps that break listings, arguments and modules |
 

@@ -8,6 +8,13 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Fixed
 
+- The `justfile-authoring` skill's credentials reference works with any secret store and no longer teaches the 1Password CLI itself: for that it points to the `biometric-1password` skill, with its install command.
+  It also corrects what it taught.
+  `just --list` does not run a top-level backtick; any recipe does, including one that never uses the value, and `set lazy` (just 1.48.0 or newer) limits that.
+  Its "hidden" `curl -H "Authorization: $(cat)"` put the token on the command line; it now uses `curl -H @-`.
+  The recipe examples check the exit code and an empty value, skip the store when the variable is already set, and no longer wrap `op run` around `bash -c`.
+  A code block that never closed made the end of the file render as code.
+
 - The fix printed for a recipe missing from the documentation (`registry-missing`) now fits the project: "add it to commands.json" with a registry, "regenerate the overlay with: justz generate" with a local overlay.
   Before, both were printed in every project.
 
