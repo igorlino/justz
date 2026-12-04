@@ -23,7 +23,7 @@ This page is for the developer who asks "why not `make`, npm scripts or plain `j
 | Why not `make`? | `make` is a build system: it is the right tool to build files from files. As a list of commands, it takes arguments as variables and has no listing with descriptions |
 | Why not npm scripts? | They suit a project whose entry point is `package.json`. JSON has no place for a description, and a repository that is not mainly JavaScript gains a separate front door |
 | Does `just` replace Maven, Gradle, Cargo or Go? | No. Recipes call them. `just` is the short, documented way in |
-| Why `justz` on top? | Help with examples and details, a check that CI can run to catch docs that drift from the recipes, and JSON for agents |
+| Why `justz` on top? | Help you can search and tab-complete, with examples and details per command, a check that CI can run to catch docs that drift from the recipes, and JSON for agents |
 | Do I need `justz`? | No. `just` works without it. [Plain just, or just with justz](#plain-just-or-just-with-justz) says when it helps |
 
 ## What just is, and what it is not
@@ -140,26 +140,35 @@ For many projects that is all a reader needs.
 
 | `justz` gives you | What it solves |
 | --- | --- |
-| `justz help` | Commands grouped under labels, with examples, argument rows and a longer `detail` per command, from a registry (`commands.json`) or from the justfile alone |
+| `justz help` | Find the right command fast: a one-screen summary by group, then the view of one command with its examples, options and allowed values, details and declared tags. A unique start of a name is enough (`justz help dep`), and `-b` picks one with fzf |
 | `justz check` | A check CI can run: it fails when a recipe has no description, the docs and the recipes disagree, or a variadic parameter is split on spaces. Every rule: [Checks and lint rules](checks.md) |
 | `justz lint` | Advice on recipes, such as bodies too long to read, a secret-like name on a command line, or a module with no shell set |
 | JSON output and declared tags | An agent reads a command's description and the tags its author declared, such as `destructive` or `production`, before it runs it. A command with no tags is unknown, not safe: [For agents](for-agents.md) |
-| Completion and shortcuts | `justz completions` completes groups and commands in zsh and bash; `jz` and `jzh` work from any directory inside a project, and a [shim](shims.md) works from anywhere |
+| Completion and shortcuts | Tab completes groups, commands with their descriptions, a command's flags and the values it allows, always for the project you are in (`just` completes recipe names on its own). `jz` and `jzh` work from any directory inside a project, and a [shim](shims.md) from anywhere |
 
-`justz help` on a small project:
+The view of one command, `justz help deploy`:
 
 ```text
-  demo
+  just deploy
+  ────────────────────────────────────────────────────────────────────────────
+  Deploy the app to an environment
+  Tags: asks-first, production
 
-  Core
-    build               # Compile the project
-    deploy              # Deploy to an environment
-    test                # Run the test suite
+  Examples
 
-  Commands  (run without args to see sub-commands)
-    tool                # Maintenance: clean build output and caches
+    Release to production
+    $ just deploy prod
 
-  Run justz help --expanded for the full command reference.
+    Preview a staging deploy
+    $ just deploy staging -n
+
+  Options
+    <env>          Target environment (staging|prod)
+    -n, --dry-run  Show what would change, change nothing
+
+  Details
+    Builds the image, pushes it, and rolls it out. It asks before it starts,
+    and stops if the environment has a deploy in progress.
 ```
 
 `justz check` on a project that documents in the justfile, after someone adds a recipe and documents nothing:
