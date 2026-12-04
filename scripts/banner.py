@@ -2,18 +2,21 @@
 
 Every letter is a vector path taken from DejaVu Sans Mono, so the banner looks
 the same in every browser, whatever fonts the reader has. The terminal shows
-real output of justz, abridged: testdata/site-demo with the example taken off
-`test` and `deploy` documented in full (values, examples, tags, [confirm]).
-The animation only hides each line until its turn, so a viewer that does not
-animate shows the finished terminal.
+docs/assets/banner.txt, real output of justz on testdata/banner, abridged;
+`just banner-check` fails when the two drift apart.
 
-Run it after changing the art, and commit both files:
+The finished frame is the default. Motion runs only when the reader allows it
+(prefers-reduced-motion: no-preference), and all of it stops within MOTION_END
+seconds, so nothing moves on the page for long.
+
+Run it after changing the art or banner.txt, and commit the files:
 
     uv run --with fonttools python scripts/banner.py docs/assets/banner.svg
 
 It needs DejaVu Sans Mono; set DEJAVU to the folder of its .ttf files when it
 is not in /usr/share/fonts/truetype/dejavu.
 """
+import hashlib
 import os
 import sys
 from fontTools.ttLib import TTFont
@@ -41,13 +44,15 @@ class Font:
 
     def path(self, text, x, y, size):
         """The outline of text with its baseline at (x, y), size in px."""
+        missing = sorted({c for c in text if c != " " and ord(c) not in self.cmap})
+        if missing:
+            sys.exit(f"banner: no glyph for {''.join(missing)!r} in {text!r}")
         s = size / self.upm
         pen = SVGPathPen(self.gs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
         cx = x
         for ch in text:
-            g = self.cmap.get(ord(ch))
-            if g and ch != " ":
-                self.gs[g].draw(TransformPen(pen, (s, 0, 0, -s, cx, y)))
+            if ch != " ":
+                self.gs[self.cmap[ord(ch)]].draw(TransformPen(pen, (s, 0, 0, -s, cx, y)))
             cx += self.adv * s
         return pen.getCommands()
 
@@ -57,42 +62,41 @@ class Font:
 
 reg, bold = Font(REG), Font(BOLD)
 
-# The terminal, abridged from real output of justz on the banner project (the
-# site demo with deploy documented in full): `justz help deploy`, then
-# `justz check`. Each line is (text, kind); None is a short blank line.
-TERM = [
-    ("$ justz help deploy", "cmd"),
-    None,
-    ("  just deploy", "head"),
-    ("", "rule"),
-    ("  Deploy to an environment", FG),
-    ("  Tags: asks-first, production", "tags"),
-    ("  Examples", "head"),
-    ("    Release to production", DIM),
-    ("    $ just deploy prod", "example"),
-    ("  Options", "head"),
-    ("    <env>  Target environment (staging|prod)", "option"),
-    None,
-    ("$ justz check", "cmd"),
-    ("ok: 4 public recipes checked (rich), no problems", "ok"),
-]
+# WCAG 2.2.2: motion that starts on its own stops within 5 seconds.
+MOTION_END = 4.95
+
+
+def kind_of(line):
+    """How a line of banner.txt is drawn."""
+    if line.startswith("$ "):
+        return "cmd"
+    if line.strip() and not line.strip().strip("─"):
+        return "rule"
+    if line.startswith("  Tags:"):
+        return "tags"
+    if line.startswith("    $ "):
+        return "example"
+    if line.startswith("    <"):
+        return "option"
+    if line.startswith("ok:"):
+        return "ok"
+    if line.startswith("    "):
+        return DIM
+    return FG
+
+
+# The terminal: banner.txt, next to the SVG. A blank line is a short gap.
+TXT = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "banner.txt")
+TXT_BYTES = open(TXT, "rb").read()
+TERM = [(l, kind_of(l)) if l.strip() else None for l in TXT_BYTES.decode("utf-8").rstrip("\n").split("\n")]
 
 out = []
 add = out.append
-add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="justz: help, checks and completion for just">')
-add("""<style>
-.t{animation:wait .01s linear backwards}
-.cur{animation:blink 1s steps(1) infinite}
-.sheen{animation:sheen 7s ease-in-out infinite}
-.glow{animation:pulse 6s ease-in-out infinite}
-.node{animation:twinkle 4s ease-in-out infinite}
-@keyframes wait{from,to{opacity:0}}
-@keyframes blink{50%{opacity:0}}
-@keyframes sheen{0%,100%{transform:translateX(-520px)}50%{transform:translateX(520px)}}
-@keyframes pulse{0%,100%{opacity:.55}50%{opacity:.9}}
-@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.8}}
-@media (prefers-reduced-motion:reduce){.t{animation:none}.cur,.sheen,.glow,.node{animation:none}}
-</style>""")
+# just banner-check compares this hash with banner.txt, so CI fails when the
+# transcript changed and the SVG was not regenerated.
+add(f'<!-- banner.txt sha256:{hashlib.sha256(TXT_BYTES).hexdigest()} -->')
+add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="justz banner. A terminal runs justz help deploy, which shows the deploy command&#39;s description, its tags asks-first and production, an example and its env option. Then justz check reports no problems.">')
+STYLE = len(out)  # the style goes here once the timing is known
 add(f"""<defs>
 <linearGradient id="word" x1="0" x2="1" y1="0" y2="0">
   <stop offset="0" stop-color="{ACC}"/><stop offset=".5" stop-color="{ACC2}"/><stop offset="1" stop-color="{GRAD3}"/>
@@ -112,7 +116,7 @@ add(f'<g clip-path="url(#card)">')
 add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
 add(f'<rect width="{W}" height="{H}" fill="url(#grid)"/>')
 add(f'<rect class="glow" width="{W}" height="{H}" fill="url(#g1)"/>')
-add(f'<rect class="glow" width="{W}" height="{H}" fill="url(#g2)" style="animation-delay:-3s"/>')
+add(f'<rect class="glow" width="{W}" height="{H}" fill="url(#g2)" style="animation-delay:.8s"/>')
 
 # A few connected nodes, the site's constellation motif.
 nodes = [(70, 330), (150, 362), (238, 318), (300, 372), (560, 40), (640, 74), (600, 128)]
@@ -121,7 +125,7 @@ for a, b in edges:
     (x1, y1), (x2, y2) = nodes[a], nodes[b]
     add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{ACC}" stroke-opacity=".18"/>')
 for i, (x, y) in enumerate(nodes):
-    add(f'<circle class="node" cx="{x}" cy="{y}" r="2.4" fill="{ACC}" style="animation-delay:{-i * 0.6:.1f}s"/>')
+    add(f'<circle class="node" cx="{x}" cy="{y}" r="2.4" fill="{ACC}" style="animation-delay:{i * 0.15:.2f}s"/>')
 
 # Wordmark.
 wx, wy, ws = 64, 190, 92
@@ -148,7 +152,7 @@ add(f'<path d="{reg.path("justz", tx + tw / 2 - reg.width("justz", 12) / 2, ty +
 
 size, lh = 13.5, 19.5
 x0, y = tx + 20, ty + 56
-t = 0.6  # seconds: when the next thing appears
+t = 0.4  # seconds: when the next thing appears
 cursor_at = None
 for item in TERM:
     if item is None:
@@ -160,55 +164,73 @@ for item in TERM:
         pfx = "$ "
         add(f'<path class="t" d="{reg.path(pfx, x0, y, size)}" fill="{ACC}" style="animation-delay:{t:.2f}s"/>')
         cx = x0 + reg.width(pfx, size)
-        t += 0.25
+        t += 0.15
         for ch in text[2:]:
             add(f'<path class="t" d="{reg.path(ch, cx, y, size)}" fill="{FG}" style="animation-delay:{t:.2f}s"/>')
             cx += reg.width(ch, size)
-            t += 0.09
-        t += 0.35
-    elif kind == "help":
-        name, _, desc = text.partition("#")
-        add(f'<path class="t" d="{reg.path(name, x0, y, size)}" fill="{FG}" style="animation-delay:{t:.2f}s"/>')
-        add(f'<path class="t" d="{reg.path("#" + desc, x0 + reg.width(name, size), y, size)}" fill="{DIM}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
-    elif kind == "head":
-        add(f'<path class="t" d="{reg.path(text, x0, y, size)}" fill="{FG}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+            t += 0.06
+        t += 0.25
     elif kind == "rule":
         add(f'<path class="t" d="M{x0 + reg.width("  ", size):.1f} {y - size * 0.35:.1f}H{tx + tw - 20}" stroke="{LINE}" stroke-width="1.5" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+        t += 0.08
         y += lh * 0.6
         continue
     elif kind == "tags":
         pre, _, rest = text.partition(":")
         add(f'<path class="t" d="{reg.path(pre + ":", x0, y, size)}" fill="{DIM}" style="animation-delay:{t:.2f}s"/>')
         add(f'<path class="t" d="{reg.path(rest, x0 + reg.width(pre + ":", size), y, size)}" fill="{GRAD3}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+        t += 0.08
     elif kind == "example":
         pre = "    $ "
         add(f'<path class="t" d="{reg.path(pre, x0, y, size)}" fill="{DIM}" style="animation-delay:{t:.2f}s"/>')
         add(f'<path class="t" d="{reg.path(text[len(pre):], x0 + reg.width(pre, size), y, size)}" fill="{FG}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+        t += 0.08
     elif kind == "option":
-        name = "    <env>  "
+        name = text[:text.index(">") + 3]
         add(f'<path class="t" d="{reg.path(name, x0, y, size)}" fill="{ACC2}" style="animation-delay:{t:.2f}s"/>')
         add(f'<path class="t" d="{reg.path(text[len(name):], x0 + reg.width(name, size), y, size)}" fill="{DIM}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+        t += 0.08
     elif kind == "ok":
         add(f'<path class="t" d="{reg.path(text, x0, y, size)}" fill="{ACC}" style="animation-delay:{t:.2f}s"/>')
         t += 0.3
     else:
         add(f'<path class="t" d="{reg.path(text, x0, y, size)}" fill="{kind}" style="animation-delay:{t:.2f}s"/>')
-        t += 0.12
+        t += 0.08
     y += lh
+
+if y > ty + th - 8:
+    sys.exit("banner: banner.txt is taller than the terminal: abridge it")
 
 # The prompt and blinking cursor after the last line.
 add(f'<path class="t" d="{reg.path("$ ", x0, y, size)}" fill="{ACC}" style="animation-delay:{t:.2f}s"/>')
-add(f'<g class="t" style="animation-delay:{t:.2f}s"><rect class="cur" x="{x0 + reg.width("$ ", size)}" y="{y - size + 2}" width="8" height="{size + 2}" fill="{ACC}"/></g>')
+blinks = int(MOTION_END - t)  # whole 1 s blinks that end visible in time
+assert t < MOTION_END - 1, f"the terminal ends at {t:.1f}s: shorten banner.txt or the timing"
+add(f'<g class="t" style="animation-delay:{t:.2f}s"><rect class="cur" style="animation-delay:{t:.2f}s" x="{x0 + reg.width("$ ", size)}" y="{y - size + 2}" width="8" height="{size + 2}" fill="{ACC}"/></g>')
 
 add("</g>")
+# The finished frame is what shows without motion; the keyframes only lead up
+# to it. Every animation runs a fixed number of times and ends by MOTION_END.
+out.insert(STYLE, f"""<style>
+.sheen{{transform:translateX(-520px)}}
+.glow{{opacity:.55}}
+.node{{opacity:.4}}
+@media (prefers-reduced-motion:no-preference){{
+.t{{animation:wait .01s linear backwards}}
+.cur{{animation:blink 1s steps(1) {blinks}}}
+.sheen{{animation:sheen 2.2s ease-in-out .3s 1 backwards}}
+.glow{{animation:pulse 3.6s ease-in-out}}
+.node{{animation:twinkle 3s ease-in-out}}
+}}
+@keyframes wait{{from,to{{opacity:0}}}}
+@keyframes blink{{50%{{opacity:0}}}}
+@keyframes sheen{{from{{transform:translateX(-520px)}}to{{transform:translateX(520px)}}}}
+@keyframes pulse{{50%{{opacity:.9}}}}
+@keyframes twinkle{{50%{{opacity:.9}}}}
+</style>""")
 add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="none" stroke="{LINE}"/>')
 add("</svg>")
 
 open(sys.argv[1], "w").write("\n".join(out) + "\n")
-print(f"{sys.argv[1]}: {sum(len(s) for s in out) // 1024} KiB, animation ends at {t:.1f}s")
+ends = max(t + blinks, 0.3 + 2.2, 0.8 + 3.6, 6 * 0.15 + 3)
+assert ends <= MOTION_END, f"motion ends at {ends:.2f}s, after {MOTION_END}s"
+print(f"{sys.argv[1]}: {sum(len(s) for s in out) // 1024} KiB, terminal done at {t:.1f}s, all motion stops at {ends:.1f}s")

@@ -33,6 +33,9 @@ func read(t *testing.T, rel string) string {
 // command matches a subcommand in the dispatch switch of cmd/justz/main.go.
 var command = regexp.MustCompile(`(?m)^\tcase "([a-z]+)":`)
 
+// imageLine is a Markdown line that holds one image and nothing else.
+var imageLine = regexp.MustCompile(`^!\[[^\]]*\]\([^()\s]+\)$`)
+
 // Every command has a row in the command reference and in the justz-cli skill.
 func TestEveryCommandIsDocumented(t *testing.T) {
 	found := command.FindAllStringSubmatch(read(t, "cmd/justz/main.go"), -1)
@@ -83,9 +86,17 @@ func TestReadmeBudget(t *testing.T) {
 }
 
 // countWords counts the words of lines: a table pipe or a list dash is not one.
+// A line that is only an image is not counted: its alt text is read by screen
+// readers in place of the image, and the budget must not make it shorter.
 func countWords(lines []string) int {
-	n := 0
+	n, fenced := 0, false
 	for _, line := range lines {
+		if strings.HasPrefix(line, "```") {
+			fenced = !fenced
+		}
+		if !fenced && imageLine.MatchString(line) {
+			continue
+		}
 		for _, f := range strings.Fields(line) {
 			if strings.IndexFunc(f, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) >= 0 {
 				n++
