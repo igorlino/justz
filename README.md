@@ -160,6 +160,7 @@ Machine-readable index: [`llms.txt`](llms.txt).
 
 | Read this | When you want to |
 | --- | --- |
+| [Why just and justz](docs/why.md) | compare with `make`, npm scripts and others |
 | [Getting started](docs/getting-started.md) | go from zero to a documented project, step by step |
 | [Installation](docs/installation.md) | install by Homebrew, script or Go, or verify a download |
 | [Command reference](docs/commands.md) | look up a command, flag, JSON output or exit code |
@@ -169,8 +170,8 @@ Machine-readable index: [`llms.txt`](llms.txt).
 | [Hooks and CI](docs/hooks-and-ci.md) | run `justz check` on commit and in GitHub Actions |
 | [Shims](docs/shims.md) | pin a short command such as `tz` to a project |
 | [For agents](docs/for-agents.md) | wire `justz` into an AI agent, or read the JSON contract |
-| [Ecosystem](docs/ecosystem.md) | see how `justz` fits with `just-lsp`, `just-mcp` and others |
-| [FAQ and troubleshooting](docs/faq.md) | fix `Unknown attribute`, a missing shim, or an empty help |
+| [Ecosystem](docs/ecosystem.md) | see `just-lsp`, `just-mcp` and other tools |
+| [FAQ and troubleshooting](docs/faq.md) | fix a common error |
 
 ## Status
 
