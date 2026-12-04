@@ -36,6 +36,8 @@ archives:
       - CHANGELOG.md
       # The README links to these pages, so they ship with it.
       - docs/*.md
+      # The banner at the top of the README.
+      - docs/assets/banner.svg
 
 checksum:
   name_template: "justz-{{ .Version }}-checksums.txt"
