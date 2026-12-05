@@ -33,8 +33,8 @@ func read(t *testing.T, rel string) string {
 // command matches a subcommand in the dispatch switch of cmd/justz/main.go.
 var command = regexp.MustCompile(`(?m)^\tcase "([a-z]+)":`)
 
-// imageLine is a Markdown line that holds one image and nothing else.
-var imageLine = regexp.MustCompile(`^!\[[^\]]*\]\([^()\s]+\)$`)
+// imageLine is a Markdown line that holds one image (optionally linked) and nothing else.
+var imageLine = regexp.MustCompile(`^(?:!\[[^\]]*\]\([^()\s]+\)|\[!\[[^\]]*\]\([^()\s]+\)\]\([^()\s]+\))$`)
 
 // Every command has a row in the command reference and in the justz-cli skill.
 func TestEveryCommandIsDocumented(t *testing.T) {
