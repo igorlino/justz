@@ -77,9 +77,11 @@ Both variants:
 
 ```bash
 just --list --list-submodules    # the justfile and every module load; no orphaned recipe bodies, no `default` row
-bash -n scripts/**/*.sh          # every script parses
-shellcheck -S warning -x scripts/**/*.sh
+git ls-files -z '*.sh' | xargs -0 -n1 bash -n    # every tracked script parses
+git ls-files -z '*.sh' | xargs -0 shellcheck     # every tracked script lints, notes included
 ```
+
+`bash -n` checks one file for each call, and `scripts/**/*.sh` skips files in bash: "Lint the scripts" in `references/shared-mechanics.md` has the reasons.
 
 `rich`:
 

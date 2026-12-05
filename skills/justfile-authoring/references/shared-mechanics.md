@@ -179,15 +179,61 @@ Each extracted script then stands on its own:
 
 ```bash
 bash -n scripts/deploy/staging.sh           # parses
-shellcheck -S warning -x scripts/**/*.sh    # lints
+shellcheck scripts/deploy/staging.sh        # lints
 scripts/deploy/staging.sh --help            # runs without just
 ```
+
+"Lint the scripts" below has the commands for all of them.
 
 When moving existing scripts, use `git mv` to preserve history and grep for references first — shell files are routinely pinned by paths outside the repo's control (`.envrc`, CI config, editor tasks, other scripts).
 Sourced-only helpers stay non-executable; prefix them with `_` so they do not read as commands.
 
 Derive `$ROOT` inside each script from its own `BASH_SOURCE`, never from the caller's working directory — `[no-cd]` recipes deliberately run elsewhere.
 Once three or more scripts share a preamble, factor it into a single `scripts/lib/bootstrap.sh` that they all source.
+
+## Lint the scripts
+
+Extracted scripts are code that nothing checks until a recipe runs them.
+Check all of them with two commands, from the repository root:
+
+```bash
+git ls-files -z '*.sh' | xargs -0 -n1 bash -n    # every tracked script parses
+git ls-files -z '*.sh' | xargs -0 shellcheck     # every tracked script lints
+```
+
+Tested with ShellCheck 0.12.0 and bash 5.3.
+Each part of those lines is there for a reason:
+
+| Do not write | Because |
+| --- | --- |
+| `bash -n scripts/**/*.sh` | `bash -n` reads one script; the other paths become its arguments. A broken second file passes with exit code 0 |
+| `scripts/**/*.sh` as the file list | bash expands `**` like `*` unless `globstar` is on, so a script two levels down is skipped, and so is one outside `scripts/`, such as a test. zsh expands it fully, so the result depends on the shell. `git ls-files` gives the same list everywhere; it lists tracked files, so a new script counts from `git add` |
+| `shellcheck -S warning` | It hides the notes, and the notes are the common mistakes of a recipe script: an unquoted variable (SC2086), a variable in a `printf` format (SC2059). Without `-S`, every finding fails the run |
+| One `shellcheck` call for each file, when the scripts source a shared library | A variable that one file sets and another reads is then reported as unused or unassigned. One call with all the files reads them together |
+
+Make the lint a guard, not a step you ran once:
+
+- Put the lint in a recipe and make it a step of `check` and `ci`, next to the documentation check.
+- Let the recipe fail when `shellcheck` is not installed, with the install hint.
+  A lint that skips itself passes on the machine that needs it most.
+- Add `shellcheck` to `doctor` as a required tool.
+- Keep the policy in a `.shellcheckrc` at the repository root: a rule that is noise for the whole repository is disabled there, with its reason in a comment.
+  One justified case gets `# shellcheck disable=SCxxxx` on the line above it, with the reason.
+  Never disable a rule to make the run pass.
+- When CI and the developers can have different ShellCheck versions, name the version the project tested: a newer release adds checks, so the same script passes on one machine and fails on the other.
+- See it fail once: add an unquoted `$1` to a script, confirm that the recipe exits 1 and names SC2086, and remove it.
+
+```just
+[doc('Run ShellCheck on every shell script git tracks')]
+[group('check')]
+sh-lint:
+    @command -v shellcheck >/dev/null || { echo "shellcheck not found: install it, see https://github.com/koalaman/shellcheck#installing" >&2; exit 1; }
+    git ls-files -z '*.sh' | xargs -0 shellcheck
+```
+
+In a justfile you write, add the lint with the scripts you extract.
+In a justfile that exists, it is a proposal (`references/proposing-recipes.md`): the first run can report many findings in scripts the maintainers did not ask you to change.
+Report the count for each rule, and fix only what the user approves.
 
 ## The `doctor` recipe
 
