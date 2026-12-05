@@ -32,6 +32,10 @@ Each proposal names:
 Never propose a tool the project does not use.
 A recipe that calls a missing tool fails on the first run, and the user finds out after approving it.
 
+One exception: a lint for the shell scripts the repository has, with ShellCheck.
+The scripts are the evidence, the class is local, and the recipe fails with an install hint when the tool is missing ("Lint the scripts" in `references/shared-mechanics.md`).
+Run it once before you propose it, and give the count of findings: a guard that fails on the first `just check` is a cost the user must see.
+
 Do not propose:
 
 - A recipe that wraps one command with no arguments and adds no safety: the user can type the command.

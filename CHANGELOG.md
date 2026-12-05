@@ -8,6 +8,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ### Fixed
 
+- The `justfile-authoring` skill checks every shell script, and its commands for that were wrong.
+  `bash -n scripts/**/*.sh` parsed the first file only, the glob skipped nested scripts in bash, and `shellcheck -S warning` hid the notes, such as an unquoted variable.
+  It now lists the scripts with `git ls-files`, lets every finding fail, and makes the lint a step of `check` and `ci` that fails when ShellCheck is missing, with the policy in `.shellcheckrc`.
+  In an existing justfile the lint is a proposal, with the count of findings.
+
 - The `justfile-authoring` skill's credentials reference works with any secret store and no longer teaches the 1Password CLI itself: for that it points to the `biometric-1password` skill, with its install command.
   It also corrects what it taught.
   `just --list` does not run a top-level backtick; any recipe does, including one that never uses the value, and `set lazy` (just 1.48.0 or newer) limits that.

@@ -183,7 +183,7 @@ It only reports: a rename, a tier or a new grouping needs the user's yes.
 | `rich` mechanics | [references/variant-rich.md](references/variant-rich.md) | Scaffolding or maintaining a `commands.json` registry with `justz`, including its JSON Schema |
 | `local-rich` overlay | [references/variant-local-rich.md](references/variant-local-rich.md) | One developer wants richer help and completion on a `native` repo |
 | Proposing recipes | [references/proposing-recipes.md](references/proposing-recipes.md) | Step 1: finding the recipes a repository should have |
-| Shared mechanics | [references/shared-mechanics.md](references/shared-mechanics.md) | `mod` layout, argument shape, script extraction, `doctor` |
+| Shared mechanics | [references/shared-mechanics.md](references/shared-mechanics.md) | `mod` layout, argument shape, scripts and lint, `doctor` |
 | Migration | [references/migration.md](references/migration.md) | A legacy `help.sh` repo, or moving between shapes |
 | Reviewing a registry | [references/reviewing-a-registry.md](references/reviewing-a-registry.md) | Steps 6 and 7, and a registry that passes the checks when you are asked whether it is true |
 | Verification | [references/verification.md](references/verification.md) | Step 5: what may run, and the commands for each variant |
@@ -251,7 +251,7 @@ Both shapes:
 - [ ] No recipe body holds multi-line shell
 - [ ] `justz lint` is clean, or each finding left in place is a decision the user made
 - [ ] Every module with line-by-line recipes sets its shell, by an import of one shared settings file or by its own `set shell`
-- [ ] `bash -n` and `shellcheck -S warning -x` pass for every script under `scripts/`
+- [ ] `check` runs `bash -n` and `shellcheck` on every tracked script, and passes
 - [ ] `doctor` checks every required tool
 - [ ] README and `AGENTS.md` updated, including which shape the repo uses and why
 - [ ] The listing, each namespace and each command verified with inspection commands, including from a subdirectory
