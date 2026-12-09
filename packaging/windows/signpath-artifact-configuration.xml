@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the justz release workflow.
+
+  The workflow uploads the two Windows archives as one GitHub artifact, which SignPath
+  receives as a zip. SignPath signs justz.exe inside each archive and returns the archives.
+  SignPath Foundation requires the product name and version of every signed binary to be
+  enforced. The version parameter is the tag without its leading "v", passed by
+  .github/workflows/release.yml; scripts/winres.sh writes the same string as ProductVersion.
+
+  This file is the source of truth: paste it into the "release" artifact configuration of
+  the justz project on signpath.io after every change.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <zip-file path="justz-*-windows-*.zip" min-matches="2" max-matches="2">
+      <pe-file path="justz.exe" product-name="justz" product-version="${version}">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>

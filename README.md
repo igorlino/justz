@@ -156,7 +156,7 @@ Machine-readable index: [`llms.txt`](llms.txt).
 - **Text from a repository cannot drive your terminal.**
   Escape sequences and control characters in descriptions are replaced before they are printed.
 - **Verified releases.**
-  SHA256 checksums and build provenance attestations.
+  Checksums, attestations and a [code signing policy](docs/code-signing.md).
 
 ## Documentation
 

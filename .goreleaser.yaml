@@ -48,6 +48,13 @@ checksum:
 release:
   draft: true
   replace_existing_draft: true
+  # SignPath Foundation asks for a link to the code signing policy on every
+  # release page. The credit line appears only when the release workflow signs
+  # the Windows binary (SIGNPATH_ENABLED=true), so an unsigned release never
+  # claims a signature.
+  footer: |
+    ---
+    [Code signing policy](https://github.com/igorlino/justz/blob/main/docs/code-signing.md){{ if eq (envOrDefault "SIGNPATH_ENABLED" "false") "true" }}: free code signing provided by SignPath.io, certificate by SignPath Foundation.{{ end }}
 
 changelog:
   use: github
