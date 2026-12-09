@@ -49,6 +49,8 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # "true" when step 2 signs: the release footer then credits SignPath.
+          SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
 
       # 2. Sign justz.exe in the Windows archives with SignPath, then put the
       # signed archives and their checksums in the draft release. Skipped while
