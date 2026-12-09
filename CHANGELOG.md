@@ -6,6 +6,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- A [code signing policy](docs/code-signing.md) and a signing step in the release workflow, so `justz.exe` in the Windows archives can be signed by SignPath Foundation.
+  Windows Smart App Control blocks the unsigned binary; the [FAQ](docs/faq.md#windows-blocks-justzexe) says what to do until releases are signed.
+
 ### Fixed
 
 - The `justfile-authoring` skill checks every shell script, and its commands for that were wrong.

@@ -17,6 +17,7 @@ Agents: start with "For agents". Every reporting command prints JSON with `--jso
 - [Hooks and CI](https://raw.githubusercontent.com/igorlino/justz/main/docs/hooks-and-ci.md): pre-commit hook and GitHub Actions job
 - [Shims](https://raw.githubusercontent.com/igorlino/justz/main/docs/shims.md): short commands pinned to a project
 - [FAQ and troubleshooting](https://raw.githubusercontent.com/igorlino/justz/main/docs/faq.md)
+- [Code signing policy](https://raw.githubusercontent.com/igorlino/justz/main/docs/code-signing.md): how the Windows binary is signed, by whom, and the privacy statement
 
 ## Skills
 

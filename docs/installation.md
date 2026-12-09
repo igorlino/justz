@@ -54,6 +54,8 @@ Archives are `.tar.gz`, and `.zip` for Windows:
 gh attestation verify justz-<version>-<os>-<arch>.tar.gz --repo igorlino/justz
 ```
 
+Code signing of the Windows `justz.exe`, and how to check it: [Code signing policy](code-signing.md).
+
 ## Which `just` features need which version
 
 `justz check`, `help` and `lint` were run on the `justz init` output (native and rich, with modules) against `just` 1.21.0 to 1.46.0.

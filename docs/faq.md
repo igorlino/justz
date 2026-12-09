@@ -77,6 +77,13 @@ See [Why just and justz](why.md#what-justz-adds-to-just).
 No. It never reads, stores or injects credentials.
 `justz lint` reads parameter names only, to warn about a secret typed on a command line.
 
+## Windows blocks `justz.exe`
+
+"An Application Control policy has blocked this file", or a "Smart App Control blocked an app" dialog, means Windows Smart App Control is on and the binary is not signed.
+Smart App Control blocks unsigned programs that Microsoft does not know, however they were downloaded.
+Releases signed by SignPath Foundation run: see the [Code signing policy](code-signing.md).
+For an unsigned release, the only fix is to turn Smart App Control off in Windows Security, under App & browser control.
+
 ## Where do I report a bug or a security problem?
 
 Bugs and ideas: [issues](https://github.com/igorlino/justz/issues).

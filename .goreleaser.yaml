@@ -48,6 +48,11 @@ checksum:
 release:
   draft: true
   replace_existing_draft: true
+  # SignPath Foundation asks for a link to the code signing policy on every
+  # release page.
+  footer: |
+    ---
+    [Code signing policy](https://github.com/igorlino/justz/blob/main/docs/code-signing.md): free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
 changelog:
   use: github
