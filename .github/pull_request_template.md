@@ -1,4 +1,4 @@
-<!-- Not the maintainer? Open an issue first: see CONTRIBUTING.md. -->
+<!-- Thanks! For a larger change, open an issue first: see CONTRIBUTING.md. -->
 
 ## What and why
 
