@@ -12,7 +12,7 @@ import (
 
 // link matches the target of a Markdown link, up to an anchor or the closing
 // parenthesis.
-var link = regexp.MustCompile(`\]\(([^)#\s]+)`)
+var link = regexp.MustCompile(`\]\(([^)#\s]+)|(?:src|srcset)="([^":#]+)"`)
 
 func TestRelativeLinksResolve(t *testing.T) {
 	root := filepath.Join("..", "..")
@@ -42,7 +42,7 @@ func TestRelativeLinksResolve(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, m := range link.FindAllStringSubmatch(string(data), -1) {
-			target := m[1]
+			target := m[1] + m[2]
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") {
 				continue
 			}
