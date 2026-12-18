@@ -38,6 +38,7 @@ archives:
       - docs/*.md
       # The banner at the top of the README.
       - docs/assets/banner.svg
+      - docs/assets/banner-narrow.svg
 
 checksum:
   name_template: "justz-{{ .Version }}-checksums.txt"

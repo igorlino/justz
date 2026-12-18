@@ -1,4 +1,5 @@
-"""Writes docs/assets/banner.svg, the banner at the top of the README.
+"""Writes docs/assets/banner.svg, the banner at the top of the README, and
+banner-narrow.svg next to it, the form the README shows on a phone.
 
 Every letter is a vector path taken from DejaVu Sans Mono, so the banner looks
 the same in every browser, whatever fonts the reader has. The terminal shows
@@ -234,3 +235,43 @@ open(sys.argv[1], "w").write("\n".join(out) + "\n")
 ends = max(t + blinks, 0.3 + 2.2, 0.8 + 3.6, 6 * 0.15 + 3)
 assert ends <= MOTION_END, f"motion ends at {ends:.2f}s, after {MOTION_END}s"
 print(f"{sys.argv[1]}: {sum(len(s) for s in out) // 1024} KiB, terminal done at {t:.1f}s, all motion stops at {ends:.1f}s")
+
+
+# The narrow banner: GitHub shows the README banner about 320 px wide on a
+# phone, too small for the terminal. The README swaps this one in below
+# 700 px: the wordmark and the tagline, without motion.
+NW, NH = 640, 240
+nout = []
+nadd = nout.append
+nadd(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {NW} {NH}" width="{NW}" height="{NH}" role="img" aria-label="justz: help, checks and completion for just">')
+nadd(f"""<defs>
+<linearGradient id="word" x1="0" x2="1" y1="0" y2="0">
+  <stop offset="0" stop-color="{ACC}"/><stop offset=".5" stop-color="{ACC2}"/><stop offset="1" stop-color="{GRAD3}"/>
+</linearGradient>
+<radialGradient id="g1" cx=".12" cy=".1" r=".7"><stop offset="0" stop-color="{ACC}" stop-opacity=".2"/><stop offset="1" stop-color="{ACC}" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx=".95" cy="1" r=".8"><stop offset="0" stop-color="{GRAD3}" stop-opacity=".2"/><stop offset="1" stop-color="{GRAD3}" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="{LINE}" stroke-width="1" opacity=".55"/></pattern>
+<clipPath id="card"><rect width="{NW}" height="{NH}" rx="22"/></clipPath>
+</defs>""")
+nadd('<g clip-path="url(#card)">')
+nadd(f'<rect width="{NW}" height="{NH}" fill="{BG}"/>')
+nadd(f'<rect width="{NW}" height="{NH}" fill="url(#grid)"/>')
+nadd(f'<rect width="{NW}" height="{NH}" fill="url(#g1)" opacity=".55"/>')
+nadd(f'<rect width="{NW}" height="{NH}" fill="url(#g2)" opacity=".55"/>')
+nodes = [(540, 50), (590, 78), (560, 120), (600, 170), (548, 200)]
+for a, b in [(0, 1), (1, 2), (2, 3), (3, 4)]:
+    (x1, y1), (x2, y2) = nodes[a], nodes[b]
+    nadd(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{ACC}" stroke-opacity=".18"/>')
+for x, y in nodes:
+    nadd(f'<circle cx="{x}" cy="{y}" r="2.4" fill="{ACC}" opacity=".5"/>')
+nx, ny, ns = 40, 120, 92
+nadd(f'<path d="{bold.path("$", nx, ny, ns)}" fill="{ACC}"/>')
+nadd(f'<path d="{bold.path("justz", nx + bold.width("$ ", ns), ny, ns)}" fill="url(#word)"/>')
+nadd(f'<path d="{reg.path(tag, nx + 4, ny + 54, 22)}" fill="{DIM}"/>')
+nadd(f'<rect x="{nx + 4}" y="{ny + 78}" width="64" height="3" rx="1.5" fill="url(#word)"/>')
+nadd("</g>")
+nadd(f'<rect x=".5" y=".5" width="{NW - 1}" height="{NH - 1}" rx="22" fill="none" stroke="{LINE}"/>')
+nadd("</svg>")
+narrow = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "banner-narrow.svg")
+open(narrow, "w").write("\n".join(nout) + "\n")
+print(f"{narrow}: {sum(len(s) for s in nout) // 1024} KiB")

@@ -33,8 +33,12 @@ func read(t *testing.T, rel string) string {
 // command matches a subcommand in the dispatch switch of cmd/justz/main.go.
 var command = regexp.MustCompile(`(?m)^\tcase "([a-z]+)":`)
 
-// imageLine is a Markdown line that holds one image (optionally linked) and nothing else.
-var imageLine = regexp.MustCompile(`^(?:!\[[^\]]*\]\([^()\s]+\)|\[!\[[^\]]*\]\([^()\s]+\)\]\([^()\s]+\))$`)
+// commentLine is a line that holds an HTML comment and nothing else.
+var commentLine = regexp.MustCompile(`^<!--.*-->$`)
+
+// imageLine is a line that holds one image (optionally linked) and nothing else:
+// in Markdown, or in HTML as a <picture> that picks the image by width.
+var imageLine = regexp.MustCompile(`^(?:!\[[^\]]*\]\([^()\s]+\)|\[!\[[^\]]*\]\([^()\s]+\)\]\([^()\s]+\)|<a [^>]*>(?:<picture>)?(?:<source [^>]*>)*<img [^>]*>(?:</picture>)?</a>)$`)
 
 // Every command has a row in the command reference and in the justz-cli skill.
 func TestEveryCommandIsDocumented(t *testing.T) {
@@ -88,13 +92,14 @@ func TestReadmeBudget(t *testing.T) {
 // countWords counts the words of lines: a table pipe or a list dash is not one.
 // A line that is only an image is not counted: its alt text is read by screen
 // readers in place of the image, and the budget must not make it shorter.
+// A line that is only an HTML comment is not counted either: no reader sees it.
 func countWords(lines []string) int {
 	n, fenced := 0, false
 	for _, line := range lines {
 		if strings.HasPrefix(line, "```") {
 			fenced = !fenced
 		}
-		if !fenced && imageLine.MatchString(line) {
+		if !fenced && (imageLine.MatchString(line) || commentLine.MatchString(line)) {
 			continue
 		}
 		for _, f := range strings.Fields(line) {
