@@ -14,7 +14,7 @@ metadata:
   author: igorlino
   domain: tooling
   tags: "justz, just, cli, help, agents"
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # `justz` CLI Skill
