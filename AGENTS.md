@@ -25,6 +25,7 @@ Read [docs/for-agents.md](docs/for-agents.md): the JSON contract, the exit codes
 | ShellCheck the shell scripts | `just sh-lint` |
 | Check the skill versions of a pending release | `just release-check` |
 | Trial the skills on public repositories | the `trial-run` skill in `.agents/skills/`, with `scripts/trial.sh` |
+| Check a new release of `just` | `just just-compare <old> <new>`, then the steps in `docs/design/just-releases.md` |
 
 Run `just ci` before you say a change is done.
 

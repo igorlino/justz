@@ -28,6 +28,11 @@ jobs:
         with:
           go-version-file: go.mod
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          # Pinned, so that a new just arrives in a pull request of its own and
+          # not in an unrelated run. Before raising it, check the release as
+          # docs/design/just-releases.md says, and add its entry there.
+          just-version: '1.60.0'
       - uses: rvben/rumdl@77222b8817202baa27de547c45cc8bc4b3dd0518 # v0.3.10
         with:
           version: 0.3.5
