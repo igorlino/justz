@@ -32,10 +32,12 @@ jobs:
           # Pinned, so that a new just arrives in a pull request of its own and
           # not in an unrelated run. Before raising it, check the release as
           # docs/design/just-releases.md says, and add its entry there.
+          # renovate: datasource=github-releases depName=casey/just
           just-version: '1.60.0'
-      - uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
+      - uses: rvben/rumdl@205caedb219a954402c061503bf9402bf0d90d8b # v0.4.3
         with:
-          version: 0.3.5
+          # renovate: datasource=github-releases depName=rvben/rumdl extractVersion=^v(?<version>.+)$
+          version: 0.4.3
           install-only: true
       # The Ubuntu image ships ShellCheck; the macOS one does not.
       - if: runner.os == 'macOS'

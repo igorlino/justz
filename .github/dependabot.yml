@@ -21,5 +21,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # Its commit must move together with the version input in ci.yml, which
+      # Dependabot does not read. renovate.json groups the two.
+      - dependency-name: rvben/rumdl
     commit-message:
       prefix: "ci(deps)"
