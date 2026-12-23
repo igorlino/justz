@@ -151,6 +151,18 @@ release-check:
 release-check:
     @echo "release-check: skipped on Windows"
 
+[doc('Compare two just releases on the fixtures and the skill probes: just just-compare 1.59.0 1.60.0')]
+[group('check')]
+[unix]
+just-compare old new:
+    sh scripts/just-compare.sh {{ quote(old) }} {{ quote(new) }}
+
+[doc('Compare two just releases (skipped on Windows)')]
+[group('check')]
+[windows]
+just-compare old new:
+    @echo "just-compare: skipped on Windows"
+
 [doc('Everything CI runs: format check, Markdown lint, ShellCheck, vet, test, build, install script, hook script, skill versions')]
 [group('check')]
 ci: fmt-check md-lint sh-lint vet test build site-demo-check banner-check test-install test-hook release-check

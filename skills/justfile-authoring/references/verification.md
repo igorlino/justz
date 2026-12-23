@@ -9,12 +9,14 @@ This page says which commands only inspect, which ones run something, and when e
 A backtick assignment (``x := `command` ``) is a command.
 `just` runs it whenever it runs a recipe, whether or not the recipe uses the variable.
 
-Tested on `just` 1.59.0, with an assignment that leaves a marker file:
+Tested on `just` 1.59.0 and 1.60.0, with an assignment that leaves a marker file:
 
 | Command | The backtick ran |
 | --- | --- |
 | `just --list`, `just --summary`, `just --show <recipe>`, `just --dump` | No |
+| `just --usage <recipe>` | No |
 | `just --dry-run <recipe>` | No |
+| `just --dry-run <recipe>`, in a justfile with `set dry-run := "recipes"` (1.60.0 or newer) | Yes |
 | `just -c <command>` | Only when the assignment is exported (`export x := …`, or `set export`) |
 | Bare `just`, or any recipe, even one that does not use the variable | Yes |
 | `just --evaluate` | Yes |
@@ -107,6 +109,11 @@ From a subdirectory, the same inspection commands must give the same output: `ju
 
 Whether a declared option parses (`just <ns> <cmd> --flag`) and an undeclared one is rejected is execution: it runs the recipe.
 Compare the example with the recipe's parameters in the dump instead, and run it only with a yes.
+
+`just <recipe> --help` is execution too.
+On `just` 1.60.0 it prints the usage and runs nothing only for a recipe that declares an option with `[arg]`.
+Every other recipe runs, with `--help` as its argument.
+`just --usage <recipe>` prints the parameters of any recipe and runs nothing.
 
 ## See the guard fail
 

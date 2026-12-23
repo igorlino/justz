@@ -31,13 +31,13 @@ test:
 With a store that asks for approval, every recipe then raises a prompt, and a recipe that needs no secret fails when nobody approves.
 An agent that runs `just test` interrupts the operator for a secret the tests do not use.
 
-Which commands run a top-level backtick, on just 1.59.0:
+Which commands run a top-level backtick, on just 1.59.0 and 1.60.0:
 
 | Runs it | Does not run it |
 | --- | --- |
-| Any recipe, `just --evaluate`, `just --dump` | `just --list`, `--summary`, `--show`, `--groups`, `--dump --dump-format json`, and `justz help`, `check` and `lint` |
+| Any recipe, `just --evaluate` | `just --list`, `--summary`, `--show`, `--groups`, `--dump`, `--dump --dump-format json`, and `justz help`, `check` and `lint` |
 
-`set lazy` (just 1.48.0 or newer) runs a top-level backtick only for a recipe that uses its value; `--evaluate` and `--dump` still run it.
+`set lazy` (just 1.48.0 or newer) runs a top-level backtick only for a recipe that uses its value; `--evaluate` still runs it.
 It limits the damage, and a read inside the recipe is still clearer: the recipe shows what it needs.
 
 `env('REGISTRY_TOKEN')` at the top level reads the environment only, so it never prompts.

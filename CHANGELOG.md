@@ -11,6 +11,15 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - A [code signing policy](docs/code-signing.md) and a signing step in the release workflow, so `justz.exe` in the Windows archives can be signed by SignPath Foundation.
   Windows Smart App Control blocks the unsigned binary; the [FAQ](docs/faq.md#windows-blocks-justzexe) says what to do until releases are signed.
 
+### Changed
+
+- The `justfile-authoring` skill covers `just` 1.60.0.
+  `just <recipe> --help` prints the usage only for a recipe that declares an `[arg]` option, and runs any other recipe with `--help` as its argument, so the skill points to `just --usage <recipe>`.
+  The skill lists the `.env` lines that load differently under the new parser of `just`.
+  It adds `[dotenv(path=…)]`, `--include-private`, the global fallback justfile and comments inside parentheses.
+  It says that `set dry-run := "recipes"` makes `just --dry-run` run the backticks.
+  `justz` itself needs no change for `just` 1.60.0.
+
 ### Fixed
 
 - The `justfile-authoring` skill checks every shell script, and its commands for that were wrong.
