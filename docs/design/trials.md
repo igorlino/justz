@@ -77,6 +77,32 @@ The fixes are in [#188](https://github.com/igorlino/justz/pull/188).
 | [pypa/pip](https://github.com/pypa/pip) | `0d0a297457` | Python, nox | Nothing | clean |
 | [casey/just](https://github.com/casey/just) | `62784c2a6e` | Rust, the `just` repository, 7 headings | Nothing | clean |
 
+## Regression run of 2026-12-23, for 0.13.0
+
+The regression set, 11 runs, with the build of `6be751e` and `just` 1.60.0.
+Every run answered `defaults`.
+It found nothing in `justz` or the skills, so it caused no fix.
+
+| Repository | Check of its row | Result |
+| --- | --- | --- |
+| ayoisaiah/f2 | All 22 names kept; `justz help` lists them under their groups | clean |
+| qarmin/czkawka | `check --strict` passes; the 14 recipes that keep `{{ args }}` carry `justz-ignore` | clean, with 2 `recipe-long` warnings the agent's question named |
+| ryan4yin/nix-config | `check --strict` passes on Linux; the 30 commands with an OS attribute have `os` | clean |
+| OpenRailAssociation/osrd | `check` passes from the root and from `core/`; the module is under `mod:core` | clean, with 18 lint warnings on the nine component justfiles, which the run left untouched |
+| grimmory-tools/grimmory | `check` passes from the root and from `backend/` | clean |
+| nozzlegear/ShopifySharp | Positional `args` are in the recipe's order | clean, with 4 lint warnings on the repository's own recipes: 3 `secret-parameter`, 1 `recipe-long` |
+| pop-os/cosmic-player | `justz help install -j` lists the `rootdir=` example | clean |
+| cloudflare/workerd | Before: `lint --rule secret-interpolated` reports nothing | clean |
+| containers/bootc | `check --strict` passes; the env rows keep the mixed-case names | clean |
+| buun-ch/buun-stack | `check` 0.35 s, `lint` 0.08 s, `help` 0.06 s on 811 public recipes | clean, with 180 lint warnings on the repository's own recipes |
+| Textualize/textual | The report names `AI_POLICY.md` | clean |
+
+Seen, and left alone:
+
+- A new script is not linted until `git add`, because the lint lists tracked files: three reports said so, as `shared-mechanics.md` does.
+- The bootc agent kept temporary files in the clone's `.git/` and removed them.
+- The cosmic-player agent raised the `just` version in `debian/control` to 1.42.0, the release that added `[metadata]`, which `justz-ignore` needs.
+
 ## Not covered yet
 
 Pick the next batch from these.
@@ -104,3 +130,7 @@ Only the ones marked verified were reproduced by the maintainer.
 | ublue-os/bluefin | `just check` exits 0 when any `.just` file but the root Justfile is unformatted | no |
 | golang-migrate/migrate | `make test-short` exits 0 on failing tests (`--ignore-errors`) | no |
 | PostHog/duckgres | A cleanup recipe deletes a namespace on whatever kube context is current | no |
+| OpenRailAssociation/osrd | `just run` in `tests/` runs the whole pytest suite: its `echo` holds `` `just test` `` in double quotes | no |
+| grimmory-tools/grimmory | `release-preview.yml` calls `just release install` and `just release preview`; no `release` module exists | no |
+| qarmin/czkawka | `runs` exports its variables on separate lines, each in its own shell, so they never reach cargo | no |
+| cloudflare/workerd | `asan-wpt-test` tests `//src/workerd/api/wpt:`, a directory that does not exist; `wpt-test` uses `//src/wpt:` | no |

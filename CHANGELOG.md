@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-23
+
 ### Added
 
 - A [code signing policy](docs/code-signing.md) and a signing step in the release workflow, so `justz.exe` in the Windows archives can be signed by SignPath Foundation.
