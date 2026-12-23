@@ -16,6 +16,8 @@
 # Usage: sh scripts/just-compare.sh <old> <new>     such as 1.59.0 1.60.0
 # Needs: curl, tar, jq, go, and sha256sum or shasum. Linux and macOS only:
 # CI covers Windows.
+# Exit codes: 0 the unit tests pass on the newer release, 1 they fail, 2 it could
+# not run.
 set -eu
 
 [ $# -eq 2 ] || { echo "usage: sh scripts/just-compare.sh <old> <new>" >&2; exit 2; }
@@ -29,7 +31,7 @@ done
 [ "$old" != "$new" ] || { echo "error: the two versions are the same" >&2; exit 2; }
 
 for tool in curl tar jq go git; do
-    command -v "$tool" > /dev/null || { echo "error: $tool not found" >&2; exit 1; }
+    command -v "$tool" > /dev/null || { echo "error: $tool not found" >&2; exit 2; }
 done
 if command -v sha256sum > /dev/null; then
     sha256() { sha256sum "$1" | cut -d' ' -f1; }
@@ -37,7 +39,7 @@ elif command -v shasum > /dev/null; then
     sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
 else
     echo "error: sha256sum or shasum not found" >&2
-    exit 1
+    exit 2
 fi
 
 case "$(uname -s)-$(uname -m)" in
@@ -45,7 +47,7 @@ case "$(uname -s)-$(uname -m)" in
     Linux-aarch64 | Linux-arm64) target=aarch64-unknown-linux-musl ;;
     Darwin-x86_64) target=x86_64-apple-darwin ;;
     Darwin-arm64) target=aarch64-apple-darwin ;;
-    *) echo "error: no just archive is known for $(uname -s) $(uname -m)" >&2; exit 1 ;;
+    *) echo "error: no just archive is known for $(uname -s) $(uname -m)" >&2; exit 2 ;;
 esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -62,8 +64,8 @@ fetch() {
     curl -fsSL -o "$work/$1/$archive" "$base/$archive"
     curl -fsSL -o "$work/$1/SHA256SUMS" "$base/SHA256SUMS"
     want=$(awk -v f="$archive" '{ name = $2; sub(/^\*/, "", name) } name == f { print $1 }' "$work/$1/SHA256SUMS")
-    [ -n "$want" ] || { echo "error: $archive is not in the SHA256SUMS of just $1" >&2; exit 1; }
-    [ "$(sha256 "$work/$1/$archive")" = "$want" ] || { echo "error: $archive does not match its checksum" >&2; exit 1; }
+    [ -n "$want" ] || { echo "error: $archive is not in the SHA256SUMS of just $1" >&2; exit 2; }
+    [ "$(sha256 "$work/$1/$archive")" = "$want" ] || { echo "error: $archive does not match its checksum" >&2; exit 2; }
     tar -xzf "$work/$1/$archive" -C "$work/$1" just
 }
 fetch "$old"
@@ -352,7 +354,7 @@ cd "$root"
 
 echo "== the unit tests, with just $new first on PATH"
 tests=0
-PATH="$work/$new:$PATH" go test -count=1 ./... > "$work/out/go-test" 2>&1 || tests=$?
+PATH="$work/$new:$PATH" go test -count=1 ./... > "$work/out/go-test" 2>&1 || tests=1
 if [ "$tests" -eq 0 ]; then
     echo "pass  go test -count=1 ./..."
 else

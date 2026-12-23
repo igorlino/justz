@@ -163,6 +163,47 @@ just-compare old new:
 just-compare old new:
     @echo "just-compare: skipped on Windows"
 
-[doc('Everything CI runs: format check, Markdown lint, ShellCheck, vet, test, build, install script, hook script, skill versions')]
+[doc('Fail when a pinned tool version cannot be read, or two pins of one tool disagree')]
 [group('check')]
-ci: fmt-check md-lint sh-lint vet test build site-demo-check banner-check test-install test-hook release-check
+[unix]
+pins-check:
+    python3 scripts/pins.py check
+
+[doc('Fail when two pins of one tool disagree (skipped on Windows)')]
+[group('check')]
+[windows]
+pins-check:
+    @echo "pins-check: skipped on Windows"
+
+[doc('Test the release report on fixtures')]
+[group('check')]
+[unix]
+test-release-report:
+    bash scripts/test-release-report.sh
+
+[doc('Test the release report on fixtures (skipped on Windows)')]
+[group('check')]
+[windows]
+test-release-report:
+    @echo "test-release-report: skipped on Windows"
+
+[doc('Print what the pins that differ between two commits bring: just release-report origin/main HEAD')]
+[group('check')]
+[unix]
+release-report base head:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    work="$(mktemp -d "${TMPDIR:-/tmp}/release-report.XXXXXX")"
+    # A break is a result to report, so go on after it.
+    python3 scripts/release_report.py compare {{ quote(base) }} {{ quote(head) }} "$work" >&2 || true
+    python3 scripts/release_report.py report {{ quote(base) }} {{ quote(head) }} "$work"
+
+[doc('Print what the changed pins bring (skipped on Windows)')]
+[group('check')]
+[windows]
+release-report base head:
+    @echo "release-report: skipped on Windows"
+
+[doc('Everything CI runs: format check, Markdown lint, ShellCheck, vet, test, build, install script, hook script, skill versions, tool pins')]
+[group('check')]
+ci: fmt-check md-lint sh-lint vet test build site-demo-check banner-check test-install test-hook release-check pins-check test-release-report
