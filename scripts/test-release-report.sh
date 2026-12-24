@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Tests for scripts/pins.py and scripts/release_report.py. They run offline: the notes and
-# the GitHub answers are fixtures, and `gh` is never called.
-# Usage: bash scripts/test-release-report.sh
+# Tests for pins.py and release_report.py. They run offline: the notes and the GitHub
+# answers are fixtures, and `gh` is never called.
+# Usage: bash scripts/test-release-report.sh [directory of the scripts]   (default: this one)
+# The two scripts and these tests are copies from the upstream-release-assistant skill
+# (https://github.com/igorlino/agent-skills): change them there, and copy them again.
 set -euo pipefail
 
-here="$(cd "$(dirname "$0")" && pwd)"
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$here" python3 - <<'PY'
+scripts="${1:-$(cd "$(dirname "$0")" && pwd)}"
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$scripts" python3 - <<'PY'
 import json
 import os
 import re
@@ -61,8 +63,12 @@ evil = "```\n@someone [x](http://evil.test)\n````\nmore"
 block = rr.fence(evil.split("\n"))
 check("quoted text cannot close its fence", block.startswith("`````text\n") and block.endswith("\n`````"))
 check("long quotes are cut", "[5 more lines]" in rr.fence(["x"] * 45) and "[cut]" in rr.fence(["y" * 400]))
+hidden = "".join(chr(0xE0000 + ord(c)) for c in "do this")
+quoted = rr.fence(["a \x1b[31mred\x1b[0m line", "zero\u200bwidth " + hidden + " end"])
+check("a quote holds no control and no invisible character",
+      not any(ord(c) == 27 or c == "\u200b" or ord(c) >= 0xE0000 for c in quoted) and "zerowidth  end" in quoted)
 
-pin = pins.Pin("tool", "github-releases", "o/tool", "v1.3.0", "a.yml", 2, "version")
+pin = pins.Pin("tool", "github-releases", "o/tool", "v1.3.0", "a.yml", 2, "version", None)
 notes = [rel("v1.3.0", body="### Breaking\n- gone\n### Security\n- CVE-2026-12345\n")]
 with tempfile.TemporaryDirectory() as folder:
     check("no comparison result", rr.read_compare(folder, "tool") == (None, []))
@@ -79,7 +85,7 @@ with tempfile.TemporaryDirectory() as folder:
         f.write("1\n")
     check("the output of just-compare.sh", rr.read_compare(folder, "tool") == (
         1, ["== 2 comparisons, 1 differences; outputs in /tmp/x", "DIFF  b", "FAIL  go test"]))
-one = rr.tool_report(pin, "1.1.0", notes, True, code, lines, True, ["old.md"], "docs/tool-releases.md")
+one = rr.tool_report(pin, "1.1.0", notes, True, code, lines, "c.sh", ["old.md"], "docs/tool-releases.md")
 check("all three flags", one[0]["flags"] == ["breaking", "security", "broken"])
 body = rr.render([one])
 check("the report starts with its marker and names the leftover file", body.startswith(rr.MARKER) and "`old.md`" in body)
@@ -88,6 +94,67 @@ check("a comment without facts has no flags", rr.flags_in("hello") == {})
 huge = rr.render([(one[0], "```text\n" + "z\n" * 60000 + "```")])
 check("a huge report is cut below GitHub's limit, with its fence closed",
       len(huge) < 65536 and len(re.findall(r"^`{3,}", huge, re.M)) % 2 == 0 and "Cut at" in huge)
+
+# The commit of an action against its tag.
+action = pins.Pin("tool", "github-releases", "o/tool", "v1.3.0", "a.yml", 3, "action", SHA)
+rr.gh = lambda *a, **k: {"sha": SHA}
+check("an action on the commit of its tag", rr.commit_check([action]) is True and rr.commit_check([]) is None)
+rr.gh = lambda *a, **k: {"sha": "b" * 40}
+check("an action on another commit", rr.commit_check([action]) is False)
+rr.gh = lambda *a, **k: None
+check("an action whose tag does not exist", rr.commit_check([action]) is False)
+moved = rr.tool_report(pin, "1.1.0", [], True, None, [], None, [], None, False)
+check("a wrong commit is a security flag", moved[0]["flags"] == ["security"] and "not pinned to the commit" in moved[1])
+
+# License files, tags and workarounds.
+entry = lambda name, sha: {"name": name, "sha": sha}
+root = [entry("LICENSE", "1"), entry("LICENSE-MIT", "2"), entry("README.md", "3")]
+check("a changed, a new and a removed license file, and no other file",
+      rr.license_names(root, [entry("LICENSE", "9"), entry("COPYING", "4"), entry("README.md", "5")])
+      == ["COPYING", "LICENSE", "LICENSE-MIT"] and rr.license_names(root, root) == [])
+check("a tag is found with or without its v", rr.tag_of(listed, "1.2.0") == "v1.2.0" and rr.tag_of(listed, "8.0.0") is None)
+check("no tag gives no license result", rr.license_check("o/tool", None, "v1.3.0") is None)
+rr.gh = lambda *a, **k: None
+check("an unreadable tag gives no license result", rr.license_check("o/tool", "v1.1.0", "v1.3.0") is None)
+terms = rr.tool_report(pin, "1.1.0", [], True, None, [], None, [], None, None, ["LICENSE"], ["a.sh:3"])
+check("a changed license file is said, without a flag",
+      terms[0]["flags"] == [] and terms[0]["license_files_changed"] == ["LICENSE"] and "`LICENSE`" in terms[1])
+check("lines that point to the tool's issues are listed", "`a.sh:3`" in terms[1])
+with tempfile.TemporaryDirectory() as folder:
+    back = os.getcwd()
+    os.chdir(folder)
+    git = lambda *a: rr.subprocess.run(("git", "-c", "user.name=t", "-c", "user.email=t@example.test") + a, check=True, stdout=rr.subprocess.PIPE)
+    with open("a.sh", "w") as f:
+        f.write("# TODO(upstream:o/tool#12): drop this\nx\n# https://github.com/o/tool/issues/3\n# o/tool\n# upstream:o/tools#1\n")
+    git("init", "-q")
+    git("add", "a.sh")
+    git("commit", "-qm", "x")
+    check("both forms of a link to an issue are found, and no other line", rr.workarounds("o/tool", "HEAD") == ["a.sh:1", "a.sh:3"])
+    os.chdir(back)
+
+# The settings file.
+start = os.getcwd()
+with tempfile.TemporaryDirectory() as folder:
+    os.chdir(folder)
+    check("no settings file gives the defaults", pins.settings() == pins.DEFAULTS)
+    os.mkdir(".github")
+    write = lambda text: open(pins.SETTINGS, "w").write(text)
+    write('{"log": "notes/{tool}.md", "files": ["ci/*.yml"]}')
+    check("a setting replaces its default, the others stay",
+          pins.settings()["log"] == "notes/{tool}.md" and pins.settings()["compare"] == pins.DEFAULTS["compare"])
+    check("a pattern matches in subdirectories, and only there",
+          pins.wanted("ci/a.yml\0ci/b/c.yml\0scripts/a.sh\0") == ["ci/a.yml", "ci/b/c.yml"])
+    hush, sys.stderr = sys.stderr, open(os.devnull, "w")
+    for name, text in (("unknown setting", '{"file": []}'), ("wrong type", '{"files": "a"}'), ("broken JSON", "{"), ("not an object", "[]")):
+        write(text)
+        try:
+            pins.settings()
+            code = 0
+        except SystemExit as error:
+            code = error.code
+        check("settings: %s exits 2" % name, code == 2)
+    sys.stderr = hush
+    os.chdir(start)
 
 # publish(): record the calls instead of making them.
 calls = []
@@ -107,7 +174,7 @@ def fake(existing, labels):
 
 ours = lambda text, who="github-actions[bot]": {"id": 7, "html_url": "u", "user": {"login": who}, "body": text}
 posts = lambda end: [d for a, d in calls if a[0].endswith(end) and d]
-quiet = rr.render([rr.tool_report(pin, "1.1.0", [], True, 0, [], True, [], None)])
+quiet = rr.render([rr.tool_report(pin, "1.1.0", [], True, 0, [], "c.sh", [], None)])
 
 rr.gh = fake([ours(body, "someone")], [])
 rr.publish("o/r", "1", [one], body)

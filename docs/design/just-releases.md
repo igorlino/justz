@@ -7,6 +7,7 @@ CI installs the version that `just-version` names in `.github/workflows/ci.yml`.
 A new `just` reaches CI in the pull request that raises that version and adds an entry here.
 
 The `release-report` workflow comments on that pull request with the breaking and security lines of the release notes, and with the output of the comparison below.
+It also names license files that changed between the two tags, and the lines of this repository that point to an issue or a pull request of `just`.
 
 ## How to check a release
 
