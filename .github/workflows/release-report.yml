@@ -1,6 +1,6 @@
 # Report what a new version of a pinned tool brings, on the pull request that raises it:
-# the breaking and security lines of its release notes, and the result of
-# scripts/<tool>-compare.sh. See scripts/release_report.py.
+# the breaking and security lines of its release notes, changed license files, and the
+# result of scripts/<tool>-compare.sh. See scripts/release_report.py.
 #
 # Two jobs, so that downloaded programs never run next to a token that can write.
 name: release-report

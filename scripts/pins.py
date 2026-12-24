@@ -7,26 +7,64 @@ and also a `uses: owner/repo@<commit> # v1.2.3` line whose owner/repo has such a
 comment elsewhere: the action of a pinned tool.
 
 Usage:
-    scripts/pins.py list                      every pin of the working tree
-    scripts/pins.py check                     exit 1 when a comment has no readable version
+    pins.py list                      every pin of the working tree
+    pins.py check                     exit 1 when a comment has no readable version
                                               under it, or two pins of one tool disagree
-    scripts/pins.py changed <base> <head>     the tools whose pin differs between the merge
+    pins.py changed <base> <head>     the tools whose pin differs between the merge
                                               base of two commits and the second: name, old, new
-Exit codes: 0 done, 1 a check fails, 2 wrong arguments or a git error.
+
+Settings, all optional, in .github/upstream-releases.json:
+    files     the files that may hold a pin, as patterns where * also matches a slash
+    notes     {name: "owner/repo"}: where the release notes of an npm or PyPI tool are
+    compare   the comparison script of a tool, with {tool} for its name
+    log       the release log of a tool, with {tool} for its name
+
+Exit codes: 0 done, 1 a check fails, 2 wrong arguments, bad settings or a git error.
 Needs git. Standard library only.
 """
 import collections
+import fnmatch
+import json
 import re
 import subprocess
 import sys
 
-PATHS = [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/*.sh"]
+# The same in every repository that has a copy: change the settings, not this file. A copy with
+# a lower number than the one in the upstream-release-assistant skill is old: copy it again.
+VERSION = "0.1.0"
+SETTINGS = ".github/upstream-releases.json"
+DEFAULTS = {
+    "files": [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/*.sh"],
+    "notes": {},
+    "compare": "scripts/{tool}-compare.sh",
+    "log": "docs/{tool}-releases.md",
+}
 MARK = re.compile(r"^\s*# renovate: datasource=")
 FIELDS = re.compile(r"^\s*# renovate: datasource=([a-z-]+) depName=(\S+)(?: extractVersion=\S+)?$")
 VALUE = re.compile(r"[:=]\s*[\"']?(v?\d+(?:\.\d+)+)(?=[\"'\s]|$)")
-ACTION = re.compile(r"^\s*(?:- )?uses:\s*([\w.-]+/[\w.-]+)@[0-9a-f]{40}\s+#\s*(v?\d+(?:\.\d+)+)\s*$")
+ACTION = re.compile(r"^\s*(?:- )?uses:\s*([\w.-]+/[\w.-]+)@([0-9a-f]{40})\s+#\s*(v?\d+(?:\.\d+)+)\s*$")
 
-Pin = collections.namedtuple("Pin", "tool source dep version file line kind")
+Pin = collections.namedtuple("Pin", "tool source dep version file line kind commit")
+
+
+def settings():
+    """The defaults, with what .github/upstream-releases.json sets."""
+    merged = dict(DEFAULTS)
+    try:
+        with open(SETTINGS, encoding="utf-8") as handle:
+            own = json.load(handle)
+    except FileNotFoundError:
+        return merged
+    except ValueError as error:
+        sys.stderr.write("error: %s is not valid JSON: %s\n" % (SETTINGS, error))
+        sys.exit(2)
+    wrong = [name for name, value in own.items()
+             if name not in DEFAULTS or not isinstance(value, type(DEFAULTS[name]))] if isinstance(own, dict) else ["the file"]
+    if wrong:
+        sys.stderr.write("error: %s: unknown setting or wrong type: %s\n" % (SETTINGS, ", ".join(sorted(wrong))))
+        sys.exit(2)
+    merged.update(own)
+    return merged
 
 
 def git(*args):
@@ -66,10 +104,10 @@ def parse(files):
                 elif not value:
                     errors.append("%s:%d: no version on the line below the '# renovate:' comment" % (path, n))
                 else:
-                    pins.append(Pin(short(fields[2]), fields[1], fields[2], value[1], path, n + 1, "version"))
+                    pins.append(Pin(short(fields[2]), fields[1], fields[2], value[1], path, n + 1, "version", None))
             action = ACTION.match(line)
             if action:
-                actions.append(Pin(short(action[1]), "github-releases", action[1], action[2], path, n, "action"))
+                actions.append(Pin(short(action[1]), "github-releases", action[1], action[3], path, n, "action", action[2]))
     marked = {pin.dep for pin in pins}
     pins += [pin for pin in actions if pin.dep in marked]
     seen = {}
@@ -81,18 +119,21 @@ def parse(files):
     return pins, errors
 
 
+def wanted(listing):
+    """The names of a NUL-separated list that a "files" pattern matches."""
+    patterns = settings()["files"]
+    return [name for name in listing.split("\0") if name and any(fnmatch.fnmatchcase(name, p) for p in patterns)]
+
+
 def tree(commit=None):
     """{path: text} of the files that may hold a pin, in the working tree or in a commit."""
     if commit is None:
-        names = git("ls-files", "-z", "--", *PATHS).split("\0")
         files = {}
-        for name in filter(None, names):
+        for name in wanted(git("ls-files", "-z")):
             with open(name, encoding="utf-8") as handle:
                 files[name] = handle.read()
         return files
-    names = git("ls-tree", "-r", "-z", "--name-only", commit, "--", ".github/workflows", "scripts").split("\0")
-    wanted = [n for n in names if re.match(r"\.github/workflows/[^/]+\.ya?ml$|scripts/.+\.sh$", n)]
-    return {name: git("show", "%s:%s" % (commit, name)) for name in wanted}
+    return {name: git("show", "%s:%s" % (commit, name)) for name in wanted(git("ls-tree", "-r", "-z", "--name-only", commit))}
 
 
 def changed(base, head):
