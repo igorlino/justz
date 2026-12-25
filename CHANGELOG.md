@@ -6,6 +6,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Fixed
+
+- Registry discovery treats the project directory literally when its name contains glob characters such as brackets.
+  Commands including `justz fmt` no longer select a similarly named neighboring project.
+
 ## 0.13.0 - 2026-12-23
 
 ### Added

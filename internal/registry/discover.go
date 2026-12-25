@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 )
 
@@ -34,9 +33,14 @@ func Discover(dir string) (string, error) {
 
 func discoverIn(dir string) (string, bool) {
 	var candidates []string
-	hidden, _ := filepath.Glob(filepath.Join(dir, ".*", "config", "commands.json"))
-	sort.Strings(hidden)
-	candidates = append(candidates, hidden...)
+	// ReadDir sorts by name and treats dir literally. Using Glob here would
+	// interpret metacharacters in the project's own path as a pattern.
+	entries, _ := os.ReadDir(dir)
+	for _, entry := range entries {
+		if strings.HasPrefix(entry.Name(), ".") {
+			candidates = append(candidates, filepath.Join(dir, entry.Name(), "config", "commands.json"))
+		}
+	}
 	candidates = append(candidates,
 		filepath.Join(dir, "config", "commands.json"),
 		filepath.Join(dir, "just", "commands.json"),
