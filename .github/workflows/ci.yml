@@ -34,10 +34,10 @@ jobs:
           # docs/design/just-releases.md says, and add its entry there.
           # renovate: datasource=github-releases depName=casey/just
           just-version: '1.60.0'
-      - uses: rvben/rumdl@205caedb219a954402c061503bf9402bf0d90d8b # v0.4.3
+      - uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0.4.4
         with:
           # renovate: datasource=github-releases depName=rvben/rumdl extractVersion=^v(?<version>.+)$
-          version: 0.4.3
+          version: 0.4.4
           install-only: true
       # The Ubuntu image ships ShellCheck; the macOS one does not.
       - if: runner.os == 'macOS'
