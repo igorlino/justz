@@ -6,6 +6,22 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- A registry can name other registries in `imports`, for the recipes that the justfile takes from another file with `import`.
+  The help, `jz`, a shim and completion use the file and its imports as one registry.
+  `justz check` reports nothing about an imported entry, and `justz fmt` writes only the file itself.
+  See [Document recipes that the justfile imports](docs/registry.md#document-recipes-that-the-justfile-imports).
+- A shim and `jz` run the recipe `help` for `--help` and `-h`, and the recipe `version` for `--version` and `-V`, when the justfile has one.
+  The recipe can be private.
+  Without it the flag goes to `just`, as before.
+
+### Changed
+
+- A shim and `jz` in a project with a registry answer a first word that is no command with exit code `2` and the nearest command.
+  Before, the word went to `just`, which printed its own error with exit code `1`.
+  A recipe, an alias, a module, a variable override and a path still go to `just`.
+
 ## 0.13.0 - 2026-12-23
 
 ### Added

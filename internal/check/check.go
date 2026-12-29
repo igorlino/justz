@@ -96,6 +96,10 @@ type Input struct {
 	// top-level module) to the text that just --dump prints for its file. It is
 	// optional: without it the comment-block rule is not applied.
 	Sources map[string]string
+	// Imported says which entries of the registry came from a registry that it
+	// imports. Their recipes are those of another project: a finding about one
+	// is not for the author of this project, so it is left out. nil is fine.
+	Imported *registry.Loaded
 }
 
 // Result is the outcome of Run.
@@ -180,6 +184,7 @@ func Run(in Input) (Result, error) {
 			res.Findings = append(res.Findings, labelRules(in.Registry)...)
 		}
 	}
+	res.Findings = withoutImported(res.Findings, in.Imported)
 	cleanFindings(res.Findings)
 	sortFindings(res.Findings)
 	if res.Findings == nil {
@@ -627,4 +632,45 @@ func cleanLines(s string) string {
 		lines[i] = textsafe.Line(l)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// withoutImported drops the findings about a command, an extra or a whole
+// group that came from an imported registry. The subject of a finding names
+// its entry as "just <path>", as "<group>.<key>" with an optional field after
+// it, or as the key of a group.
+func withoutImported(fs []Finding, l *registry.Loaded) []Finding {
+	if l == nil || len(l.Imported) == 0 {
+		return fs
+	}
+	subjects, prefixes := map[string]bool{}, []string{}
+	for group, keys := range l.Imported {
+		for key := range keys {
+			g, k := textsafe.Line(group), textsafe.Line(key)
+			subjects["just "+pathOf(g, k)] = true
+			if registry.IsRootGroup(group, l.Doc.Get("groups").Get(group)) {
+				subjects["just "+k] = true // a root group runs its commands bare
+			}
+			subjects[g+"."+k] = true
+			prefixes = append(prefixes, g+"."+k+".")
+		}
+	}
+	for group := range l.ImportedGroups {
+		g := textsafe.Line(group)
+		subjects[g] = true
+		prefixes = append(prefixes, g+".")
+	}
+	kept := fs[:0:0]
+next:
+	for _, f := range fs {
+		if subjects[f.Subject] {
+			continue
+		}
+		for _, p := range prefixes {
+			if strings.HasPrefix(f.Subject, p) {
+				continue next
+			}
+		}
+		kept = append(kept, f)
+	}
+	return kept
 }

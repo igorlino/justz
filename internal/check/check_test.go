@@ -2,10 +2,13 @@ package check
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/igorlino/justz/internal/orderedjson"
+	"github.com/igorlino/justz/internal/registry"
 )
 
 // rc builds one recipe of a dump.
@@ -426,5 +429,49 @@ func TestRegistryMissingFixFollowsTheVariant(t *testing.T) {
 		if fix != want {
 			t.Errorf("%s: fix = %q, want %q", variant, fix, want)
 		}
+	}
+}
+
+// A finding about an entry that came from an imported registry is left out:
+// its recipe and its text belong to another project.
+func TestImportedEntriesAreNotReported(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config", "commands.json")
+	other := filepath.Join(dir, "other.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(other, []byte(`{"groups":{
+		"core":{"commands":{"theirs":{"desc":"Another text"},"gone-there":{"desc":"Old"}}},
+		"tool":{"commands":{"clean":{"desc":"Another text"}}}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	src := `{"imports":[{"path":"other.json"}],"groups":{"core":{"commands":{"mine":{"desc":"Another text"}}}}}`
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := registry.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dump := dumpOf(t, map[string]any{
+		"mine":   rc("Mine", grp("core")),
+		"theirs": rc("Theirs", grp("core")),
+	}, map[string]any{"tool": module(map[string]any{
+		"clean": rc("Clean", nil),
+	})})
+	res := run(t, Input{Dump: dump, Variant: "rich", Registry: loaded.Doc, RegistrySource: loaded.Source, Imported: loaded})
+	if !has(res, RuleRegistryDesc, "just mine") {
+		t.Errorf("the entry of the file must be reported: %v", rules(res))
+	}
+	for _, f := range res.Findings {
+		if strings.Contains(f.Subject, "theirs") || strings.Contains(f.Subject, "gone-there") || strings.Contains(f.Subject, "clean") || f.Subject == "tool" {
+			t.Errorf("an imported entry must not be reported: %+v", f)
+		}
+	}
+	// Without the mark the same registry reports them.
+	all := run(t, Input{Dump: dump, Variant: "rich", Registry: loaded.Doc, RegistrySource: loaded.Source})
+	if !has(all, RuleRegistryDesc, "just theirs") || !has(all, RuleRegistryStale, "core.gone-there") {
+		t.Errorf("the control run found too little: %v", rules(all))
 	}
 }

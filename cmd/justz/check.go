@@ -128,7 +128,7 @@ func runCheck(args []string, e env) int {
 		fmt.Fprintf(e.stderr, "justz check: %v\n", err)
 		return 1
 	}
-	res, err := chk.Run(chk.Input{Dump: []byte(ctx.Dump), Variant: ctx.Variant, Registry: ctx.Registry, RegistrySource: ctx.Source, Sources: ctx.loadSources(e)})
+	res, err := chk.Run(chk.Input{Dump: []byte(ctx.Dump), Variant: ctx.Variant, Registry: ctx.Registry, RegistrySource: ctx.Source, Sources: ctx.loadSources(e), Imported: ctx.Loaded})
 	if err != nil {
 		fmt.Fprintf(e.stderr, "justz check: %v\n", err)
 		return 1

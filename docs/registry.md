@@ -166,6 +166,41 @@ It lists a command line once; when a group example repeats the command's `exampl
 Top level: `cli` (the shim name), `name` (the help heading) and `tiers` (which groups are listed under a labeled heading, with a `hint`).
 The full list is in `justz schema`.
 
+## Document recipes that the justfile imports
+
+A justfile can take recipes from another file with `import`.
+`imports` in the registry does the same for their documentation: it names the registry that documents them.
+
+```json
+{
+  "name": "my-project",
+  "imports": [
+    { "path": "${XDG_STATE_HOME:-~/.local/state}/tool/commands.json", "optional": true }
+  ],
+  "groups": {}
+}
+```
+
+| Part of an entry | Meaning |
+| --- | --- |
+| `path` | The registry to add. A relative path starts at the directory of the project. |
+| `optional` | `true` skips a file that does not exist, as `import?` does in a justfile. |
+
+A path reads `~`, `$NAME`, `${NAME}` and `${NAME:-default}` as an `x'...'` string of `just` does, so the same text works in the justfile and in the registry.
+
+| Rule | Detail |
+| --- | --- |
+| This file wins | An imported group adds only the commands that this file does not have. The heading, `name`, `cli` and the fields of a group are those of this file. |
+| Tiers | A tier of an import comes after those of this file, without the groups that this file already placed. |
+| One level | The `imports` of an imported registry is not read. |
+| A missing file | An error that names it, unless the entry is `optional`. |
+
+| Command | With `imports` |
+| --- | --- |
+| `justz help`, `jz`, a shim and completion | They use this file and its imports as one registry. |
+| `justz check` | It compares every recipe with the merged registry, and reports nothing about an imported entry: that text belongs to another project. |
+| `justz fmt` | It writes only this file. |
+
 ## Keep it sorted
 
 `justz fmt` writes the registry in one stable order, so diffs stay small.

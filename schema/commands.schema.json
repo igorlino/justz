@@ -39,6 +39,18 @@
       "description": "The command groups by key. The key core holds the top-level recipes; any other key is a module, run as just <group> <command>. A module named core has the key mod:core, and still runs as just core <command>.",
       "additionalProperties": { "$ref": "#/definitions/group" }
     },
+    "imports": {
+      "type": "array",
+      "description": "Other registries whose groups, commands and tiers are added to this one: the documentation of the recipes that the justfile takes from another file with import. This file wins where both have a command.",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string", "description": "The path of the registry. A relative path starts at the directory of the project; ~, $NAME, ${NAME} and ${NAME:-default} are read as in an x'...' string of just." },
+          "optional": { "type": "boolean", "description": "A file that does not exist is skipped without an error, as import? does in a justfile." }
+        }
+      }
+    },
     "tiers": {
       "type": "array",
       "description": "Ordered, headed sections of groups in the summary.",
