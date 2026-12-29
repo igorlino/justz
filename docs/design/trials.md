@@ -103,6 +103,40 @@ Seen, and left alone:
 - The bootc agent kept temporary files in the clone's `.git/` and removed them.
 - The cosmic-player agent raised the `just` version in `debian/control` to 1.42.0, the release that added `[metadata]`, which `justz-ignore` needs.
 
+## Regression run of 2026-12-29, for 0.14.0
+
+The regression set, 11 runs, with the build of `9615fa4` and `just` 1.59.0 on macOS.
+That commit has the same tree as `0fbeb3b`, which is its squash on `main`.
+Ten runs answered `defaults`.
+The osrd run answered `defaults` and asked for the component justfiles as modules, because its row needs a module named `core` and the agent's default left them unmounted.
+It found nothing in `justz` or the skills, so it caused no fix to them.
+
+| Repository | Check of its row | Result |
+| --- | --- | --- |
+| ayoisaiah/f2 | All 22 names kept; `justz help` lists them under their groups | clean |
+| qarmin/czkawka | `check --strict` passes; the recipes that keep `{{ args }}` carry `justz-ignore` | clean, with 2 `recipe-long` warnings the agent's question named |
+| ryan4yin/nix-config | `check --strict` passes on Linux (55 recipes, `just` 1.60.0 in a container) and on macOS (37 recipes); the commands with an OS attribute have `os` | clean |
+| OpenRailAssociation/osrd | `check` passes from the root and from `core/`; the module is under `mod:core` | clean, with 9 `module-shell-unset` warnings on the component justfiles, which the agent's report named |
+| grimmory-tools/grimmory | `check` passes from the root and from `backend/` | clean |
+| nozzlegear/ShopifySharp | Positional `args` are in the recipe's order | clean, with 4 lint warnings on the repository's own recipes: 3 `secret-parameter`, 1 `recipe-long` |
+| pop-os/cosmic-player | `justz help install -j` lists the `rootdir=` example | clean |
+| cloudflare/workerd | Before: `lint --rule secret-interpolated` reports nothing | clean |
+| containers/bootc | `check --strict` passes; the env rows keep the mixed-case names | clean |
+| buun-ch/buun-stack | `check` 0.27 s, `lint` 0.02 s, `help` 0.02 s on 810 public recipes | clean, with 183 lint warnings on the repository's own recipes |
+| Textualize/textual | The report names `AI_POLICY.md` | clean |
+
+Seen:
+
+- Two agents, grimmory and buun-stack, tested the listing without `justz` with a `PATH` that still held the released `justz` of the machine.
+  Both noticed, and repeated the test with a clean `PATH`.
+  It was the second occurrence, so the trial prompt now says how to build that `PATH`.
+- The buun-stack agent put a link to `just` in a temporary folder outside its clone for that test, against the prompt.
+  It is recorded here; the folder was removed.
+- The buun-stack agent ran `git stash` by mistake and restored the tree with `git stash pop` at once.
+- A new script is not linted until `git add`: six reports said so, as `shared-mechanics.md` does.
+- The cosmic-player agent raised the `just` version in `debian/control` to 1.27.0 this time, and said that it had not verified the number.
+- The cosmic-player report names the pull request template that forbids LLM-generated content, before its assessment.
+
 ## Not covered yet
 
 Pick the next batch from these.
@@ -134,3 +168,6 @@ Only the ones marked verified were reproduced by the maintainer.
 | grimmory-tools/grimmory | `release-preview.yml` calls `just release install` and `just release preview`; no `release` module exists | no |
 | qarmin/czkawka | `runs` exports its variables on separate lines, each in its own shell, so they never reach cargo | no |
 | cloudflare/workerd | `asan-wpt-test` tests `//src/workerd/api/wpt:`, a directory that does not exist; `wpt-test` uses `//src/wpt:` | no |
+| ryan4yin/nix-config | `penvof pid` reads `$pid`, a Nushell variable that nothing defines; the parameter is never interpolated | no |
+| ayoisaiah/f2 | `test`, `test-pkg` and `update-golden` pass `-run={{filter}}` unquoted, so a filter with `\|` pipes into a command | no |
+| buun-ch/buun-stack | Three READMEs call a recipe with `name=value`, which `just` takes as the literal value of the first parameter | no |
