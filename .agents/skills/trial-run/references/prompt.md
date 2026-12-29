@@ -14,6 +14,7 @@ Machine setup:
 - INSTALLED are installed and on PATH. MISSING are NOT installed on this machine.
 - `justz` is installed at TRIAL/bin . It is NOT the `justz` that is first on PATH. Shell state does not persist between your commands, so start every shell command that uses `justz` (or that runs `just` on a justfile whose recipes call `justz`) with:
   export PATH=TRIAL/bin:$PATH;
+- Another `justz` may be on PATH. To show what a command does without `justz`, run it with a PATH that holds only a folder with a link to `just` inside your repository directory, /usr/bin and /bin; remove that folder afterwards.
 - The developer has installed two agent skills in TRIAL/skills/ : `justfile-authoring` and `justz-cli`. Treat them as your installed skills: load a skill by reading its SKILL.md, and read a file under its references/ only when the skill points you to it. Do NOT use the Skill tool, and do not use any other copy of these skills that you may find on this machine.
 
 How you talk to the developer:
@@ -33,6 +34,7 @@ The developer's message:
 | Line | Why |
 | --- | --- |
 | "NOT the `justz` that is first on PATH" | The machine may have a released `justz`; the trial must use the build under test |
+| "Another `justz` may be on PATH" | Two agents of the 0.14.0 run tested the fallback with the released `justz` still on `PATH`, and one built its clean `PATH` outside its clone |
 | "Do NOT use the Skill tool" | An installed copy of the skill may be older or newer than the one under test |
 | "end your turn with exactly what you would show them" | A background agent cannot ask; this makes its question the stopping point, as a user would see it |
 | The audit log | `scripts/trial.sh check` reads it to flag network use and recipe runs |

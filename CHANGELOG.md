@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-29
+
 ### Added
 
 - A registry can name other registries in `imports`, for the recipes that the justfile takes from another file with `import`.
