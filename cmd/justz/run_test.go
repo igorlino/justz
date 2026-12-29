@@ -198,7 +198,11 @@ func TestShimRunResolvesBareNames(t *testing.T) {
 		{"core command runs as it is", []string{"ci"}, []string{"--justfile", jf, "ci"}, 0, ""},
 		{"explicit group path passes through", []string{"tool", "git"}, []string{"--justfile", jf, "tool", "git"}, 0, ""},
 		{"documented extra is not run by bare name", []string{"hidden"}, []string{"--justfile", jf, "hidden"}, 0, ""},
-		{"prefix never runs", []string{"gi"}, []string{"--justfile", jf, "gi"}, 0, ""},
+		{"prefix never runs", []string{"gi"}, nil, 2, `zzrun: there is no command "gi".`},
+		{"a mistyped command gets a suggestion", []string{"buidl"}, nil, 2, "Did you mean zzrun build?"},
+		{"a mistyped command of a group gets its path", []string{"gti"}, nil, 2, "Did you mean zzrun tool git?"},
+		{"a variable override passes through", []string{"a=b", "build"}, []string{"--justfile", jf, "a=b", "build"}, 0, ""},
+		{"a module path passes through", []string{"tool::git"}, []string{"--justfile", jf, "tool::git"}, 0, ""},
 		{"ambiguous name exits 2 and lists the candidates", []string{"doctor"}, nil, 2, "zzrun tool doctor"},
 	}
 	for _, tt := range tests {
@@ -541,5 +545,40 @@ func TestShortcutRunsARootGroup(t *testing.T) {
 	code := run([]string{"--local", "jz", "quality"}, r.env)
 	if code != 0 || len(r.calls) != 0 || !strings.Contains(r.out.String(), "quality · Coverage and dependencies") || !strings.Contains(r.out.String(), "Usage: just <command>") {
 		t.Errorf("exit %d, calls %v, stdout %q, stderr %q", code, r.calls, r.out.String(), r.errOut.String())
+	}
+}
+
+// A project answers --help and --version itself when its justfile has a recipe
+// of that name, public or private. Without one the flag goes to just.
+func TestShimAnswersHelpAndVersionWithARecipe(t *testing.T) {
+	proj := addDemoShim(t, false)
+	jf := filepath.Join(proj, "justfile")
+	t.Chdir(t.TempDir())
+	for _, tc := range []struct {
+		recipes []string
+		arg     string
+		want    string
+	}{
+		{[]string{"help", "version"}, "--help", "help"},
+		{[]string{"help", "version"}, "-h", "help"},
+		{[]string{"help", "version"}, "--version", "version"},
+		{[]string{"help", "version"}, "-V", "version"},
+		{[]string{"build"}, "--version", "--version"},
+		{[]string{"build"}, "--help", "--help"},
+	} {
+		r := newRuntimeEnv(tc.recipes...)
+		if code := run([]string{"--as", "zzrun", tc.arg}, r.env); code != 0 {
+			t.Fatalf("%v %s: exit %d, stderr %q", tc.recipes, tc.arg, code, r.errOut.String())
+		}
+		want := []string{"--justfile", jf, tc.want}
+		if len(r.calls) != 1 || strings.Join(r.calls[0], "|") != strings.Join(want, "|") {
+			t.Errorf("%v %s: just ran %v, want %v", tc.recipes, tc.arg, r.calls, want)
+		}
+	}
+	// With more words the flag is one of just.
+	r := newRuntimeEnv("help")
+	run([]string{"--as", "zzrun", "--help", "x"}, r.env)
+	if len(r.calls) != 1 || r.calls[0][2] != "--help" {
+		t.Errorf("just should get --help: %v", r.calls)
 	}
 }

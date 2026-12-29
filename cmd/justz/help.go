@@ -10,7 +10,6 @@ import (
 	"golang.org/x/term"
 
 	"github.com/igorlino/justz/internal/help"
-	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/shim"
 	"github.com/igorlino/justz/internal/textsafe"
@@ -135,15 +134,11 @@ func loadHelpProject(e env, cwd string) (*help.Project, error) {
 			return nativeProject(e, cwd)
 		}
 	}
-	data, err := os.ReadFile(path)
+	loaded, err := registry.Load(path)
 	if err != nil {
 		return nil, err
 	}
-	doc, err := orderedjson.Parse(data)
-	if err != nil {
-		return nil, fmt.Errorf("%s is not valid JSON: %v", path, err)
-	}
-	proj, err := help.FromRegistry(doc, filepath.Base(projectRootOf(path)))
+	proj, err := help.FromRegistry(loaded.Doc, filepath.Base(projectRootOf(path)))
 	if err != nil {
 		return proj, err
 	}

@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
+	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/resolve"
 	"github.com/igorlino/justz/internal/shim"
+	"github.com/igorlino/justz/internal/textsafe"
 )
 
 // runAs is what a shim stub starts: justz --as <name> [arguments...]. The shim
@@ -73,6 +76,19 @@ func execShim(label, justfile string, soft bool, rest []string, e env) int {
 
 	justArgs := append([]string{"--justfile", justfile}, rest...)
 
+	// A project answers --help and --version for its command itself when its
+	// justfile has a recipe named help or version: the shim is the command of
+	// the project then, and the answer of just is about just. A private recipe
+	// counts, so that the answer need not be a command of the project.
+	if len(rest) == 1 {
+		recipe := map[string]string{"--help": "help", "-h": "help", "--version": "version", "-V": "version"}[rest[0]]
+		if recipe != "" {
+			if proj, err := loadProject(e, justfile); err == nil && proj.Known[recipe] {
+				return e.execJust([]string{"--justfile", justfile, recipe})
+			}
+		}
+	}
+
 	// The help of just says nothing about the shim, so say what it adds first.
 	// A bare name finds its group only where a registry has groups.
 	if len(rest) == 1 && (rest[0] == "--help" || rest[0] == "-h") && os.Getenv("JUSTZ_QUIET") != "1" {
@@ -100,6 +116,18 @@ func execShim(label, justfile string, soft bool, rest []string, e env) int {
 				// default recipe lists the module.
 				if res.Reason == resolve.ReasonGroup && len(rest) == 1 && registry.IsRootGroup(rest[0], proj.Registry.Get("groups").Get(rest[0])) {
 					return runHelpAt(filepath.Dir(justfile), label, rest, e)
+				}
+				// A word that is no command of the registry and nothing that
+				// just knows is a mistake of the person. just would say so
+				// with exit code 1, the code of a recipe that failed; a wrong
+				// command is a usage error, as an ambiguous name is.
+				if res.Reason == resolve.ReasonUnknown && len(proj.Known) > 0 && !proj.Known[rest[0]] && !strings.ContainsAny(rest[0], "=/:") {
+					fmt.Fprintf(e.stderr, "%s: there is no command %q.", label, rest[0])
+					if near := nearest(rest[0], commandWords(proj)); near != "" {
+						fmt.Fprintf(e.stderr, " Did you mean %s %s?", label, near)
+					}
+					fmt.Fprintf(e.stderr, "\nSee the commands with: %s\n", label)
+					return 2
 				}
 			case resolve.Ambiguous:
 				fmt.Fprintf(e.stderr, "%s: %q is ambiguous. It could be:\n", label, rest[0])
@@ -155,4 +183,81 @@ func runLocal(name string, rest []string, e env) int {
 		return 2
 	}
 	return execShim(name, justfile, false, rest, e)
+}
+
+// commandWords lists what a person can type after the shim: the public recipes
+// of the justfile, and each command of the registry with its group.
+func commandWords(proj *projectInfo) []string {
+	var out []string
+	for name := range proj.RootRecipes {
+		out = append(out, name)
+	}
+	groups := proj.Registry.Get("groups")
+	if groups == nil || groups.Kind != orderedjson.Object {
+		return out
+	}
+	for _, g := range groups.Obj {
+		cmds := g.Val.Get("commands")
+		if cmds == nil || cmds.Kind != orderedjson.Object {
+			continue
+		}
+		bare := g.Key == "core" || registry.IsRootGroup(g.Key, g.Val)
+		if !bare {
+			out = append(out, registry.GroupName(g.Key))
+		}
+		for _, c := range cmds.Obj {
+			if bare {
+				out = append(out, c.Key)
+			} else {
+				out = append(out, registry.GroupName(g.Key)+" "+c.Key)
+			}
+		}
+	}
+	return out
+}
+
+// nearest picks the candidate whose last word is closest to word, when it is
+// close enough to be a typing mistake: at most a third of the letters differ.
+// Among equals the first in A to Z order wins, so the answer does not change
+// from run to run.
+func nearest(word string, candidates []string) string {
+	best, bestDist := "", len(word)/3+1
+	sort.Strings(candidates)
+	for _, c := range candidates {
+		last := c
+		if i := strings.LastIndex(c, " "); i >= 0 {
+			last = c[i+1:]
+		}
+		if d := editDistance(word, last); d < bestDist {
+			best, bestDist = c, d
+		}
+	}
+	return textsafe.Line(best)
+}
+
+// editDistance is the number of single-letter changes between a and b: a
+// letter added, removed or replaced, or two neighbours swapped.
+func editDistance(a, b string) int {
+	ra, rb := []rune(a), []rune(b)
+	rows := make([][]int, len(ra)+1)
+	for i := range rows {
+		rows[i] = make([]int, len(rb)+1)
+		rows[i][0] = i
+	}
+	for j := range rows[0] {
+		rows[0][j] = j
+	}
+	for i := 1; i <= len(ra); i++ {
+		for j := 1; j <= len(rb); j++ {
+			cost := 1
+			if ra[i-1] == rb[j-1] {
+				cost = 0
+			}
+			rows[i][j] = min(rows[i-1][j]+1, rows[i][j-1]+1, rows[i-1][j-1]+cost)
+			if i > 1 && j > 1 && ra[i-1] == rb[j-2] && ra[i-2] == rb[j-1] {
+				rows[i][j] = min(rows[i][j], rows[i-2][j-2]+1)
+			}
+		}
+	}
+	return rows[len(ra)][len(rb)]
 }

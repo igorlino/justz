@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 
@@ -20,6 +19,8 @@ type projectCtx struct {
 	RegistryPath string
 	Registry     *orderedjson.Value
 	Source       []byte // the registry file as written
+	// Loaded is the registry with what it imports; nil without a registry.
+	Loaded *registry.Loaded
 }
 
 // loadProjectCtx finds the project around the working directory.
@@ -45,12 +46,10 @@ func loadProjectCtx(e env) (*projectCtx, error) {
 		ctx.Variant, ctx.RegistryPath = "local-rich", overlay
 	}
 	if ctx.RegistryPath != "" {
-		if ctx.Source, err = os.ReadFile(ctx.RegistryPath); err != nil {
+		if ctx.Loaded, err = registry.Load(ctx.RegistryPath); err != nil {
 			return nil, err
 		}
-		if ctx.Registry, err = orderedjson.Parse(ctx.Source); err != nil {
-			return nil, fmt.Errorf("%s is not valid JSON: %v", ctx.RegistryPath, err)
-		}
+		ctx.Source, ctx.Registry = ctx.Loaded.Source, ctx.Loaded.Doc
 	}
 	return ctx, nil
 }
