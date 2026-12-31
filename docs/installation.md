@@ -37,8 +37,16 @@ curl -fsSL https://raw.githubusercontent.com/igorlino/justz/main/install.sh | sh
 go install github.com/igorlino/justz/cmd/justz@latest
 ```
 
-**Windows**: `winget install igorlino.justz` is coming.
-Until then, download the `.zip` from the [releases page](https://github.com/igorlino/justz/releases).
+**winget** (Windows).
+It installs `just` with it:
+
+```sh
+winget install igorlino.justz
+```
+
+A version reaches winget after Microsoft's moderators accept it, so winget can be behind the [releases page](https://github.com/igorlino/justz/releases).
+The `.zip` of every version is on that page.
+When Windows refuses to start `justz.exe`, see [Windows blocks `justz.exe`](faq.md#windows-blocks-justzexe).
 
 Then run `justz setup`.
 It checks the machine and adds the `jz` and `jzh` shortcuts.
