@@ -79,6 +79,15 @@ jobs:
           name: winget-manifests
           path: manifests
 
+      # The x64 image has an old winget, which warns about the 1.28 manifests,
+      # and the arm64 image has none. Microsoft's module installs the latest.
+      - name: Install the latest winget
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module Microsoft.WinGet.Client -Repository PSGallery -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
+          "$env:LOCALAPPDATA\Microsoft\WindowsApps" >> $env:GITHUB_PATH
+
       - name: Show the winget version
         run: winget --version
 
