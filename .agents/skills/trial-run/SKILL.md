@@ -51,6 +51,7 @@ A rerun of the same repository gets a new name, such as `<name>2`: setup refuses
 
 One background subagent per repository, all in one message, with the prompt in [references/prompt.md](references/prompt.md).
 Fill its placeholders: the trial folder, and the tools this machine has and lacks (check with `command -v`), so the agent knows what it cannot run.
+On macOS, `command -v java` finds a stub when no Java runtime is installed: check it with `java -version`.
 Change the developer's message only when the batch tests something else, and record that in the inventory.
 
 ## 4. Answer

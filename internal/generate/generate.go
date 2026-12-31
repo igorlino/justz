@@ -57,7 +57,11 @@ type Command struct {
 	Desc    string
 	Example string
 	Heading string // the recipe's [group] attribute, a display heading only
-	Args    []Arg
+	// OS is the recipe's operating-system attributes ([unix], [windows]...),
+	// sorted. The dump holds only the version of the recipe for the system it
+	// was made on, so this is that version's attributes.
+	OS   []string
+	Args []Arg
 	// AllArgs is every parameter, in the order of the recipe: one without help
 	// text has an empty Desc. The overlay keeps only Args; the help of a
 	// native project shows them all, so that no parameter is hidden.
@@ -136,7 +140,7 @@ func commandsOf(recipes map[string]recipe) []Command {
 			continue
 		}
 		desc, example := parseDoc(r.Doc)
-		out = append(out, Command{Name: name, Desc: desc, Example: example, Heading: heading(r), Args: argSpecs(r.Parameters, false), AllArgs: argSpecs(r.Parameters, true)})
+		out = append(out, Command{Name: name, Desc: desc, Example: example, Heading: heading(r), OS: osAttributes(r), Args: argSpecs(r.Parameters, false), AllArgs: argSpecs(r.Parameters, true)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -159,6 +163,20 @@ func heading(r recipe) string {
 		}
 	}
 	return ""
+}
+
+// osAttributes lists the operating-system attributes of a recipe, sorted. In
+// the dump each is a plain string, such as "unix".
+func osAttributes(r recipe) []string {
+	var out []string
+	for _, raw := range r.Attributes {
+		var s string
+		if json.Unmarshal(raw, &s) == nil && registry.IsOSName(s) {
+			out = append(out, s)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // Build turns the output of just --dump --dump-format json into a registry.
@@ -211,6 +229,15 @@ func commands(cmds []Command) *orderedjson.Value {
 				args.Arr = append(args.Arr, av)
 			}
 			c.Obj = append(c.Obj, member("args", args))
+		}
+		// A recipe with an OS attribute needs the field, or check reports
+		// registry-os on the file that generate wrote.
+		if len(cmd.OS) > 0 {
+			os := &orderedjson.Value{Kind: orderedjson.Array, Arr: []*orderedjson.Value{}}
+			for _, o := range cmd.OS {
+				os.Arr = append(os.Arr, str(o))
+			}
+			c.Obj = append(c.Obj, member("os", os))
 		}
 		out.Obj = append(out.Obj, member(cmd.Name, c))
 	}

@@ -247,13 +247,14 @@ doctor:
 ```
 
 Not every tool reports its version through `--version`: `kubectl`, `kustomize` and `go` use a subcommand, and guessing wrong prints an error message into the version column instead of a version.
-Take the version arguments per tool:
+Take the version arguments per tool.
+Not every tool prints its version on the first line either: `shellcheck --version` starts with its name, so take the first line that has a digit:
 
 ```bash
 check() {   # check <tool> <install-hint> [version-args...]
     local tool="$1" hint="$2"; shift 2
     if command -v "$tool" &>/dev/null; then
-        printf "  ✅  %-12s %s\n" "$tool" "$("$tool" "${@:---version}" 2>&1 | head -1)"
+        printf "  ✅  %-12s %s\n" "$tool" "$("$tool" "${@:---version}" 2>&1 | grep -m1 '[0-9]')"
     else
         printf "  ❌  %-12s not found — %s\n" "$tool" "$hint"
         ok=0

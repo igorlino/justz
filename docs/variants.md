@@ -110,6 +110,7 @@ It is for one developer in a `native` project, and the team sees nothing of it.
 - It holds what the attributes hold.
   It adds no details, no tags and no bare-name lookup.
 - `values` lists that you add to an argument by hand are kept when you run `justz generate` again.
+- A recipe with an OS attribute gets `os` with the attributes of its version on this system, see [commands for one system](registry.md#commands-for-one-system).
 - `justz` refuses to write it when git tracks it.
   Add the file name to your global git ignore file, not to the project's.
 
