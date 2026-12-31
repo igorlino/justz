@@ -1,6 +1,6 @@
 {
   "name": "justz",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "description": "Skills for running the justz CLI and for authoring discoverable justfiles",
   "author": {
     "name": "Igor Lino"
