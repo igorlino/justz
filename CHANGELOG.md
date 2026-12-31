@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.14.1 - 2026-12-31
+
 ### Fixed
 
 - Registry discovery treats the project directory literally when its name contains glob characters such as brackets.
