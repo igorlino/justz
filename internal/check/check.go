@@ -13,7 +13,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // Severity of a finding.
@@ -380,15 +380,15 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 				continue
 			}
 			for _, c := range cmds.Obj {
-				e := registryEntry{Group: textsafe.Line(g.Key), Key: textsafe.Line(c.Key), Extra: kind == "extra", Root: registry.IsRootGroup(g.Key, g.Val)}
+				e := registryEntry{Group: termtext.Line(g.Key), Key: termtext.Line(c.Key), Extra: kind == "extra", Root: registry.IsRootGroup(g.Key, g.Val)}
 				if d := c.Val.Get("desc"); d != nil && d.Kind == orderedjson.String {
-					e.Desc, e.HasDesc = textsafe.Line(d.Str), true
+					e.Desc, e.HasDesc = termtext.Line(d.Str), true
 					e.DescUnsafe = e.Desc != d.Str
 				}
 				if sa := c.Val.Get("seeAlso"); sa != nil && sa.Kind == orderedjson.Array {
 					for _, s := range sa.Arr {
 						if s.Kind == orderedjson.String {
-							e.SeeAlso = append(e.SeeAlso, textsafe.Line(s.Str))
+							e.SeeAlso = append(e.SeeAlso, termtext.Line(s.Str))
 						}
 					}
 				}
@@ -396,9 +396,9 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 				e.OS = registry.CommandOS(c.Val)
 				if ex := c.Val.Get("exits"); ex != nil && ex.Kind == orderedjson.Object {
 					for _, m := range ex.Obj {
-						e.ExitKeys = append(e.ExitKeys, textsafe.Line(m.Key))
+						e.ExitKeys = append(e.ExitKeys, termtext.Line(m.Key))
 						if m.Val != nil && m.Val.Kind == orderedjson.String && strings.TrimSpace(m.Val.Str) == "" {
-							e.ExitBlank = append(e.ExitBlank, textsafe.Line(m.Key))
+							e.ExitBlank = append(e.ExitBlank, termtext.Line(m.Key))
 						}
 					}
 				}
@@ -409,7 +409,7 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 						}
 						name := ""
 						if n := r.Get("name"); n != nil && n.Kind == orderedjson.String {
-							name = textsafe.Line(n.Str)
+							name = termtext.Line(n.Str)
 						}
 						e.EnvNames = append(e.EnvNames, name)
 					}
@@ -417,27 +417,27 @@ func registryEntries(reg *orderedjson.Value) []registryEntry {
 				if tg := c.Val.Get("tags"); tg != nil && tg.Kind == orderedjson.Array {
 					for _, s := range tg.Arr {
 						if s != nil && s.Kind == orderedjson.String {
-							e.Tags = append(e.Tags, textsafe.Line(s.Str))
+							e.Tags = append(e.Tags, termtext.Line(s.Str))
 						}
 					}
 				}
 				if x := c.Val.Get("detail"); x != nil && x.Kind == orderedjson.String {
-					e.Detail = textsafe.Line(x.Str)
-					e.DetailText = strings.TrimSpace(strings.ReplaceAll(textsafe.Text(x.Str), "\r\n", "\n"))
+					e.Detail = termtext.Line(x.Str)
+					e.DetailText = strings.TrimSpace(strings.ReplaceAll(termtext.Text(x.Str), "\r\n", "\n"))
 				}
 				if x := c.Val.Get("example"); x != nil && x.Kind == orderedjson.String {
-					e.Example = textsafe.Line(x.Str)
+					e.Example = termtext.Line(x.Str)
 				}
 				if args := c.Val.Get("args"); args != nil && args.Kind == orderedjson.Array {
 					for _, a := range args.Arr {
 						ae := argEntry{}
 						if n := a.Get("name"); n != nil && n.Kind == orderedjson.String {
-							ae.Name = textsafe.Line(n.Str)
+							ae.Name = termtext.Line(n.Str)
 						}
 						if vals := a.Get("values"); vals != nil && vals.Kind == orderedjson.Array {
 							for _, v := range vals.Arr {
 								if v.Kind == orderedjson.String {
-									ae.Values = append(ae.Values, textsafe.Line(v.Str))
+									ae.Values = append(ae.Values, termtext.Line(v.Str))
 								}
 							}
 						}
@@ -469,9 +469,9 @@ func registryRules(in Input, items []item) []Finding {
 			out = append(out, Finding{Rule: RuleRegistryMissing, Severity: Error, Subject: subject, Message: "missing from the registry", Fix: missingFix(in.Variant, it.Group)})
 			continue
 		}
-		if it.R.Doc != nil && e.HasDesc && strings.TrimSpace(*it.R.Doc) != "" && strings.TrimSpace(textsafe.Line(docFor(in.Variant, *it.R.Doc))) != strings.TrimSpace(e.Desc) {
+		if it.R.Doc != nil && e.HasDesc && strings.TrimSpace(*it.R.Doc) != "" && strings.TrimSpace(termtext.Line(docFor(in.Variant, *it.R.Doc))) != strings.TrimSpace(e.Desc) {
 			f := Finding{Rule: RuleRegistryDesc, Severity: Error, Subject: subject,
-				Message: fmt.Sprintf("[doc] diverges from the registry description\n      justfile: %s\n      registry: %s", textsafe.Line(*it.R.Doc), e.Desc),
+				Message: fmt.Sprintf("[doc] diverges from the registry description\n      justfile: %s\n      registry: %s", termtext.Line(*it.R.Doc), e.Desc),
 				Fix:     descDivergesFix(in.Variant)}
 			// The overlay of local-rich is derived from the [doc], so the way
 			// out there is to regenerate it, not to edit the [doc]. A blank
@@ -616,10 +616,10 @@ func descLongFix(variant string) string {
 // sequences in them. The newlines the messages use themselves stay.
 func cleanFindings(fs []Finding) {
 	for i := range fs {
-		fs[i].Subject = textsafe.Line(fs[i].Subject)
+		fs[i].Subject = termtext.Line(fs[i].Subject)
 		fs[i].Message = cleanLines(fs[i].Message)
 		fs[i].Fix = cleanLines(fs[i].Fix)
-		fs[i].Paste = textsafe.Line(fs[i].Paste)
+		fs[i].Paste = termtext.Line(fs[i].Paste)
 	}
 }
 
@@ -629,7 +629,7 @@ func cleanLines(s string) string {
 	}
 	lines := strings.Split(s, "\n")
 	for i, l := range lines {
-		lines[i] = textsafe.Line(l)
+		lines[i] = termtext.Line(l)
 	}
 	return strings.Join(lines, "\n")
 }
@@ -645,7 +645,7 @@ func withoutImported(fs []Finding, l *registry.Loaded) []Finding {
 	subjects, prefixes := map[string]bool{}, []string{}
 	for group, keys := range l.Imported {
 		for key := range keys {
-			g, k := textsafe.Line(group), textsafe.Line(key)
+			g, k := termtext.Line(group), termtext.Line(key)
 			subjects["just "+pathOf(g, k)] = true
 			if registry.IsRootGroup(group, l.Doc.Get("groups").Get(group)) {
 				subjects["just "+k] = true // a root group runs its commands bare
@@ -655,7 +655,7 @@ func withoutImported(fs []Finding, l *registry.Loaded) []Finding {
 		}
 	}
 	for group := range l.ImportedGroups {
-		g := textsafe.Line(group)
+		g := termtext.Line(group)
 		subjects[g] = true
 		prefixes = append(prefixes, g+".")
 	}

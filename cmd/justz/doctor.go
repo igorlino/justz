@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/igorlino/justz/internal/shim"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 type check struct {
@@ -69,7 +69,7 @@ func runDoctor(args []string, e env) int {
 			} else if c.Warn {
 				status = "warn"
 			}
-			fmt.Fprintf(e.stdout, "[%s] %s: %s\n", status, textsafe.Line(c.Name), textsafe.Line(c.Detail))
+			fmt.Fprintf(e.stdout, "[%s] %s: %s\n", status, termtext.Line(c.Name), termtext.Line(c.Detail))
 		}
 	}
 

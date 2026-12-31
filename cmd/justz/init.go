@@ -9,7 +9,7 @@ import (
 
 	"github.com/igorlino/justz/internal/atomicfile"
 	"github.com/igorlino/justz/internal/scaffold"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // hooksDoc is the page with the pre-commit hook and the CI step.
@@ -138,7 +138,7 @@ func runInit(args []string, e env) int {
 
 	for _, f := range files {
 		if dryRun {
-			fmt.Fprintf(e.stdout, "would write %s\n", textsafe.Line(f.Path))
+			fmt.Fprintf(e.stdout, "would write %s\n", termtext.Line(f.Path))
 			continue
 		}
 		target := filepath.Join(abs, filepath.FromSlash(f.Path))
@@ -150,7 +150,7 @@ func runInit(args []string, e env) int {
 			fmt.Fprintf(e.stderr, "justz init: %v\n", err)
 			return 1
 		}
-		fmt.Fprintf(e.stdout, "wrote %s\n", textsafe.Line(f.Path))
+		fmt.Fprintf(e.stdout, "wrote %s\n", termtext.Line(f.Path))
 	}
 	if dryRun {
 		return 0

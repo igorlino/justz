@@ -7,7 +7,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // rootGroupRules checks the root groups of a registry: groups marked
@@ -63,7 +63,7 @@ func rootGroupRules(reg *orderedjson.Value, d dump, items []item) []Finding {
 		if !roots[g.Key] {
 			continue
 		}
-		key := textsafe.Line(g.Key)
+		key := termtext.Line(g.Key)
 		if _, ok := d.Modules[g.Key]; ok {
 			add(Error, key, fmt.Sprintf("root group %q has the name of a module, and just %s runs the module", key, key),
 				"rename the [group] and the root group, or drop \"root\" if the group is the module")
@@ -88,7 +88,7 @@ func rootGroupRules(reg *orderedjson.Value, d dump, items []item) []Finding {
 			if !ok {
 				continue // registry-stale reports it
 			}
-			subject := key + "." + textsafe.Line(c.Key)
+			subject := key + "." + termtext.Line(c.Key)
 			in := groupsOf(it.R)
 			switch {
 			case len(in) == 0:
@@ -111,8 +111,8 @@ func rootGroupRules(reg *orderedjson.Value, d dump, items []item) []Finding {
 				}
 				for _, gr := range groupsOf(it.R) {
 					if roots[gr] {
-						add(Error, "core."+textsafe.Line(c.Key), fmt.Sprintf("the recipe's [group] is %q, a root group, but its entry is in core", textsafe.Line(gr)),
-							fmt.Sprintf("move the entry into the group %q", textsafe.Line(gr)))
+						add(Error, "core."+termtext.Line(c.Key), fmt.Sprintf("the recipe's [group] is %q, a root group, but its entry is in core", termtext.Line(gr)),
+							fmt.Sprintf("move the entry into the group %q", termtext.Line(gr)))
 						break
 					}
 				}
@@ -129,7 +129,7 @@ func rootGroupRules(reg *orderedjson.Value, d dump, items []item) []Finding {
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		add(Error, textsafe.Line(name), fmt.Sprintf("listed in %s; a root recipe is listed in one group", quoteList(listed[name])),
+		add(Error, termtext.Line(name), fmt.Sprintf("listed in %s; a root recipe is listed in one group", quoteList(listed[name])),
 			"keep the entry in the group of its [group] and remove the others")
 	}
 	return out
@@ -147,7 +147,7 @@ func contains(list []string, s string) bool {
 func quoteList(list []string) string {
 	q := make([]string, len(list))
 	for i, v := range list {
-		q[i] = fmt.Sprintf("%q", textsafe.Line(v))
+		q[i] = fmt.Sprintf("%q", termtext.Line(v))
 	}
 	return strings.Join(q, " and ")
 }

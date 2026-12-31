@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/igorlino/justz/internal/orderedjson"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // tiersRules reports the tiers that do not match the groups. When a registry
@@ -37,7 +37,7 @@ func tiersRules(reg *orderedjson.Value) []Finding {
 		}
 		label := fmt.Sprintf("tiers[%d]", i)
 		if l := t.Get("label"); l != nil && l.Kind == orderedjson.String && l.Str != "" {
-			label = textsafe.Line(l.Str)
+			label = termtext.Line(l.Str)
 		}
 		gs := t.Get("groups")
 		if gs == nil || gs.Kind != orderedjson.Array {
@@ -47,7 +47,7 @@ func tiersRules(reg *orderedjson.Value) []Finding {
 			if g == nil || g.Kind != orderedjson.String {
 				continue
 			}
-			name := textsafe.Line(g.Str)
+			name := termtext.Line(g.Str)
 			switch {
 			case g.Str == "core":
 				continue
@@ -67,7 +67,7 @@ func tiersRules(reg *orderedjson.Value) []Finding {
 	for _, k := range keys {
 		if placed[k] == "" {
 			out = append(out, Finding{Rule: RuleTiers, Severity: Warning, Subject: "tiers",
-				Message: fmt.Sprintf("group %q is in no tier, so the summary does not list it", textsafe.Line(k)),
+				Message: fmt.Sprintf("group %q is in no tier, so the summary does not list it", termtext.Line(k)),
 				Fix:     "add the group to a tier"})
 		}
 	}

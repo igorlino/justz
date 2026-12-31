@@ -3,6 +3,8 @@ package help
 import (
 	"strings"
 	"testing"
+
+	"github.com/igorlino/termtext"
 )
 
 // lookupRegistry mirrors the shape the existing lookup tests used: a command
@@ -100,19 +102,25 @@ func TestWrap(t *testing.T) {
 
 func TestColorizeCmd(t *testing.T) {
 	on := style{on: true}
-	const g, c, y, r = "\x1b[32m", "\x1b[36m", "\x1b[33m", "\x1b[0m"
+	const g, c, y, r = "\x1b[32m", "\x1b[36m", "\x1b[33m", "\x1b[39m"
 	tests := []struct{ name, in, want string }{
-		{"plain flags", "dm run -v --level", g + "dm run " + c + "-v" + g + " " + c + "--level" + g + r},
-		{"flag with value colors only the name", "--level=high", g + c + "--level" + g + "=high" + r},
-		{"placeholder", "dm run <file>", g + "dm run " + y + "<file>" + g + r},
+		{"plain flags", "dm run -v --level", g + "dm run " + r + c + "-v" + r + g + " " + r + c + "--level" + r},
+		{"flag with value colors only the name", "--level=high", c + "--level" + r + g + "=high" + r},
+		{"placeholder", "dm run <file>", g + "dm run " + r + y + "<file>" + r},
+		{"placeholder as the value of a flag", "dm --out=<dir>", g + "dm " + r + c + "--out" + r + g + "=" + r + y + "<dir>" + r},
 		{"quoted text stays plain", `dm say "hello -x"`, g + `dm say "hello -x"` + r},
 		{"negative number is not a flag", "dm add -5", g + "dm add -5" + r},
 		{"redirect is not a placeholder", "dm run > out.txt", g + "dm run > out.txt" + r},
-		{"tab separates words", "dm\t-v", g + "dm\t" + c + "-v" + g + r},
+		{"nothing is a flag after two dashes", "dm rm -- -rf", g + "dm rm -- -rf" + r},
 	}
 	for _, tt := range tests {
-		if got := on.colorizeCmd(tt.in); got != tt.want {
+		got := on.colorizeCmd(tt.in)
+		if got != tt.want {
 			t.Errorf("%s: colorizeCmd(%q)\n got %q\nwant %q", tt.name, tt.in, got, tt.want)
+		}
+		// Whatever the colors are, the text is the line.
+		if plain := termtext.Plain(got); plain != tt.in {
+			t.Errorf("%s: without its colors the line is %q", tt.name, plain)
 		}
 	}
 	if got := (style{}).colorizeCmd("dm -v <x>"); got != "dm -v <x>" {

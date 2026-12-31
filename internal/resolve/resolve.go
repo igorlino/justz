@@ -11,7 +11,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // Kind is the outcome of an exact lookup.
@@ -58,7 +58,7 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 	}
 	// A match is printed for a shell to consume, so a name that is not plain is
 	// never one, whatever the registry holds.
-	if !textsafe.IsName(name) {
+	if !termtext.IsName(name) {
 		return Result{Kind: None, Reason: ReasonUnknown}
 	}
 	groups := doc.Get("groups")
@@ -78,7 +78,7 @@ func Exact(doc *orderedjson.Value, rootRecipes map[string]bool, name string) Res
 		// is a plain name can be reported.
 		// A module named core has the key mod:core; just runs it as core.
 		module := registry.GroupName(g.Key)
-		if g.Key != "core" && !textsafe.IsName(module) {
+		if g.Key != "core" && !termtext.IsName(module) {
 			continue
 		}
 		// The commands of core and of a root group are root recipes: they run

@@ -11,6 +11,16 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 - `winget install igorlino.justz` installs `justz` on Windows, with `just` as a dependency.
   See [Installation](docs/installation.md#install-justz).
 
+### Changed
+
+- The cleaning of text for the terminal and the colors of a command line come from the module [`termtext`](https://github.com/igorlino/termtext), which holds what was the package `internal/textsafe`.
+  In an example of `justz help`, a `<placeholder>` inside a word, as in `--out=<dir>`, is yellow now, and a word after a `--` that stands alone is no flag.
+- The completion no longer offers a value with a `~`, or with `=` at its start: a shell expands both.
+
+### Security
+
+- A row of variation selectors, which can carry hidden text, and the interlinear annotation characters are replaced like the other characters that a terminal must not get.
+
 ## 0.14.1 - 2026-12-31
 
 ### Fixed

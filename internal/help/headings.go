@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/generate"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // ApplyHeadings gives each core command of a project read from a registry the
@@ -29,7 +29,7 @@ func (p *Project) ApplyHeadings(dumpJSON []byte) {
 	headings := map[string]string{}
 	for _, c := range parsed.Core {
 		if h := strings.TrimSpace(c.Heading); h != "" && !strings.EqualFold(h, "core") {
-			headings[c.Name] = textsafe.Line(h)
+			headings[c.Name] = termtext.Line(h)
 		}
 	}
 	for i := range p.Core.Commands {

@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 	"golang.org/x/term"
 )
 
@@ -78,7 +78,7 @@ type env struct {
 func osEnv() env {
 	return env{
 		stdout:   os.Stdout,
-		stderr:   textsafe.NewWriter(os.Stderr),
+		stderr:   termtext.NewWriter(os.Stderr),
 		lookPath: exec.LookPath,
 		runCmd: func(name string, args ...string) (string, error) {
 			return runOutput(name, args...)

@@ -9,7 +9,7 @@ import (
 
 	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/shim"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 const shimUsage = `Usage: justz shim <command>
@@ -73,7 +73,7 @@ func printJSON(e env, v any) int {
 	// encoder escapes ESC and BEL but leaves DEL, C1 and bidi characters raw, and
 	// a tool that decodes the field and prints it sends them to a terminal. The
 	// structure is ASCII, so cleaning the encoded bytes is safe.
-	enc := json.NewEncoder(textsafe.NewWriter(e.stdout))
+	enc := json.NewEncoder(termtext.NewWriter(e.stdout))
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(v); err != nil {
 		fmt.Fprintf(e.stderr, "justz: %v\n", err)
@@ -110,7 +110,7 @@ func runShimList(args []string, e env) int {
 		if s.Soft {
 			soft = "  (soft)"
 		}
-		fmt.Fprintf(e.stdout, "%s\t%s%s\n", textsafe.Line(s.Name), textsafe.Line(s.Justfile), soft)
+		fmt.Fprintf(e.stdout, "%s\t%s%s\n", termtext.Line(s.Name), termtext.Line(s.Justfile), soft)
 	}
 	return 0
 }
@@ -239,12 +239,12 @@ func runShimAdd(args []string, e env) int {
 	} else if res.Updated {
 		verb = "updated"
 	}
-	fmt.Fprintf(e.stdout, "%s shim %s (and %s) for %s\n", verb, textsafe.Line(res.Entry.Name), textsafe.Line(res.Entry.HelpName()), textsafe.Line(res.Entry.Justfile))
+	fmt.Fprintf(e.stdout, "%s shim %s (and %s) for %s\n", verb, termtext.Line(res.Entry.Name), termtext.Line(res.Entry.HelpName()), termtext.Line(res.Entry.Justfile))
 	for _, f := range res.Files {
-		fmt.Fprintf(e.stdout, "  %s\n", textsafe.Line(f))
+		fmt.Fprintf(e.stdout, "  %s\n", termtext.Line(f))
 	}
 	for _, w := range res.Warnings {
-		fmt.Fprintf(e.stdout, "warning: %s\n", textsafe.Line(w))
+		fmt.Fprintf(e.stdout, "warning: %s\n", termtext.Line(w))
 	}
 	return 0
 }
@@ -292,12 +292,12 @@ func runShimRemove(args []string, e env) int {
 	if res.DryRun {
 		verb = "would remove"
 	}
-	fmt.Fprintf(e.stdout, "%s shim %s\n", verb, textsafe.Line(res.Name))
+	fmt.Fprintf(e.stdout, "%s shim %s\n", verb, termtext.Line(res.Name))
 	for _, f := range res.Removed {
-		fmt.Fprintf(e.stdout, "  deleted %s\n", textsafe.Line(f))
+		fmt.Fprintf(e.stdout, "  deleted %s\n", termtext.Line(f))
 	}
 	for _, f := range res.Skipped {
-		fmt.Fprintf(e.stdout, "  left %s alone: justz did not write it\n", textsafe.Line(f))
+		fmt.Fprintf(e.stdout, "  left %s alone: justz did not write it\n", termtext.Line(f))
 	}
 	return 0
 }

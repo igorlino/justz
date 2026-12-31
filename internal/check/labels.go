@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/orderedjson"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 
 	"github.com/igorlino/justz/internal/registry"
 )
@@ -41,7 +41,7 @@ func labelRules(reg *orderedjson.Value) []Finding {
 			}
 			label = strings.TrimSpace(l.Str)
 		}
-		key := textsafe.Line(g.Key)
+		key := termtext.Line(g.Key)
 		var msg string
 		switch {
 		case label == "":

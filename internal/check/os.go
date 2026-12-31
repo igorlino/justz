@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // osRules checks the "os" field of each command: the systems it runs on.
@@ -32,7 +32,7 @@ func osRules(entries []registryEntry, items []item) []Finding {
 		for _, o := range e.OS {
 			if !registry.IsOSName(o) {
 				out = append(out, Finding{Rule: RuleOS, Severity: Error, Subject: subject,
-					Message: fmt.Sprintf("os names %q, which is not an OS attribute of just", textsafe.Line(o)),
+					Message: fmt.Sprintf("os names %q, which is not an OS attribute of just", termtext.Line(o)),
 					Fix:     "use " + strings.Join(registry.OSNames, ", ")})
 			}
 		}

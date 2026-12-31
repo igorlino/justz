@@ -40,7 +40,8 @@ A tool that decodes the string and prints it (`jq -r`, an agent that echoes a fi
 
 ### Proposal
 
-A leaf package `internal/textsafe` that imports only the standard library, so help, check, assess, resolve, complete and cmd can all use it.
+A leaf package that imports only the standard library, so help, check, assess, resolve, complete and cmd can all use it.
+It was `internal/textsafe` at first, and is the module `github.com/igorlino/termtext` now, so that other programs share it; `justz` took its command colors from there too.
 Two functions, with one character set.
 
 **Replaced with U+FFFD:**
@@ -85,7 +86,7 @@ Invalid UTF-8 never reaches the model: Go's JSON decoder already turns it into U
   `resolve` keeps its `%q`.
   This covers the no-match and ambiguous messages of `help`, and the paths in `assess`, `fmt`, `generate`, `init`, `doctor` and `shim`.
 - **Standard error.**
-  The real binary writes its own messages through `textsafe.NewWriter`, which applies `Text`, so a path in an error (the working directory in "no commands.json found in %s", a PATH entry, an `err` from the OS) cannot reach the terminal raw.
+  The real binary writes its own messages through `termtext.NewWriter`, which applies `Text`, so a path in an error (the working directory in "no commands.json found in %s", a PATH entry, an `err` from the OS) cannot reach the terminal raw.
   The output of `just` itself is passed through untouched.
 - **JSON written by justz, and the overlay.**
   Every `--json` output goes through `printJSON`, which writes through `NewWriter`: Go's encoder escapes ESC and BEL but leaves DEL, C1 and bidi characters raw.
@@ -97,7 +98,7 @@ Invalid UTF-8 never reaches the model: Go's JSON decoder already turns it into U
   The POSIX form was run through bash and zsh with spaces, `;`, `&`, parentheses, `!`, `*`, `#`, `~` and `%`, and each came back as the same PATH entry.
   The completion script lists shim names without quotes and is `eval`'d, so a name from `shims.json` that `shim add` would not accept is left out.
 - **Option values.**
-  Completion offers an enum value only when it is made of letters, digits and `_ . , : @ % + = / ~ -` (`textsafe.IsValue`), so a value with a space, `;`, `$(...)` or a newline is not inserted on a command line.
+  Completion offers an enum value only when it is made of letters, digits and `_ . , : @ % + = / -`, with no `=` at the start (`termtext.IsWord`: a shell expands `~`, and zsh reads `=name` as the path of a command), so a value with a space, `;`, `$(...)` or a newline is not inserted on a command line.
   Flag names already match `-{1,2}[A-Za-z0-9][A-Za-z0-9-]*`.
 - **`help -j`** carries the cleaned strings.
   One cleaned text everywhere is simpler to reason about than two.
@@ -208,7 +209,7 @@ Each token class with colors on and off; a span across a line break; an unmatche
 
 ## Plan
 
-1. `internal/textsafe`, the pass over the model, the identifier rule for completion and `resolve`, the `check` and `assess` construction, the `%q` messages, and the tests of section 1.
+1. `internal/textsafe` (now `termtext`), the pass over the model, the identifier rule for completion and `resolve`, the `check` and `assess` construction, the `%q` messages, and the tests of section 1.
    One PR.
 2. The `wrap` refactor, the classifier and the tests of section 2.
    One PR, after the first.
