@@ -6,6 +6,11 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- `winget install igorlino.justz` installs `justz` on Windows, with `just` as a dependency.
+  See [Installation](docs/installation.md#install-justz).
+
 ## 0.14.1 - 2026-12-31
 
 ### Fixed
