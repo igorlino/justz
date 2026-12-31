@@ -1,0 +1,114 @@
+name: winget-manifest
+
+# Renders the winget manifests of a release and installs them with winget on
+# Windows runners, x64 and arm64. Run it before a version is submitted to
+# microsoft/winget-pkgs: the `winget-manifests` artifact holds the files to
+# submit. A pull request that changes the manifests runs it for the latest
+# release.
+#
+# Smart App Control is off on these runners, so a pass does not show that an
+# unsigned justz.exe starts on a machine that has it on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to test, without the leading v (default: the latest release)"
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/winget-manifest.yml
+      - scripts/render-winget.sh
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: render the manifests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.render.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Render the manifests from the release checksums
+        id: render
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          version="$VERSION"
+          if [ -z "$version" ]; then
+            version="$(gh release view --repo igorlino/justz --json tagName --jq '.tagName | ltrimstr("v")')"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "version must look like 1.2.3, got: $version" >&2
+            exit 2
+          fi
+          released="$(gh release view "v$version" --repo igorlino/justz --json publishedAt --jq '.publishedAt[0:10]')"
+          gh release download "v$version" --repo igorlino/justz \
+            --pattern "justz-$version-checksums.txt" --dir "$RUNNER_TEMP"
+          sh scripts/render-winget.sh "$version" "$released" \
+            "$RUNNER_TEMP/justz-$version-checksums.txt" manifests
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cat manifests/igorlino.justz.installer.yaml
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget-manifests
+          path: manifests/
+          if-no-files-found: error
+
+  install:
+    name: winget install (${{ matrix.arch }})
+    needs: render
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: winget-manifests
+          path: manifests
+
+      - name: Show the winget version
+        run: winget --version
+
+      # An administrator setting, which a runner may change.
+      - name: Allow manifests from a local path
+        run: winget settings --enable LocalManifestFiles
+
+      - name: Validate the manifests
+        run: winget validate --manifest manifests
+
+      - name: Install from the manifests
+        run: winget install --manifest manifests --accept-package-agreements --accept-source-agreements --disable-interactivity
+
+      # winget puts the command alias of a portable package in a links folder,
+      # which the PATH of this process does not have yet.
+      - name: Run the installed command
+        env:
+          VERSION: ${{ needs.render.outputs.version }}
+        run: |
+          $links = @(
+            (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'),
+            (Join-Path $env:ProgramFiles 'WinGet\Links')
+          ) | Where-Object { Test-Path $_ }
+          $env:PATH = (@($links) + $env:PATH) -join ';'
+          $justz = (Get-Command justz -ErrorAction Stop).Source
+          Write-Host "justz is $justz"
+          $printed = & $justz --version
+          Write-Host $printed
+          if ($printed -ne "justz $env:VERSION") { throw "expected: justz $env:VERSION" }
+          just --version
+          if ($LASTEXITCODE -ne 0) { throw "just, the dependency of the package, does not run" }
+          & $justz shim list --json
+          if ($LASTEXITCODE -ne 0) { throw "justz shim list failed" }

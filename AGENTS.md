@@ -26,6 +26,7 @@ Read [docs/for-agents.md](docs/for-agents.md): the JSON contract, the exit codes
 | Check the skill versions of a pending release | `just release-check` |
 | Trial the skills on public repositories | the `trial-run` skill in `.agents/skills/`, with `scripts/trial.sh` |
 | See what a raised tool pin brings | `just release-report <base> <head>` (needs `gh` signed in, Python 3 and the network) |
+| Test the winget manifests of a release on Windows runners | `gh workflow run winget-manifest.yml -f version=<X.Y.Z>`; its `winget-manifests` artifact holds the files for `microsoft/winget-pkgs` |
 | Check a new release of `just` | `just just-compare <old> <new>`, then the steps in `docs/design/just-releases.md` |
 
 Run `just ci` before you say a change is done.
