@@ -83,3 +83,20 @@ func TestDiscoverNothing(t *testing.T) {
 		t.Error("an empty directory should not be a success")
 	}
 }
+
+func TestDiscoverHiddenRegistryInLiteralBracketDirectory(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project[1]")
+	want := filepath.Join(project, ".alpha", "config", "commands.json")
+	touch(t, want)
+	touch(t, filepath.Join(project, ".zeta", "config", "commands.json"))
+	touch(t, filepath.Join(project, "config", "commands.json"))
+	touch(t, filepath.Join(root, "project1", ".alpha", "config", "commands.json"))
+	sub := filepath.Join(project, "src", "deep")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Discover(sub); err != nil || got != want {
+		t.Errorf("from a subdirectory with brackets in its parent: got %q, %v; want %q", got, err, want)
+	}
+}

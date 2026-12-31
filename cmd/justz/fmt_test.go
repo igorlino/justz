@@ -236,3 +236,28 @@ func TestFmtKeepsDetailText(t *testing.T) {
 		t.Errorf("commands not sorted:\n%s", got)
 	}
 }
+
+func TestFmtDiscoversRegistryInLiteralBracketDirectory(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project[1]")
+	want := filepath.Join(project, ".alpha", "config", "commands.json")
+	fallback := filepath.Join(project, "config", "commands.json")
+	other := filepath.Join(root, "project1", ".alpha", "config", "commands.json")
+	for _, path := range []string{want, fallback, other} {
+		writeFile(t, path, unsortedRegistry)
+	}
+	t.Setenv("JUSTZ_CONFIG", "")
+	t.Chdir(project)
+	e, out, errOut := testEnv(true)
+	if code := run([]string{"fmt"}, e); code != 0 {
+		t.Fatalf("exit code = %d, want 0; stderr: %s", code, errOut.String())
+	}
+	if got := readFile(t, want); got != sortedRegistry {
+		t.Errorf("expected registry was not formatted: %s; stdout: %s", got, out.String())
+	}
+	for _, path := range []string{fallback, other} {
+		if got := readFile(t, path); got != unsortedRegistry {
+			t.Errorf("unselected registry %s was modified: %s", path, got)
+		}
+	}
+}
