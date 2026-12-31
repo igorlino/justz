@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/shim"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 const setupUsage = `Usage: justz setup [--dry-run] [--json]
@@ -105,28 +105,28 @@ func runSetup(args []string, e env) int {
 	} else {
 		switch {
 		case report.Created && dryRun:
-			fmt.Fprintf(e.stdout, "would create %s\n", textsafe.Line(d.Shim))
+			fmt.Fprintf(e.stdout, "would create %s\n", termtext.Line(d.Shim))
 		case report.Created:
-			fmt.Fprintf(e.stdout, "created %s\n", textsafe.Line(d.Shim))
+			fmt.Fprintf(e.stdout, "created %s\n", termtext.Line(d.Shim))
 		default:
-			fmt.Fprintf(e.stdout, "%s already exists\n", textsafe.Line(d.Shim))
+			fmt.Fprintf(e.stdout, "%s already exists\n", termtext.Line(d.Shim))
 		}
 		for _, s := range report.Shortcuts {
-			path := textsafe.Line(s.Path)
+			path := termtext.Line(s.Path)
 			switch {
 			case s.Action == shim.ShortcutCreated && dryRun:
 				fmt.Fprintf(e.stdout, "would create %s (the %s shortcut)\n", path, s.Name)
 			case s.Action == shim.ShortcutCreated:
 				fmt.Fprintf(e.stdout, "created %s (the %s shortcut)\n", path, s.Name)
 			case s.Action == shim.ShortcutSkipped:
-				fmt.Fprintf(e.stdout, "%s shortcut not added: %s\n", s.Name, textsafe.Line(s.Detail))
+				fmt.Fprintf(e.stdout, "%s shortcut not added: %s\n", s.Name, termtext.Line(s.Detail))
 			default:
 				fmt.Fprintf(e.stdout, "%s shortcut already installed: %s\n", s.Name, path)
 			}
 		}
 		printFindings(e, report.Findings)
 		if report.PathHint != "" {
-			fmt.Fprintf(e.stdout, "\n%s is not on your PATH. To add it:\n  %s\n", textsafe.Line(d.Shim), textsafe.Line(report.PathHint))
+			fmt.Fprintf(e.stdout, "\n%s is not on your PATH. To add it:\n  %s\n", termtext.Line(d.Shim), termtext.Line(report.PathHint))
 		}
 	}
 	if !report.OK {
@@ -141,8 +141,8 @@ func pathHint(d shim.Dirs) string {
 	// a dollar sign, a backtick or a backslash would change what it runs.
 	// PowerShell also ends a double-quoted string at U+201C, U+201D and U+201E
 	// (verified with its parser), so those count as quotes too.
-	if textsafe.Line(d.Shim) != d.Shim || strings.ContainsAny(d.Shim, "'\"$`\\\u201c\u201d\u201e") {
-		return fmt.Sprintf("add this directory to your PATH: %s", textsafe.Line(d.Shim))
+	if termtext.Line(d.Shim) != d.Shim || strings.ContainsAny(d.Shim, "'\"$`\\\u201c\u201d\u201e") {
+		return fmt.Sprintf("add this directory to your PATH: %s", termtext.Line(d.Shim))
 	}
 	if d.GOOS == "windows" {
 		return fmt.Sprintf(`[Environment]::SetEnvironmentVariable("Path", $env:Path + ";%s", "User")   (PowerShell, then open a new terminal)`, d.Shim)

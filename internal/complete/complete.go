@@ -11,7 +11,7 @@ import (
 
 	"github.com/igorlino/justz/internal/help"
 	"github.com/igorlino/justz/internal/resolve"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // Candidate is one possible completion.
@@ -133,13 +133,13 @@ func groupAndCommandCandidates(proj *help.Project, cur string) []Candidate {
 	var cands []Candidate
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
-			if textsafe.IsName(c.Name) && c.RunsHere() {
+			if termtext.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, c.Desc})
 			}
 		}
 	}
 	for _, g := range proj.Groups {
-		if textsafe.IsName(g.Name()) {
+		if termtext.IsName(g.Name()) {
 			cands = append(cands, Candidate{g.Name(), g.Label})
 		}
 	}
@@ -160,7 +160,7 @@ func bareNames(proj *help.Project) []Candidate {
 			continue
 		}
 		for _, c := range g.Commands {
-			if textsafe.IsName(c.Name) && c.RunsHere() {
+			if termtext.IsName(c.Name) && c.RunsHere() {
 				out = append(out, Candidate{c.Name, g.Name() + ": " + c.Desc})
 			}
 		}
@@ -176,20 +176,20 @@ func runFirstCandidates(proj *help.Project, cur string) []Candidate {
 	var cands []Candidate
 	if proj.Core != nil {
 		for _, c := range proj.Core.Commands {
-			if textsafe.IsName(c.Name) && c.RunsHere() {
+			if termtext.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, c.Desc})
 			}
 		}
 	}
 	for _, g := range proj.Groups {
 		if !g.Root {
-			if textsafe.IsName(g.Name()) {
+			if termtext.IsName(g.Name()) {
 				cands = append(cands, Candidate{g.Name(), g.Label})
 			}
 			continue
 		}
 		for _, c := range g.Commands {
-			if textsafe.IsName(c.Name) && c.RunsHere() {
+			if termtext.IsName(c.Name) && c.RunsHere() {
 				cands = append(cands, Candidate{c.Name, g.Name() + ": " + c.Desc})
 			}
 		}
@@ -215,7 +215,7 @@ func commandsOfGroup(proj *help.Project, name string) []Candidate {
 	}
 	var out []Candidate
 	for _, c := range g.Commands {
-		if textsafe.IsName(c.Name) && c.RunsHere() {
+		if termtext.IsName(c.Name) && c.RunsHere() {
 			out = append(out, Candidate{c.Name, c.Desc})
 		}
 	}
@@ -298,7 +298,7 @@ func optionCandidates(c *help.Command, prior []string, cur string) Result {
 					if len(a.Values) > 0 {
 						var vals []Candidate
 						for _, v := range a.Values {
-							if !textsafe.IsValue(v) {
+							if !termtext.IsWord(v) {
 								continue
 							}
 							vals = append(vals, Candidate{v, a.Desc})
@@ -335,7 +335,7 @@ func optionCandidates(c *help.Command, prior []string, cur string) Result {
 		for _, a := range c.Args {
 			if !strings.HasPrefix(a.Name, "-") {
 				for _, v := range a.Values {
-					if !textsafe.IsValue(v) {
+					if !termtext.IsWord(v) {
 						continue
 					}
 					cands = append(cands, Candidate{v, a.Desc})

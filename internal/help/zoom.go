@@ -10,6 +10,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/igorlino/justz/internal/registry"
+
+	"github.com/igorlino/termtext"
 )
 
 // viewWidth is the width of a zoom view: the terminal width, at most 100 and at
@@ -120,60 +122,19 @@ func seq(a, b int) []int {
 	return s
 }
 
-var (
-	flagToken        = regexp.MustCompile(`^--?[A-Za-z][A-Za-z0-9-]*(=.*)?$`)
-	placeholderToken = regexp.MustCompile(`^<[^<>'"]*>$`)
-)
+// placeholderToken is a word that is one <placeholder>, for the prose highlighter.
+var placeholderToken = regexp.MustCompile(`^<[^<>'"]*>$`)
 
-// colorizeCmd shows a command line in green, with flags in cyan and <placeholders>
-// in yellow. It splits on whitespace outside quotes, so quoted text stays green
-// and only whole words are colored. Negative numbers are not flags.
+// commandPalette is the look of a command line in the help: green, with its
+// flags in cyan and its <placeholders> in yellow.
+var commandPalette = termtext.Palette{Command: termtext.Green, Flag: termtext.Cyan, Placeholder: termtext.Yellow}
+
+// colorizeCmd shows a command line in green, with flags in cyan and
+// <placeholders> in yellow. The rules of what is a flag and what is a
+// placeholder are those of termtext.Style.Command: nothing inside quotes, no
+// negative number, and no flag after a "--" that stands alone.
 func (s style) colorizeCmd(line string) string {
-	if !s.on {
-		return line
-	}
-	var out, tok strings.Builder
-	var quote rune
-	flushTok := func() {
-		if tok.Len() == 0 {
-			return
-		}
-		out.WriteString(s.token(tok.String()))
-		tok.Reset()
-	}
-	for _, c := range line {
-		switch {
-		case quote != 0:
-			tok.WriteRune(c)
-			if c == quote {
-				quote = 0
-			}
-		case c == '\'' || c == '"':
-			quote = c
-			tok.WriteRune(c)
-		case c == ' ' || c == '\t':
-			flushTok()
-			out.WriteRune(c)
-		default:
-			tok.WriteRune(c)
-		}
-	}
-	flushTok()
-	return "\x1b[32m" + out.String() + reset
-}
-
-func (s style) token(t string) string {
-	switch {
-	case flagToken.MatchString(t):
-		name, rest := t, ""
-		if i := strings.Index(t, "="); i >= 0 {
-			name, rest = t[:i], t[i:]
-		}
-		return "\x1b[36m" + name + "\x1b[32m" + rest
-	case placeholderToken.MatchString(t):
-		return "\x1b[33m" + t + "\x1b[32m"
-	}
-	return t
+	return termtext.NewStyle(s.on).WithPalette(commandPalette).Command(line)
 }
 
 // withCLI replaces a leading "just " (or one after whitespace) with the

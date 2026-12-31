@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/assess"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 const assessUsage = `Usage: justz assess [--json]
@@ -79,7 +79,7 @@ func printAssess(e env, justfile string, r assess.Report) {
 	p := func(label, format string, a ...any) {
 		fmt.Fprintf(e.stdout, "%-14s "+format+"\n", append([]any{label}, a...)...)
 	}
-	p("justfile", "%s", textsafe.Line(justfile))
+	p("justfile", "%s", termtext.Line(justfile))
 	if r.RegistryPath != "" {
 		p("variant", "%s (%s)", r.Variant, r.RegistryPath)
 	} else {
@@ -103,7 +103,7 @@ func printAssess(e env, justfile string, r assess.Report) {
 		printList(e, "stale", r.Registry.Stale)
 	}
 	for _, a := range r.Advice {
-		fmt.Fprintf(e.stdout, "advice: %s\n", textsafe.Line(a))
+		fmt.Fprintf(e.stdout, "advice: %s\n", termtext.Line(a))
 	}
 	fmt.Fprintf(e.stdout, "\nrecommendation: %s if %s, otherwise %s. %s\n", r.Recommendation.Variant, r.Recommendation.Condition, r.Recommendation.Otherwise, r.Recommendation.Reason)
 }

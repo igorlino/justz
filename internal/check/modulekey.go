@@ -6,7 +6,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // moduleKeyRules checks the group keys that start with "mod:". There is one:
@@ -22,7 +22,7 @@ func moduleKeyRules(reg *orderedjson.Value) []Finding {
 		if !strings.HasPrefix(g.Key, "mod:") {
 			continue
 		}
-		key := textsafe.Line(g.Key)
+		key := termtext.Line(g.Key)
 		if g.Key != registry.CoreModuleKey {
 			out = append(out, Finding{Rule: RuleRegistryShape, Severity: Error, Subject: key,
 				Message: fmt.Sprintf("group %q: only %q may start with \"mod:\", for a module named core", key, registry.CoreModuleKey),

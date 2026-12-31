@@ -11,7 +11,7 @@ import (
 	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/resolve"
 	"github.com/igorlino/justz/internal/shim"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // runAs is what a shim stub starts: justz --as <name> [arguments...]. The shim
@@ -232,7 +232,7 @@ func nearest(word string, candidates []string) string {
 			best, bestDist = c, d
 		}
 	}
-	return textsafe.Line(best)
+	return termtext.Line(best)
 }
 
 // editDistance is the number of single-letter changes between a and b: a

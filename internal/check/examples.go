@@ -7,7 +7,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 var flagScan = regexp.MustCompile(`-{1,2}[A-Za-z0-9][A-Za-z0-9-]*`)
@@ -130,7 +130,7 @@ func exampleRules(reg *orderedjson.Value) []Finding {
 						}
 					}
 					if !shown {
-						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example of %s uses it", a.Name, strings.Join(a.Values, "|"), textsafe.Line(path)), Fix: "add an example that passes the flag, in the group's examples or in the command's own"})
+						out = append(out, Finding{Rule: RuleExampleEnumUnset, Severity: sev, Subject: fmt.Sprintf("%s.%s", g.Key, c.Key), Message: fmt.Sprintf("%s declares the values %s, but no example of %s uses it", a.Name, strings.Join(a.Values, "|"), termtext.Line(path)), Fix: "add an example that passes the flag, in the group's examples or in the command's own"})
 					}
 				}
 			}
@@ -320,7 +320,7 @@ func unknownFlags(c registryEntry, path string, found []example) []Finding {
 					continue
 				}
 			}
-			unknown = append(unknown, textsafe.Line(name))
+			unknown = append(unknown, termtext.Line(name))
 		}
 		for _, f := range unknown {
 			out = append(out, Finding{Rule: RuleExampleFlagUnknown, Severity: Warning, Subject: e.Subject, Message: fmt.Sprintf("%q passes %s, which no argument row of %s declares", e.Raw, f, c.Key), Fix: "add an argument row for the flag, or fix the example"})
@@ -421,8 +421,8 @@ func booleanValues(c registryEntry, path string, found []example) []Finding {
 				continue
 			}
 			out = append(out, Finding{Rule: RuleExampleBoolValue, Severity: Warning, Subject: e.Subject,
-				Message: fmt.Sprintf("%q gives %s the value %q, but no argument row of %s declares a value for it", e.Raw, textsafe.Line(name), textsafe.Line(value), c.Key),
-				Fix:     "drop the value, or write the row as " + textsafe.Line(name) + " <value> if the flag takes one"})
+				Message: fmt.Sprintf("%q gives %s the value %q, but no argument row of %s declares a value for it", e.Raw, termtext.Line(name), termtext.Line(value), c.Key),
+				Fix:     "drop the value, or write the row as " + termtext.Line(name) + " <value> if the flag takes one"})
 		}
 	}
 	return out

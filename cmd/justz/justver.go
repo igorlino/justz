@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 // minJust is the oldest just that justz supports: from 1.37.0 the JSON dump
@@ -121,7 +121,7 @@ func justReadError(e env, err error) error {
 	if old {
 		hint := "an old just is a likely cause; justz needs just " + minJust + " or later"
 		if ver != "" {
-			hint += ", this one is " + textsafe.Line(ver)
+			hint += ", this one is " + termtext.Line(ver)
 		}
 		msg += "\n" + hint + "; " + justUpgradeHint
 	}
@@ -132,7 +132,7 @@ func justReadError(e env, err error) error {
 // and its first bytes.
 func boundedStderr(s string) string {
 	var out []string
-	for _, l := range strings.Split(textsafe.Text(s), "\n") {
+	for _, l := range strings.Split(termtext.Text(s), "\n") {
 		if l = strings.TrimRight(l, " \t\r"); l != "" {
 			out = append(out, l)
 		}

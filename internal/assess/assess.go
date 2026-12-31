@@ -12,7 +12,7 @@ import (
 
 	"github.com/igorlino/justz/internal/orderedjson"
 	"github.com/igorlino/justz/internal/registry"
-	"github.com/igorlino/justz/internal/textsafe"
+	"github.com/igorlino/termtext"
 )
 
 type dump struct {
@@ -92,7 +92,7 @@ func Assess(in Input) (Report, error) {
 	if err := json.Unmarshal(in.Dump, &d); err != nil {
 		return Report{}, fmt.Errorf("could not understand the output of just --dump: %v", err)
 	}
-	r := Report{Variant: in.Variant, RegistryPath: textsafe.Line(in.RegistryPath), Modules: len(d.Modules)}
+	r := Report{Variant: in.Variant, RegistryPath: termtext.Line(in.RegistryPath), Modules: len(d.Modules)}
 
 	defaults, helpCalls := 0, 0 // default and _default recipes, and those that run justz help
 	public := map[string]bool{} // "group command" paths of public recipes, for the coverage check
@@ -256,7 +256,7 @@ func coverage(reg *orderedjson.Value, public map[string]bool) *Coverage {
 		// check accepts a registry entry for a module's default as well.
 		if !public[p] && p != "default" && !strings.HasSuffix(p, " default") {
 			// A stale entry is a registry key, which is project text.
-			cov.Stale = append(cov.Stale, textsafe.Line(p))
+			cov.Stale = append(cov.Stale, termtext.Line(p))
 		}
 	}
 	sort.Strings(cov.Missing)
