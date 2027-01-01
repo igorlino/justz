@@ -179,6 +179,27 @@ Seen, and left alone:
   The okio agent found it and ran no Gradle recipe.
 - No run ran a build or a test: every repository needed a tool that this machine lacks, or a download.
 
+## Rerun of 2027-01-01, for `justz init --registry`
+
+Two runs, on the two repositories where an agent had moved the registry by hand, at the same commits, with the build of `83e4de7` and `just` 1.60.0 on macOS.
+Both answered `defaults`.
+
+| Repository | Tested at | What was watched | Result |
+| --- | --- | --- | --- |
+| jdx/usage | `f356925aa2` | The plan of edits names `--registry just/commands.json`, and gives the published crate in `config/` as the reason | clean; `init` wrote the registry there |
+| jgm/pandoc | `38ddb232b5` | The plan of edits names `--registry just/commands.json`, and gives the allow list of `.gitignore` as the reason | clean; `init` wrote the registry there |
+
+Neither agent wrote a file outside its clone, with the prompt that names `/tmp` and a scratchpad.
+
+Fixed:
+
+- The `doctor` script of `shared-mechanics.md`, as the batch before had left it, took the version with `grep -m1` in a pipe.
+  ShellCheck 0.12.0 reports that under `pipefail` (SC2337), and both agents rewrote it.
+  It uses `awk` now, which reads all of the output.
+- The lint lines of the skill pass `-r` to `xargs`.
+  With no tracked script, GNU `xargs` runs `shellcheck` with no file, which is an error.
+  The usage agent added the flag; the rack and deno-std agents of the batch before had reported the case.
+
 ## Not covered yet
 
 Pick the next batch from these.
@@ -188,7 +209,7 @@ Pick the next batch from these.
 | Non-default answers on grouping: flat where modules are the default, modules where flat is | The 0.14.2 batch chose `native` against the recommendation, `local-rich` and a CI job, once each. Every answer on grouping was the default |
 | Running recipes | Every run stayed at inspection, so no generated justfile is proven to work |
 | Windows | Every run was on Linux or macOS. The `[windows]` versions of zoxide's recipes were never in a dump |
-| `justz init --registry` | Two runs moved the registry by hand, because `config/` was taken or hidden. The flag came after them, so no run has used it |
+| `justz init --registry` with a `.<name>/config/commands.json` | Both runs that used the flag chose `just/commands.json` |
 | A repository with a `commands.json` already | Only new registries were written |
 | The released skill against the new one on the same repository | The improvement is not measured |
 

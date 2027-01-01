@@ -197,8 +197,8 @@ Extracted scripts are code that nothing checks until a recipe runs them.
 Check all of them with two commands, from the repository root:
 
 ```bash
-git ls-files -z '*.sh' | xargs -0 -n1 bash -n    # every tracked script parses
-git ls-files -z '*.sh' | xargs -0 shellcheck     # every tracked script lints
+git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n # every tracked script parses
+git ls-files -z '*.sh' | xargs -0 -r shellcheck  # every tracked script lints
 ```
 
 Tested with ShellCheck 0.12.0 and bash 5.3.
@@ -208,6 +208,7 @@ Each part of those lines is there for a reason:
 | --- | --- |
 | `bash -n scripts/**/*.sh` | `bash -n` reads one script; the other paths become its arguments. A broken second file passes with exit code 0 |
 | `scripts/**/*.sh` as the file list | bash expands `**` like `*` unless `globstar` is on, so a script two levels down is skipped, and so is one outside `scripts/`, such as a test. zsh expands it fully, so the result depends on the shell. `git ls-files` gives the same list everywhere; it lists tracked files, so a new script counts from `git add` |
+| `xargs -0` without `-r` | With no tracked script, GNU `xargs` still runs the command once, and `shellcheck` with no file is an error. That is the state of a new project on Linux before the first `git add`. The `xargs` of macOS takes `-r` and needs none |
 | `shellcheck -S warning` | It hides the notes, and the notes are the common mistakes of a recipe script: an unquoted variable (SC2086), a variable in a `printf` format (SC2059). Without `-S`, every finding fails the run |
 | One `shellcheck` call for each file, when the scripts source a shared library | A variable that one file sets and another reads is then reported as unused or unassigned. One call with all the files reads them together |
 
@@ -228,7 +229,7 @@ Make the lint a guard, not a step you ran once:
 [group('check')]
 sh-lint:
     @command -v shellcheck >/dev/null || { echo "shellcheck not found: install it, see https://github.com/koalaman/shellcheck#installing" >&2; exit 1; }
-    git ls-files -z '*.sh' | xargs -0 shellcheck
+    git ls-files -z '*.sh' | xargs -0 -r shellcheck
 ```
 
 In a justfile you write, add the lint with the scripts you extract.
@@ -248,13 +249,14 @@ doctor:
 
 Not every tool reports its version through `--version`: `kubectl`, `kustomize` and `go` use a subcommand, and guessing wrong prints an error message into the version column instead of a version.
 Take the version arguments per tool.
-Not every tool prints its version on the first line either: `shellcheck --version` starts with its name, so take the first line that has a digit:
+Not every tool prints its version on the first line either: `shellcheck --version` starts with its name, so take the first line that has a digit.
+`awk` reads all of the output: `grep -m1` or `head -1` in a pipe stops early, which ShellCheck reports under `pipefail` (SC2337).
 
 ```bash
 check() {   # check <tool> <install-hint> [version-args...]
     local tool="$1" hint="$2"; shift 2
     if command -v "$tool" &>/dev/null; then
-        printf "  ✅  %-12s %s\n" "$tool" "$("$tool" "${@:---version}" 2>&1 | grep -m1 '[0-9]')"
+        printf "  ✅  %-12s %s\n" "$tool" "$("$tool" "${@:---version}" 2>&1 | awk '!seen && /[0-9]/ { print; seen = 1 }')"
     else
         printf "  ❌  %-12s not found — %s\n" "$tool" "$hint"
         ok=0

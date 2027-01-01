@@ -23,6 +23,7 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
   `justz check` reported `registry-os` on the file that `justz generate` had just written, and `--strict` failed on it.
 - The `justfile-authoring` skill's `doctor` script shows the version of ShellCheck, not its name: it takes the first line of the version output that has a digit.
 - The `justfile-authoring` skill gives the page with the CI job as a full link, and asks before it reads it over the network.
+- The `justfile-authoring` skill's lint of the shell scripts passes `-r` to `xargs`, so it does not fail on Linux when git tracks no script yet.
 
 ## 0.14.2 - 2026-12-31
 
