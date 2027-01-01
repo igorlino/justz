@@ -255,7 +255,7 @@ func TestJustzFlagsAndArguments(t *testing.T) {
 		{[]string{"check", "-"}, "--json --rule --strict", false},
 		{[]string{"fmt", "-"}, "--check", false},
 		{[]string{"lint", "-"}, "--json --rule --strict", false},
-		{[]string{"init", "-"}, "--dry-run --module --name --variant", false},
+		{[]string{"init", "-"}, "--dry-run --module --name --registry --variant", false},
 		{[]string{"init", ""}, "", true},
 		{[]string{"schema", ""}, "", false},
 		{[]string{"schema", "-"}, "", false},

@@ -41,6 +41,7 @@ var justzFlags = map[string][]Candidate{
 		{"--dry-run", "List the files and write nothing"},
 		{"--module", "A command group (repeat the flag)"},
 		{"--name", "The heading of the help"},
+		{"--registry", "Where the registry goes: just/commands.json or .<name>/config/commands.json"},
 		{"--variant", "native or rich"},
 	},
 	"lint":    {jsonFlag, {"--rule", "Show only this rule (repeat the flag)"}, {"--strict", "Warnings fail the run too"}},

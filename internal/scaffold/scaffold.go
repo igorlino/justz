@@ -24,6 +24,18 @@ type Options struct {
 	Name    string   // heading shown by the help; must be plain text
 	Variant string   // Native or Rich
 	Modules []string // one command group each
+	// Registry is where the registry goes, relative to the project directory:
+	// a path registry.Discoverable accepts. Empty is registry.DefaultPath.
+	// Only the rich variant has a registry.
+	Registry string
+}
+
+// RegistryPath is where Build puts the registry of a rich project.
+func (o Options) RegistryPath() string {
+	if o.Registry == "" {
+		return registry.DefaultPath
+	}
+	return o.Registry
 }
 
 // File is a path relative to the project root and its content.
@@ -83,6 +95,14 @@ func (o Options) Validate() error {
 	if o.Variant != Native && o.Variant != Rich {
 		return fmt.Errorf("variant %q: use %s or %s", o.Variant, Native, Rich)
 	}
+	if o.Registry != "" {
+		if o.Variant != Rich {
+			return fmt.Errorf("registry %q: only the %s variant has a registry", o.Registry, Rich)
+		}
+		if !registry.Discoverable(o.Registry) {
+			return fmt.Errorf("registry %q: justz finds a registry only at config/commands.json, just/commands.json or .<name>/config/commands.json", o.Registry)
+		}
+	}
 	seen := map[string]bool{}
 	for _, m := range o.Modules {
 		switch {
@@ -115,7 +135,7 @@ func Build(o Options) ([]File, error) {
 		if err != nil {
 			return nil, err
 		}
-		files = append(files, File{"config/commands.json", reg})
+		files = append(files, File{o.RegistryPath(), reg})
 	}
 	return files, nil
 }

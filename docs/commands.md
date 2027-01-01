@@ -38,7 +38,7 @@ Run `justz --help` for the list and `justz <command> --help` for the full text o
 
 | Command | What it does |
 | --- | --- |
-| `justz init [dir]` | Scaffold a self-documenting justfile. `--variant rich\|native` (default `rich`), `--name`, `--module` (repeatable), `--dry-run`. Never overwrites; refuses and exits `1` if any file exists. |
+| `justz init [dir]` | Scaffold a self-documenting justfile. `--variant rich\|native` (default `rich`), `--name`, `--module` (repeatable), `--registry`, `--dry-run`. Never overwrites; refuses and exits `1` if any file exists. See [where `init` puts the registry](#where-init-puts-the-registry). |
 | `justz fmt [path]` | Sort the registry into its canonical order. `--check` writes nothing and exits `1` if unsorted. Looks in the current directory, or takes a path or `$JUSTZ_CONFIG`. |
 | `justz generate [path]` | Build the personal `.just-local-rich.json` from the justfile's `[doc]` and `[arg]` attributes. A module's doc becomes the label of its group, see [input-model.md](input-model.md#the-label-of-a-group). `--stdout` writes nothing. Refuses to write a file that git tracks. |
 | `justz schema` | Print the JSON Schema of `commands.json`. |
@@ -58,3 +58,29 @@ Run `justz --help` for the list and `justz <command> --help` for the full text o
 `justz` walks up from the current directory to the project root (the first directory with a `.git` entry) and looks in each directory for `.*/config/commands.json`, then `config/commands.json`, then `just/commands.json`.
 There is no override for this search, except for `justz fmt`.
 Which variant applies and how the inputs combine: [input model](input-model.md).
+
+## Where `init` puts the registry
+
+`justz init` writes the registry to `config/commands.json`.
+`--registry` puts it in another place of the search above, for a project whose `config/` belongs to something else, such as a package that is published:
+
+```bash
+justz init --registry just/commands.json
+```
+
+| Value of `--registry` | Result |
+| --- | --- |
+| `just/commands.json` or `.<name>/config/commands.json` | The registry goes there |
+| Any other path | A usage error, exit `2`: `justz` would not find the file |
+| Any value with `--variant native` | A usage error, exit `2`: a `native` project has no registry |
+
+`init` refuses, with exit `1`, when the directory holds another registry that the search finds first: the new one would never be read.
+
+When `config/` exists and holds other files, `init` writes a note on stderr that names the flag, also with `--dry-run`:
+
+```text
+justz init: note: config/ exists and holds other files. If it belongs to something else, such as a package that is published, put the registry elsewhere: --registry just/commands.json
+would write justfile
+would write just/preamble.just
+would write config/commands.json
+```

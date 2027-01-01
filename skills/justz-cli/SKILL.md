@@ -73,7 +73,7 @@ justz check --json                      # 6. after editing a justfile or registr
 | Advice on the recipes | `justz lint` (`--strict`, `--rule <name>`) | yes |
 | Which documentation variant fits? | `justz assess` | yes |
 | Which group does a bare name mean? | `justz resolve <name>` | yes |
-| Start a self-documenting project | `justz init [dir]` (`--variant native\|rich`, `--name`, `--module`, `--dry-run`) | no |
+| Start a self-documenting project | `justz init [dir]` (`--variant native\|rich`, `--name`, `--module`, `--registry`, `--dry-run`) | no |
 | Keep the registry sorted | `justz fmt` (`--check`) | no |
 | Personal overlay for a project with no registry | `justz generate` (`--stdout`) | no |
 | JSON Schema of the registry | `justz schema` | no |

@@ -217,6 +217,8 @@ For each recipe write a description that says what it does, not just which tool 
 
 To start a new project instead of one file, `justz init --variant rich` (0.6.0 or newer) writes the justfile, the modules and a registry that already passes `justz check` and `justz fmt --check`; `--dry-run` lists the files first.
 It never overwrites.
+Before you run it, look at `config/`: when the directory belongs to something else (a crate or a package that is published), or the project's `.gitignore` hides it, pass `--registry just/commands.json` (0.15.0 or newer; with an older `justz`, move the file there after `init`).
+`init` names the flag in a note when `config/` holds other files, and `git check-ignore -v` on the registry's path shows a rule that hides it.
 The label it gives a module is the module's key with a capital letter, a placeholder: `justz check` (0.12.0 or newer) warns about each one (`registry-label`) until you write what the group holds.
 
 To start from an existing justfile instead of a blank file, `justz generate --stdout` prints a registry-shaped starting point from the justfile's own `[doc]` and `[arg]` attributes.

@@ -6,6 +6,17 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- `justz init --registry <path>` puts the registry in `just/commands.json` or `.<name>/config/commands.json`, for a project whose `config/` belongs to something else.
+  Any path that `justz` would not find is a usage error.
+  See [where `init` puts the registry](docs/commands.md#where-init-puts-the-registry).
+- `justz init` writes a note that names the flag when `config/` exists and holds other files.
+
+### Changed
+
+- `justz init` refuses to write when the directory holds another registry that `justz` reads before the new one.
+
 ### Fixed
 
 - `justz generate` writes `os` for a recipe with an OS attribute, such as `[unix]` or `[windows]`.

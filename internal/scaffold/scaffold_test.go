@@ -130,3 +130,30 @@ func TestRichDispatchersFallBackWithoutJustz(t *testing.T) {
 		}
 	}
 }
+
+// The registry can go to another place that justz finds, for a project whose
+// config/ belongs to something else. Found on jdx/usage, where config/ is a
+// published crate.
+func TestBuildPutsTheRegistryWhereAsked(t *testing.T) {
+	for _, p := range []string{"just/commands.json", ".project/config/commands.json", "config/commands.json"} {
+		fs, err := Build(Options{Name: "demo", Variant: Rich, Registry: p})
+		if err != nil {
+			t.Fatalf("%s: %v", p, err)
+		}
+		if got, want := strings.Join(paths(fs), ","), "justfile,just/preamble.just,"+p; got != want {
+			t.Errorf("files = %s, want %s", got, want)
+		}
+	}
+}
+
+func TestValidateRegistry(t *testing.T) {
+	for _, p := range []string{"commands.json", "docs/commands.json", "config/registry.json", "../config/commands.json",
+		"/config/commands.json", ".git/config/commands.json", "./config/commands.json", "a/config/commands.json", ".a/b/config/commands.json"} {
+		if _, err := Build(Options{Name: "x", Variant: Rich, Registry: p}); err == nil || !strings.Contains(err.Error(), "justz finds a registry only") {
+			t.Errorf("registry %q: error = %v", p, err)
+		}
+	}
+	if _, err := Build(Options{Name: "x", Variant: Native, Registry: "just/commands.json"}); err == nil || !strings.Contains(err.Error(), "only the rich variant") {
+		t.Errorf("native with a registry: error = %v", err)
+	}
+}

@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/igorlino/justz/internal/registry"
 )
 
 func TestInitWritesNativeProject(t *testing.T) {
@@ -324,5 +326,122 @@ func TestInitRichListsWithoutJustzWithRealJust(t *testing.T) {
 		if !strings.Contains(string(got), "Available recipes") || !strings.Contains(string(got), want) {
 			t.Errorf("just %v did not list the recipes:\n%s", args, got)
 		}
+	}
+}
+
+// A registry written with --registry is one that justz then finds and checks.
+func TestInitRegistryFlagWritesADiscoverableRegistry(t *testing.T) {
+	for _, tc := range []struct{ arg, want string }{
+		{"just/commands.json", "just/commands.json"},
+		{"./just/commands.json", "just/commands.json"},
+		{".project/config/commands.json", ".project/config/commands.json"},
+	} {
+		dir := t.TempDir()
+		// config/ belongs to something else, as the crate of jdx/usage does.
+		writeFile(t, filepath.Join(dir, "config", "Cargo.toml"), "[package]\n")
+		e, out, errOut := testEnv(false)
+		if code := run([]string{"init", "--registry=" + tc.arg, dir}, e); code != 0 {
+			t.Fatalf("%s: code %d: %s", tc.arg, code, errOut)
+		}
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(tc.want))); err != nil {
+			t.Errorf("%s: missing %s", tc.arg, tc.want)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "config", "commands.json")); err == nil {
+			t.Errorf("%s: config/commands.json was written too", tc.arg)
+		}
+		if !strings.Contains(out.String(), "wrote "+tc.want) || !strings.Contains(out.String(), "list them in "+tc.want+",") {
+			t.Errorf("%s: stdout: %s", tc.arg, out)
+		}
+		if strings.Contains(errOut.String(), "note:") {
+			t.Errorf("%s: no note is due when --registry is given: %s", tc.arg, errOut)
+		}
+		found, err := registry.Discover(dir)
+		if err != nil || filepath.ToSlash(strings.TrimPrefix(found, dir+string(filepath.Separator))) != tc.want {
+			t.Errorf("%s: Discover = %q, %v", tc.arg, found, err)
+		}
+	}
+}
+
+func TestInitRegistryFlagUsageErrors(t *testing.T) {
+	for _, args := range [][]string{
+		{"init", "--registry"},
+		{"init", "--registry", "", "x"},
+		{"init", "--registry", "docs/commands.json", "x"},
+		{"init", "--registry", "../config/commands.json", "x"},
+		{"init", "--registry", ".git/config/commands.json", "x"},
+		{"init", "--variant", "native", "--registry", "just/commands.json", "x"},
+	} {
+		e, _, errOut := testEnv(false)
+		if code := run(args, e); code != 2 {
+			t.Errorf("%v: code %d, want 2: %s", args, code, errOut)
+		}
+	}
+	if _, err := os.Stat("x"); err == nil {
+		t.Error("a usage error wrote the directory x")
+	}
+}
+
+// With config/ in use, init says so and names the flag, on stderr, also in a
+// dry run. It reads the directory; it does not guess what the files are for.
+func TestInitNotesAConfigDirectoryInUse(t *testing.T) {
+	for _, dry := range []bool{true, false} {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, "config", "Cargo.toml"), "[package]\n")
+		args := []string{"init", dir}
+		if dry {
+			args = []string{"init", "--dry-run", dir}
+		}
+		e, out, errOut := testEnv(false)
+		if code := run(args, e); code != 0 {
+			t.Fatalf("dry %v: code %d: %s", dry, code, errOut)
+		}
+		if !strings.Contains(errOut.String(), "note: config/ exists and holds other files") || !strings.Contains(errOut.String(), "--registry just/commands.json") {
+			t.Errorf("dry %v: stderr: %s", dry, errOut)
+		}
+		if strings.Contains(out.String(), "note:") {
+			t.Errorf("dry %v: the note belongs on stderr: %s", dry, out)
+		}
+	}
+	// No note for an empty config/, for none at all, or for the native variant.
+	for _, args := range [][]string{{"init", "--dry-run"}, {"init", "--dry-run", "--variant", "native"}} {
+		dir := t.TempDir()
+		if err := os.Mkdir(filepath.Join(dir, "config"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		e, _, errOut := testEnv(false)
+		if code := run(append(args, dir), e); code != 0 || strings.Contains(errOut.String(), "note:") {
+			t.Errorf("%v: code %d, stderr: %s", args, code, errOut)
+		}
+	}
+}
+
+// A registry that justz would read before the new one makes the new one dead,
+// so init refuses.
+func TestInitRefusesARegistryThatAnotherShadows(t *testing.T) {
+	for _, tc := range []struct{ existing, registry string }{
+		{"config/commands.json", "just/commands.json"},
+		{".tool/config/commands.json", "just/commands.json"},
+		{".tool/config/commands.json", ""},
+	} {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, filepath.FromSlash(tc.existing)), "{}\n")
+		args := []string{"init"}
+		if tc.registry != "" {
+			args = append(args, "--registry", tc.registry)
+		}
+		e, _, errOut := testEnv(false)
+		if code := run(append(args, dir), e); code != 1 || !strings.Contains(errOut.String(), tc.existing+" exists, and justz would read it in place of") {
+			t.Errorf("%+v: code %d: %s", tc, code, errOut)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "justfile")); err == nil {
+			t.Errorf("%+v: init wrote a justfile", tc)
+		}
+	}
+	// One that comes later in the order does not stop it.
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "just", "commands.json"), "{}\n")
+	e, _, errOut := testEnv(false)
+	if code := run([]string{"init", dir}, e); code != 0 {
+		t.Errorf("a later registry stopped init: code %d: %s", code, errOut)
 	}
 }

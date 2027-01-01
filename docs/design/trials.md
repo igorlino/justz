@@ -171,7 +171,7 @@ Seen, and left alone:
   Each report names the policy before its assessment.
   The zls and okio agents changed no tracked file and listed the new files in `.git/info/exclude`.
 - Two agents, usage and pandoc, moved the registry from `config/commands.json` to `just/commands.json` with `mv` after `justz init`.
-  `justz init` has no flag for that place.
+  `justz init` had no flag for that place; `--registry` is the flag now, and `init` names it when `config/` holds other files.
 - The zoxide agent could not edit the global git ignore file from its clone, so it listed the overlay in `.git/info/exclude` and gave the developer the two commands for the global file.
 - Three agents ran `git add -N` on their new scripts, so that the lint, which lists tracked files, saw them.
   One of them undid it with `git reset`.
@@ -188,7 +188,7 @@ Pick the next batch from these.
 | Non-default answers on grouping: flat where modules are the default, modules where flat is | The 0.14.2 batch chose `native` against the recommendation, `local-rich` and a CI job, once each. Every answer on grouping was the default |
 | Running recipes | Every run stayed at inspection, so no generated justfile is proven to work |
 | Windows | Every run was on Linux or macOS. The `[windows]` versions of zoxide's recipes were never in a dump |
-| A registry outside `config/` from the start | Two runs moved it by hand, because `config/` was taken or hidden |
+| `justz init --registry` | Two runs moved the registry by hand, because `config/` was taken or hidden. The flag came after them, so no run has used it |
 | A repository with a `commands.json` already | Only new registries were written |
 | The released skill against the new one on the same repository | The improvement is not measured |
 
