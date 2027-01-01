@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.15.1 - 2027-01-01
+
 ### Changed
 
 - In a command of the help, an operator (`&&`, `||`, `|`, `;`) has no color and a `NAME=value` before the command is magenta.
