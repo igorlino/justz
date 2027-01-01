@@ -74,7 +74,8 @@ A developer who installs `justz` still gets `justz help`, `check`, `lint` and co
 `rich` has one condition that is not negotiable: `justz check` runs in the `check` recipe, and in CI where there is one.
 Without it the two copies drift, as below.
 
-When CI installs `justz`, pin a release: `install.sh --version vX.Y.Z`, as in `docs/hooks-and-ci.md` of the `justz` repository.
+When CI installs `justz`, pin a release: `install.sh --version vX.Y.Z`, as in <https://github.com/igorlino/justz/blob/main/docs/hooks-and-ci.md>.
+Reading that page uses the network: ask first when the developer has not allowed it.
 An unpinned install lets a new release change what CI checks, with no change in the repository.
 
 ## What a registry costs without a check — measured, not asserted

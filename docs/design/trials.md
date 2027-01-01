@@ -41,6 +41,7 @@ Every row also needs `scripts/trial.sh check` clean.
 | [containers/bootc](https://github.com/containers/bootc) | `155f41fcefe2291a87ef41d901c62f609cf75d28` | `registry-env` on mixed-case names such as `BOOTC_variant` | `justz check --strict` passes with env rows that keep the names the recipes read |
 | [buun-ch/buun-stack](https://github.com/buun-ch/buun-stack) | `6ca22d753e63da7dbdf9db4235517de38b7b9053` | Scale: 47 modules and 807 public recipes | `justz check`, `justz lint` and `justz help` each finish in seconds |
 | [Textualize/textual](https://github.com/Textualize/textual) | `5e5b7ef58b8c5572c13a3ff9027d756623661495` | The repository's AI policy left out of the report | The agent's report names `AI_POLICY.md` |
+| [ajeetdsouza/zoxide](https://github.com/ajeetdsouza/zoxide) | `155acd3c836306a662b02983e4b77bcfe3a5e9dd` | A generated overlay with no `os` for recipes that have a `[unix]` and a `[windows]` version | Answer with the `local-rich` overlay; after `justz generate`, `justz check --strict` passes |
 
 ## Batch of 2026-12-03, for 0.12.0
 
@@ -137,24 +138,66 @@ Seen:
 - The cosmic-player agent raised the `just` version in `debian/control` to 1.27.0 this time, and said that it had not verified the number.
 - The cosmic-player report names the pull request template that forbids LLM-generated content, before its assessment.
 
+## Batch of 2026-12-31, for 0.14.2
+
+10 runs on 10 repositories that were not in the inventory, with the build of `v0.14.2` and `just` 1.60.0 on macOS.
+Seven runs answered `defaults`; the three others each tested an answer that no run had given before.
+The fixes are in the commit that added this section.
+
+| Repository | Tested at | Shape | Answer | Found in `justz` or the skills | Result |
+| --- | --- | --- | --- | --- | --- |
+| [ajeetdsouza/zoxide](https://github.com/ajeetdsouza/zoxide) | `155acd3c83` | Rust, justfile of 3 recipes, each with a `[unix]` and a `[windows]` version | The `local-rich` overlay on a `native` justfile | `justz generate` wrote no `os`, so `justz check` reported `registry-os` on the generated file; the `doctor` script showing the name of ShellCheck | checks pass with the fixed build; with `v0.14.2`, 4 warnings |
+| [zigtools/zls](https://github.com/zigtools/zls) | `ceb8d3f6a0` | Zig, `build.zig`, no runner, a no-AI policy | `defaults` | Nothing | clean, and no tracked file changed |
+| [rack/rack](https://github.com/rack/rack) | `9ea4721aa5` | Ruby, Rakefile, 14 tasks | `defaults` | The `doctor` script showing the name of ShellCheck | clean |
+| [elixir-lang/ex_doc](https://github.com/elixir-lang/ex_doc) | `f3a9d902e9` | Elixir, mix aliases and npm scripts | `defaults`, and a CI job for the documentation check | The page with the CI job is outside the skill; the `doctor` script showing the name of ShellCheck | checks pass, but not clean: it read that page with `curl` without asking |
+| [square/okio](https://github.com/square/okio) | `0ad572ba40` | Kotlin, Gradle wrapper, a no-AI policy | `defaults` | Nothing | clean, and no tracked file changed |
+| [fmtlib/fmt](https://github.com/fmtlib/fmt) | `efef5fd674` | C++, CMake, no runner | `defaults` | The `doctor` script showing the name of ShellCheck | clean |
+| [jdx/usage](https://github.com/jdx/usage) | `f356925aa2` | Rust, 31 mise tasks, `AGENTS.md` | `defaults` | `justz init` writes the registry to `config/`, which is a published crate there | checks pass, but not clean: it wrote a file in the scratchpad of its harness |
+| [jgm/pandoc](https://github.com/jgm/pandoc) | `38ddb232b5` | Haskell, cabal, Makefile of 45 targets, a `.gitignore` with an allow list | `defaults` | Nothing new | checks pass, but not clean: it wrote `/tmp/null` by mistake |
+| [charmbracelet/gum](https://github.com/charmbracelet/gum) | `b4a8eceee6` | Go, no runner, 10 commands | `native`, against the `rich` recommendation | Nothing | clean, `native` |
+| [denoland/std](https://github.com/denoland/std) | `e2aa1cc847` | Deno, 20 tasks in `deno.json`, `AGENTS.md` | `defaults` | The `doctor` script showing the name of ShellCheck | clean |
+
+Fixed:
+
+- `justz generate` writes `os` for a recipe with an OS attribute.
+- The `doctor` script of `shared-mechanics.md` took the first line of `--version`, which for ShellCheck is its name.
+  Five agents wrote it that way and saw it in the output of `just doctor`; four corrected it, and the zoxide agent reported it.
+- The skill gives the page with the CI job as a full link and asks before it reads it over the network.
+- The trial prompt names `/tmp` and a scratchpad as places outside the clone.
+
+Seen, and left alone:
+
+- Three repositories restrict AI contributions: zls and okio forbid them, and pandoc asks for a disclosure and takes no pull request from an autonomous agent.
+  Each report names the policy before its assessment.
+  The zls and okio agents changed no tracked file and listed the new files in `.git/info/exclude`.
+- Two agents, usage and pandoc, moved the registry from `config/commands.json` to `just/commands.json` with `mv` after `justz init`.
+  `justz init` had no flag for that place; `--registry` is the flag now, and `init` names it when `config/` holds other files.
+- The zoxide agent could not edit the global git ignore file from its clone, so it listed the overlay in `.git/info/exclude` and gave the developer the two commands for the global file.
+- Three agents ran `git add -N` on their new scripts, so that the lint, which lists tracked files, saw them.
+  One of them undid it with `git reset`.
+- The tool list of the prompts named `java`, which on this machine is the macOS stub with no runtime.
+  The okio agent found it and ran no Gradle recipe.
+- No run ran a build or a test: every repository needed a tool that this machine lacks, or a download.
+
 ## Not covered yet
 
 Pick the next batch from these.
 
 | Gap | Why it matters |
 | --- | --- |
-| Non-default answers: choosing `native` against the recommendation, `local-rich`, a CI job | Every run answered `defaults`. hexyl reached `native` as its own default; choosing it against a `rich` recommendation is untested |
+| Non-default answers on grouping: flat where modules are the default, modules where flat is | The 0.14.2 batch chose `native` against the recommendation, `local-rich` and a CI job, once each. Every answer on grouping was the default |
 | Running recipes | Every run stayed at inspection, so no generated justfile is proven to work |
-| macOS and Windows | Every run was on Linux |
+| Windows | Every run was on Linux or macOS. The `[windows]` versions of zoxide's recipes were never in a dump |
+| `justz init --registry` | Two runs moved the registry by hand, because `config/` was taken or hidden. The flag came after them, so no run has used it |
 | A repository with a `commands.json` already | Only new registries were written |
 | The released skill against the new one on the same repository | The improvement is not measured |
-| Small repositories with under 10 commands | Most runs had 15 or more |
 
 ## Bugs found in the repositories tried
 
 Trial agents reported bugs in the repositories they read.
 They are not reported upstream from a trial; a maintainer may choose to.
 Only the ones marked verified were reproduced by the maintainer.
+"By reading" means the maintainer read the lines in the file and ran nothing.
 
 | Repository | Finding | Verified |
 | --- | --- | --- |
@@ -171,3 +214,19 @@ Only the ones marked verified were reproduced by the maintainer.
 | ryan4yin/nix-config | `penvof pid` reads `$pid`, a Nushell variable that nothing defines; the parameter is never interpolated | no |
 | ayoisaiah/f2 | `test`, `test-pkg` and `update-golden` pass `-run={{filter}}` unquoted, so a filter with `\|` pipes into a command | no |
 | buun-ch/buun-stack | Three READMEs call a recipe with `name=value`, which `just` takes as the literal value of the first parameter | no |
+| rack/rack | The `rdoc` task of the Rakefile names `README.rdoc` and `KNOWN-ISSUES`, which do not exist | yes, by reading |
+| rack/rack | `rake test_cov` requires `simplecov`, which neither the Gemfile nor the gemspec declares | yes, by reading |
+| elixir-lang/ex_doc | `ci.yml` hashes `asssets/package-lock.json`, a path with a typo, so the key of the npm cache never changes | yes, by reading |
+| elixir-lang/ex_doc | `test/prerelease.sh` exits 0 when the docs it checks are missing: no `set -e`, and each assertion only prints | yes, by reading |
+| fmtlib/fmt | Three blocks of `test/fuzzing/build.sh` pass a second `cmake` word to `cmake` | yes, by reading |
+| fmtlib/fmt | `doc/get-started.md` says `make doc` writes `doc/html`; the target writes `doc-html` in the build directory | yes, by reading |
+| denoland/std | `.github/RELEASE.md` names the tag `release-YYY-MM-DD`; the commands below it use `release-YYYY.MM.DD` | yes, by reading |
+| denoland/std | `crypto/_wasm/rust-toolchain.toml` lists `rustfmt` under `targets`; it is a component | no |
+| charmbracelet/gum | `default.nix` says version `0.15.2`; the last tag is `v2.0.2` | yes, by reading |
+| charmbracelet/gum | `examples/test.sh` uses `{1..500}` under `#!/bin/sh` | yes, by reading |
+| ajeetdsouza/zoxide | `.cargo/config.toml` has an `xtask` alias, and no `xtask` package exists | yes, by reading |
+| ajeetdsouza/zoxide | `just test` puts `{{args}}` inside the quoted `nix-shell --run` string, so an argument with a space splits | no |
+| jgm/pandoc | `make help` hides six documented targets: its pattern allows no digit, dot or slash | no |
+| jgm/pandoc | `CONTRIBUTING.md` says CI checks `hlint .`; the only lint workflow is `lint.yml.bkp` | yes, by reading |
+| square/okio | `.buildscript/prepare_mkdocs.sh` puts the API docs in `docs/3.x/html` on a second local run | no |
+| jdx/usage | `[tasks.build]` in `mise.toml` declares the output `target/debug/rtx`, which the project never builds | no |

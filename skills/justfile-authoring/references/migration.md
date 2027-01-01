@@ -52,7 +52,7 @@ Do this as one reviewed change:
     Record the shape and the reason in `AGENTS.md`.
 13. **Enforce it.**
     Removing the old runtime guard also removes its coverage in CI and in commits, so add `justz check` back: a pre-commit hook (`justz-check` from the `igorlino/justz` repository, or the plain `scripts/pre-commit-hook.sh`) and a GitHub Actions job that installs a pinned `justz`.
-    The snippets are in `docs/hooks-and-ci.md` of the `justz` repository.
+    The snippets are in <https://github.com/igorlino/justz/blob/main/docs/hooks-and-ci.md>.
     A hook must fail, not skip, when `justz` is missing; `JUSTZ_HOOK_SKIP_MISSING=1` is the explicit, loud opt-out.
 14. **Verify** `justz help`, `justz help <group>` for every module, `justz help <group> <cmd>`, `justz shim doctor`, and that completion works in a fresh shell.
     Bare `just`, `just help` and `just <ns>` run a recipe: use them under the dispatch rule of `references/verification.md`.

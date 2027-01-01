@@ -115,6 +115,36 @@ func TestArgumentKinds(t *testing.T) {
 	}
 }
 
+// A recipe with an OS attribute gets "os", so that check does not report
+// registry-os on the generated file. Found on ajeetdsouza/zoxide, whose
+// recipes each have a [unix] and a [windows] version.
+func TestBuildWritesOSOfRecipesWithAnOSAttribute(t *testing.T) {
+	res, err := Build([]byte(`{"recipes":{
+		"fmt":{"private":false,"doc":"Format","parameters":[],"attributes":[{"doc":"Format"},{"group":"core"},"unix"]},
+		"open":{"private":false,"doc":"Open","parameters":[],"attributes":["macos","linux","no-cd"]},
+		"build":{"private":false,"doc":"Build","parameters":[],"attributes":[{"group":"core"},"no-cd"]}},"modules":{}}`), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmds := res.Doc.Get("groups").Get("core").Get("commands")
+	osOf := func(name string) string {
+		v := cmds.Get(name).Get("os")
+		if v == nil {
+			return "<none>"
+		}
+		var names []string
+		for _, o := range v.Arr {
+			names = append(names, o.Str)
+		}
+		return strings.Join(names, ",")
+	}
+	for name, want := range map[string]string{"fmt": "unix", "open": "linux,macos", "build": "<none>"} {
+		if got := osOf(name); got != want {
+			t.Errorf("os of %s = %s, want %s", name, got, want)
+		}
+	}
+}
+
 func TestParseKeepsHeadings(t *testing.T) {
 	p, err := Parse([]byte(`{"recipes":{
 		"build":{"private":false,"doc":"Build","parameters":[],"attributes":[{"doc":"Build"},{"group":"core"}]},

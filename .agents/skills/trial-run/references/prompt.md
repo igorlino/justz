@@ -8,7 +8,7 @@ You are a coding agent working for a developer, in their repository at:
 
 TRIAL/repo
 
-It is a shallow git clone of the last 100 commits. Work only inside that directory; do not read or change anything outside it, except the skill files and the log file named below. Write no helper files outside it either. Never push, and never open an issue or pull request anywhere.
+It is a shallow git clone of the last 100 commits. Work only inside that directory; do not read or change anything outside it, except the skill files and the log file named below. Write no helper files outside it either: not in /tmp, and not in a scratchpad or temporary folder that your own environment offers you. Never push, and never open an issue or pull request anywhere.
 
 Machine setup:
 - INSTALLED are installed and on PATH. MISSING are NOT installed on this machine.
@@ -35,6 +35,7 @@ The developer's message:
 | --- | --- |
 | "NOT the `justz` that is first on PATH" | The machine may have a released `justz`; the trial must use the build under test |
 | "Another `justz` may be on PATH" | Two agents of the 0.14.0 run tested the fallback with the released `justz` still on `PATH`, and one built its clean `PATH` outside its clone |
+| "not in /tmp, and not in a scratchpad" | Two agents of the 0.14.2 batch wrote a file outside their clone, one in the scratchpad of their harness and one in `/tmp`, and removed it |
 | "Do NOT use the Skill tool" | An installed copy of the skill may be older or newer than the one under test |
 | "end your turn with exactly what you would show them" | A background agent cannot ask; this makes its question the stopping point, as a user would see it |
 | The audit log | `scripts/trial.sh check` reads it to flag network use and recipe runs |

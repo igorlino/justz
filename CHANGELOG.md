@@ -6,6 +6,24 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+### Added
+
+- `justz init --registry <path>` puts the registry in `just/commands.json` or `.<name>/config/commands.json`, for a project whose `config/` belongs to something else.
+  Any path that `justz` would not find is a usage error.
+  See [where `init` puts the registry](docs/commands.md#where-init-puts-the-registry).
+- `justz init` writes a note that names the flag when `config/` exists and holds other files.
+
+### Changed
+
+- `justz init` refuses to write when the directory holds another registry that `justz` reads before the new one.
+
+### Fixed
+
+- `justz generate` writes `os` for a recipe with an OS attribute, such as `[unix]` or `[windows]`.
+  `justz check` reported `registry-os` on the file that `justz generate` had just written, and `--strict` failed on it.
+- The `justfile-authoring` skill's `doctor` script shows the version of ShellCheck, not its name: it takes the first line of the version output that has a digit.
+- The `justfile-authoring` skill gives the page with the CI job as a full link, and asks before it reads it over the network.
+
 ## 0.14.2 - 2026-12-31
 
 ### Added

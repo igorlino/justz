@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/igorlino/justz/internal/atomicfile"
+	"github.com/igorlino/justz/internal/registry"
 	"github.com/igorlino/justz/internal/scaffold"
 	"github.com/igorlino/termtext"
 )
@@ -15,7 +16,7 @@ import (
 // hooksDoc is the page with the pre-commit hook and the CI step.
 const hooksDoc = "https://github.com/igorlino/justz/blob/main/docs/hooks-and-ci.md"
 
-const initUsage = `Usage: justz init [--variant rich|native] [--name NAME] [--module NAME]... [--dry-run] [dir]
+const initUsage = `Usage: justz init [--variant rich|native] [--name NAME] [--module NAME]... [--registry PATH] [--dry-run] [dir]
 
 Scaffold a justfile that documents itself, in dir (default: the current
 directory):
@@ -25,7 +26,7 @@ directory):
   just/preamble.just    the settings every file shares (strict bash, positional
                         arguments); the justfile and each module import it
   just/<module>.just    one per --module, each with a _default that lists it
-  config/commands.json  the registry (rich only)
+  config/commands.json  the registry (rich only); --registry puts it elsewhere
 
   --variant   rich (default) adds the registry, which holds details, safety
               tags and exit codes, and needs justz wherever the help is
@@ -33,6 +34,10 @@ directory):
               needs only just.
   --module    A command group, run as: just <module> <recipe>. Repeat the flag.
   --name      The heading of the help (default: the directory name)
+  --registry  Where the registry goes, for a project whose config/ belongs to
+              something else: just/commands.json or .<name>/config/commands.json.
+              justz finds a registry only in those places and in the default,
+              so any other path is a usage error.
   --dry-run   List the files and write nothing
 
 A rich scaffold has no errors under justz check. The label of each module's
@@ -40,7 +45,10 @@ group is the module's name with a capital letter, a placeholder: check warns
 about it (registry-label) until you write what the group holds.
 
 justz init never overwrites: if any file it would write exists, or the
-directory already has a justfile, it writes nothing and exits 1.
+directory already has a justfile, it writes nothing and exits 1. It also
+refuses when another registry is there that justz would read before the new one.
+
+When config/ exists and holds other files, a note on stderr names --registry.
 
 Exit codes: 0 done, 1 refused or error, 2 usage error.
 `
@@ -93,6 +101,18 @@ func runInit(args []string, e env) int {
 				return 2
 			}
 			opts.Modules = append(opts.Modules, v)
+		case a == "--registry" || strings.HasPrefix(a, "--registry="):
+			v, ok := value("--registry")
+			if !ok {
+				fmt.Fprintln(e.stderr, "justz init: --registry needs a value")
+				return 2
+			}
+			if v == "" {
+				fmt.Fprintln(e.stderr, "justz init: --registry must not be empty")
+				return 2
+			}
+			// A path typed on Windows, or with a leading ./, names the same place.
+			opts.Registry = strings.TrimPrefix(filepath.ToSlash(v), "./")
 		case strings.HasPrefix(a, "-"):
 			fmt.Fprintf(e.stderr, "justz init: unknown flag %q\n", a)
 			return 2
@@ -131,11 +151,19 @@ func runInit(args []string, e env) int {
 		fmt.Fprintf(e.stderr, "justz init: %v\n", err)
 		return 1
 	}
+	if opts.Variant == scaffold.Rich {
+		for _, s := range registry.Shadows(abs, opts.RegistryPath()) {
+			problems = append(problems, s+" exists, and justz would read it in place of "+opts.RegistryPath())
+		}
+	}
 	if len(problems) > 0 {
 		fmt.Fprintf(e.stderr, "justz init: refusing to write in %s: %s. Nothing was written.\n", abs, strings.Join(problems, "; "))
 		return 1
 	}
 
+	if opts.Variant == scaffold.Rich && opts.Registry == "" && configIsTaken(abs) {
+		fmt.Fprintln(e.stderr, "justz init: note: config/ exists and holds other files. If it belongs to something else, such as a package that is published, put the registry elsewhere: --registry just/commands.json")
+	}
 	for _, f := range files {
 		if dryRun {
 			fmt.Fprintf(e.stdout, "would write %s\n", termtext.Line(f.Path))
@@ -156,12 +184,20 @@ func runInit(args []string, e env) int {
 		return 0
 	}
 	if opts.Variant == scaffold.Rich {
-		fmt.Fprintln(e.stdout, "next: add recipes with [doc] and [group], list them in config/commands.json, then run: justz fmt && justz check")
+		fmt.Fprintln(e.stdout, "next: add recipes with [doc] and [group], list them in "+termtext.Line(opts.RegistryPath())+", then run: justz fmt && justz check")
 	} else {
 		fmt.Fprintln(e.stdout, "next: add recipes with [doc] and [group], then run: just")
 	}
 	fmt.Fprintf(e.stdout, "then: run justz check before commits and in CI (a pre-commit hook and a GitHub Actions step to copy: %s)\n", hooksDoc)
 	return 0
+}
+
+// configIsTaken reports whether root has a config directory with anything in
+// it. It reads the directory and judges nothing: what the files are for is the
+// user's to say.
+func configIsTaken(root string) bool {
+	entries, err := os.ReadDir(filepath.Join(root, "config"))
+	return err == nil && len(entries) > 0
 }
 
 // conflicts lists what would stop init from writing files under root without
