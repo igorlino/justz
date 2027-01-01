@@ -102,16 +102,18 @@ func TestWrap(t *testing.T) {
 
 func TestColorizeCmd(t *testing.T) {
 	on := style{on: true}
-	const g, c, y, r = "\x1b[32m", "\x1b[36m", "\x1b[33m", "\x1b[39m"
+	const g, c, y, m, r = "\x1b[32m", "\x1b[36m", "\x1b[33m", "\x1b[35m", "\x1b[39m"
 	tests := []struct{ name, in, want string }{
-		{"plain flags", "dm run -v --level", g + "dm run " + r + c + "-v" + r + g + " " + r + c + "--level" + r},
+		{"plain flags", "dm run -v --level", g + "dm run" + r + " " + c + "-v" + r + " " + c + "--level" + r},
 		{"flag with value colors only the name", "--level=high", c + "--level" + r + g + "=high" + r},
-		{"placeholder", "dm run <file>", g + "dm run " + r + y + "<file>" + r},
-		{"placeholder as the value of a flag", "dm --out=<dir>", g + "dm " + r + c + "--out" + r + g + "=" + r + y + "<dir>" + r},
+		{"placeholder", "dm run <file>", g + "dm run" + r + " " + y + "<file>" + r},
+		{"placeholder as the value of a flag", "dm --out=<dir>", g + "dm" + r + " " + c + "--out" + r + g + "=" + r + y + "<dir>" + r},
 		{"quoted text stays plain", `dm say "hello -x"`, g + `dm say "hello -x"` + r},
 		{"negative number is not a flag", "dm add -5", g + "dm add -5" + r},
 		{"redirect is not a placeholder", "dm run > out.txt", g + "dm run > out.txt" + r},
 		{"nothing is a flag after two dashes", "dm rm -- -rf", g + "dm rm -- -rf" + r},
+		{"an operator separates two commands", "dm a && dm b", g + "dm a" + r + " && " + g + "dm b" + r},
+		{"a variable before the command", "LEVEL=2 dm run", m + "LEVEL=2" + r + " " + g + "dm run" + r},
 	}
 	for _, tt := range tests {
 		got := on.colorizeCmd(tt.in)

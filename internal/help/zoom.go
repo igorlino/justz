@@ -126,13 +126,17 @@ func seq(a, b int) []int {
 var placeholderToken = regexp.MustCompile(`^<[^<>'"]*>$`)
 
 // commandPalette is the look of a command line in the help: green, with its
-// flags in cyan and its <placeholders> in yellow.
-var commandPalette = termtext.Palette{Command: termtext.Green, Flag: termtext.Cyan, Placeholder: termtext.Yellow}
+// flags in cyan, its <placeholders> in yellow and a NAME=value before it in
+// magenta. An operator such as && has no color, so that it separates two commands.
+var commandPalette = termtext.Palette{
+	Command: termtext.Green, Flag: termtext.Cyan, Placeholder: termtext.Yellow, Assignment: termtext.Magenta,
+}
 
 // colorizeCmd shows a command line in green, with flags in cyan and
 // <placeholders> in yellow. The rules of what is a flag and what is a
 // placeholder are those of termtext.Style.Command: nothing inside quotes, no
-// negative number, and no flag after a "--" that stands alone.
+// negative number, and no flag after a "--" that stands alone. The same rules
+// say what is an operator and what is a NAME=value.
 func (s style) colorizeCmd(line string) string {
 	return termtext.NewStyle(s.on).WithPalette(commandPalette).Command(line)
 }
