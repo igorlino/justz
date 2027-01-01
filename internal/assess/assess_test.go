@@ -222,6 +222,22 @@ func TestPrivateDefaultGivesNoAdvice(t *testing.T) {
 	}
 }
 
+// A native justfile with a personal overlay must work with just alone, so no
+// advice asks its default recipe to run justz help. Found on ajeetdsouza/zoxide.
+func TestNoHelpAdviceForAPersonalOverlay(t *testing.T) {
+	dump := mustJSON(t, map[string]any{"recipes": map[string]any{"_default": helpBody(true, "just --unsorted --list"), "build": rc("B", false, false, 1, 0)}})
+	reg := parse(t, `{"groups":{"core":{"commands":{"build":{}}}}}`)
+	for variant, want := range map[string]int{"local-rich": 0, "rich": 1} {
+		r, err := Assess(Input{Dump: dump, Variant: variant, Registry: reg})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(r.Advice) != want {
+			t.Errorf("%s: advice = %v, want %d", variant, r.Advice, want)
+		}
+	}
+}
+
 func TestHelpAdviceOnlyWhenJustzDoesNotRenderHelp(t *testing.T) {
 	reg := parse(t, `{"groups":{"core":{"commands":{"build":{}}},"tool":{"commands":{"clean":{}}}}}`)
 	mk := func(cmd string) []byte {

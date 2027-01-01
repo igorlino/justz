@@ -166,13 +166,15 @@ func Assess(in Input) (Report, error) {
 
 // advice lists hints that are not findings. The registry carries detail that
 // only justz renders, so a project that keeps one and shows its help some
-// other way hides that detail.
+// other way hides that detail. A personal overlay is no such registry: the
+// committed justfile of its project must work with just alone, so its default
+// recipe has no reason to run justz help.
 func advice(r Report, hasRegistry bool, defaults, helpCalls int) []string {
 	out := []string{}
 	if r.Recipes.Dispatchers > 0 {
 		out = append(out, fmt.Sprintf("%d public default recipe(s) are dispatchers, not commands: rename each _default and keep it first in the file, so it is private (justz check warns: default-public)", r.Recipes.Dispatchers))
 	}
-	if hasRegistry && helpCalls < defaults {
+	if hasRegistry && r.Variant != "local-rich" && helpCalls < defaults {
 		out = append(out, "a registry exists, but not every default recipe runs justz help, so detail kept in the registry is not shown by the help people use: have each default recipe run justz help <group> (shim names such as tz are not recognized)")
 	}
 	return out

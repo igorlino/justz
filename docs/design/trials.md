@@ -200,6 +200,30 @@ Fixed:
   With no tracked script, GNU `xargs` runs `shellcheck` with no file, which is an error.
   The usage agent added the flag; the rack and deno-std agents of the batch before had reported the case.
 
+## Regression run of 2027-01-01, for 0.15.0
+
+A partial run: 3 of the 12 rows with a fresh agent, with the build of `821750b` and `just` 1.60.0 on macOS.
+The other 9 agents stopped at a spend limit before they changed a file, and were not resumed.
+For those rows the new binary ran the check of the row on the clone that the 0.14.0 run had left, which tests `justz` and not the skills.
+
+| Repository | How | Check of its row | Result |
+| --- | --- | --- | --- |
+| ajeetdsouza/zoxide | Fresh agent, `local-rich` | After `justz generate`, `justz check --strict` passes | clean |
+| pop-os/cosmic-player | Fresh agent, `defaults` | `justz help install -j` lists the `rootdir=` example | clean |
+| containers/bootc | Fresh agent, `defaults` | `check --strict` passes; the env rows keep the mixed-case names | clean |
+| ayoisaiah/f2 | New binary, 0.14.0 clone | `check --strict` passes; no recipe name is missing | passes |
+| qarmin/czkawka | New binary, 0.14.0 clone | `check --strict` passes | passes |
+| ryan4yin/nix-config | New binary, 0.14.0 clone | `check --strict` passes on macOS. Linux was not run | passes |
+| OpenRailAssociation/osrd | New binary, 0.14.0 clone | `check` passes from the root and from `core/` | passes |
+| grimmory-tools/grimmory | New binary, 0.14.0 clone | `check` passes from the root and from `backend/` | passes |
+| nozzlegear/ShopifySharp | New binary, 0.14.0 clone | `check --strict` and `fmt --check` pass | passes |
+| cloudflare/workerd | New binary, untouched clone | Before: `lint --rule secret-interpolated` reports nothing | passes |
+| buun-ch/buun-stack | New binary, 0.14.0 clone | `check` 0.27 s, `lint` 0.02 s, `help` 0.02 s on 810 public recipes | passes |
+| Textualize/textual | Not run | The row is about the agent's report, so a binary cannot show it | not run |
+
+Fixed: `justz assess` advised the zoxide project, a `native` justfile with a personal overlay, to run `justz help` in its default recipe.
+The agent saw that this contradicts a justfile that must work with `just` alone, and did not follow it.
+
 ## Not covered yet
 
 Pick the next batch from these.

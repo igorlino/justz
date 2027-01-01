@@ -6,6 +6,8 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 ## Unreleased
 
+## 0.15.0 - 2027-01-01
+
 ### Added
 
 - `justz init --registry <path>` puts the registry in `just/commands.json` or `.<name>/config/commands.json`, for a project whose `config/` belongs to something else.
@@ -21,6 +23,7 @@ Each release on the [releases page](https://github.com/igorlino/justz/releases) 
 
 - `justz generate` writes `os` for a recipe with an OS attribute, such as `[unix]` or `[windows]`.
   `justz check` reported `registry-os` on the file that `justz generate` had just written, and `--strict` failed on it.
+- `justz assess` no longer advises a project with only a personal `.just-local-rich.json` to run `justz help` in its default recipe: that justfile must work with `just` alone.
 - The `justfile-authoring` skill's `doctor` script shows the version of ShellCheck, not its name: it takes the first line of the version output that has a digit.
 - The `justfile-authoring` skill gives the page with the CI job as a full link, and asks before it reads it over the network.
 - The `justfile-authoring` skill's lint of the shell scripts passes `-r` to `xargs`, so it does not fail on Linux when git tracks no script yet.
