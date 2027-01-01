@@ -1,5 +1,5 @@
-github.com/igorlino/termtext v0.2.0 h1:4jAhbHkiEOBIx3m4ML0WjwV4PrQkmZt+HAnmErfZqa0=
-github.com/igorlino/termtext v0.2.0/go.mod h1:i6g1RjrvpMzGses4Y2b6RVzIwN4Dwt/6eue+rt6yBUY=
+github.com/igorlino/termtext v0.3.0 h1:gA664FXVRAYl8LHIZKPrV7q9zDYgwV+wphgiT052N74=
+github.com/igorlino/termtext v0.3.0/go.mod h1:i6g1RjrvpMzGses4Y2b6RVzIwN4Dwt/6eue+rt6yBUY=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
 go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
